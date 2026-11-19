@@ -45,7 +45,7 @@ impl U256 {
             Self { left: self.left, right }
         } else {
             let mask = !(1 << (width - 128));
-            let left = ((self.left << 1) & mask) | (self.right >> 127);
+            let left = self.left.funnel_shl(self.right, 1) & mask;
             let right = (self.right << 1) | (self.left >> (width - 129));
             Self { left, right }
         }
@@ -58,7 +58,7 @@ impl U256 {
             Self { left: self.left, right }
         } else {
             let left = (self.left >> 1) | ((self.right & 1) << (width - 129));
-            let right = (self.right >> 1) | ((self.left & 1) << 127);
+            let right = self.left.funnel_shr(self.right, 1);
             Self { left, right }
         }
     }

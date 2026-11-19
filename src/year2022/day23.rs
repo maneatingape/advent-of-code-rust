@@ -198,11 +198,11 @@ mod implementation {
         }
 
         pub(super) fn shl(self) -> Self {
-            Self { left: (self.left << 1) | (self.right >> 127), right: (self.right << 1) }
+            Self { left: self.left.funnel_shl(self.right, 1), right: self.right << 1 }
         }
 
         pub(super) fn shr(self) -> Self {
-            Self { left: (self.left >> 1), right: (self.left << 127) | (self.right >> 1) }
+            Self { left: self.left >> 1, right: self.left.funnel_shr(self.right, 1) }
         }
 
         pub(super) fn and(self, rhs: Self) -> Self {

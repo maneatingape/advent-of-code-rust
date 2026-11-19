@@ -19,8 +19,8 @@ fn decompress(mut slice: &[u8], part_two: bool) -> usize {
     let mut length = 0;
 
     // Find the next marker.
-    while let Some(start) = slice.iter().position(|&b| b == b'(') {
-        let (next, amount) = number(&slice[start + 1..]);
+    while let Some((plain, marker)) = slice.split_once(|&b| b == b'(') {
+        let (next, amount) = number(marker);
         let (next, repeat) = number(next);
         let (data, rest) = next.split_at(amount);
 
@@ -28,7 +28,7 @@ fn decompress(mut slice: &[u8], part_two: bool) -> usize {
         let result = if part_two { decompress(data, true) } else { amount };
 
         slice = rest;
-        length += start + result * repeat;
+        length += plain.len() + result * repeat;
     }
 
     // Add remaining plain data that doesn't contain any marker.
@@ -36,8 +36,8 @@ fn decompress(mut slice: &[u8], part_two: bool) -> usize {
 }
 
 fn number(slice: &[u8]) -> (&[u8], usize) {
-    let end = slice.iter().position(|b| !b.is_ascii_digit()).unwrap();
-    let n = slice[..end].iter().fold(0, |n, &b| 10 * n + b.to_decimal::<usize>());
     // Skip over trailing delimiter.
-    (&slice[end + 1..], n)
+    let (digits, rest) = slice.split_once(|b| !b.is_ascii_digit()).unwrap();
+    let n = digits.iter().fold(0, |n, &b| 10 * n + b.to_decimal::<usize>());
+    (rest, n)
 }
