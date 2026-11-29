@@ -1,6 +1,6 @@
 use aoc::year2024::day07::*;
 
-const EXAMPLE: &str = "\
+const EXAMPLE1: &str = "\
 190: 10 19
 3267: 81 40 27
 83: 17 5
@@ -18,12 +18,12 @@ const EXAMPLE2: &str = "\
 
 #[test]
 fn part1_test() {
-    assert_eq!(part1(&parse(EXAMPLE)), 3749);
+    assert_eq!(part1(&parse(EXAMPLE1)), 3749);
     assert_eq!(part1(&parse(EXAMPLE2)), 190);
 }
 
 #[test]
 fn part2_test() {
-    assert_eq!(part2(&parse(EXAMPLE)), 11387);
+    assert_eq!(part2(&parse(EXAMPLE1)), 11387);
     assert_eq!(part2(&parse(EXAMPLE2)), 11364);
 }

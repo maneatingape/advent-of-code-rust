@@ -1,6 +1,6 @@
 use aoc::year2019::day12::*;
 
-const EXAMPLE: &str = "
+const EXAMPLE: &str = "\
 <x=-8, y=-10, z=0>
 <x=5, y=5, z=10>
 <x=2, y=-7, z=3>

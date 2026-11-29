@@ -10,9 +10,9 @@ x=498, y=10..13
 x=504, y=10..13
 y=13, x=498..504";
 
-/// Some additional corner cases worth getting correct. This input produces a spread that ends
-/// adjacent to another column that already contains Moving water, as well as finding a one-column
-/// gap adjacent to unconnected clay that should still result in Moving water.
+// Some additional corner cases worth getting correct. This input produces a spread that ends
+// adjacent to another column that already contains Moving water, as well as finding a one-column
+// gap adjacent to unconnected clay that should still result in Moving water.
 const EXTRA: &str = "\
 x=500, y=2..3
 x=501, y=5..6

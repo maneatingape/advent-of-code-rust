@@ -8,12 +8,10 @@ const EXAMPLE: &str = "\
 
 #[test]
 fn part1_test() {
-    let (part_one, _) = decrypt::<5>(EXAMPLE);
-    assert_eq!(part_one, 127);
+    assert_eq!(decrypt::<5>(EXAMPLE).0, 127);
 }
 
 #[test]
 fn part2_test() {
-    let (_, part_two) = decrypt::<5>(EXAMPLE);
-    assert_eq!(part_two, 62);
+    assert_eq!(decrypt::<5>(EXAMPLE).1, 62);
 }

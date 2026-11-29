@@ -21,12 +21,12 @@ fn part1_test() {
     assert_eq!(part1(&parse(INTERLOCKED)), 25);
 }
 
+// Technically, EXAMPLE has no valid part2 solution. Even if you disregard the unprotected
+// chips on floor 1 when the two new pairs are added at step 0, the only viable move to step
+// 1 would be moving both generators, but since there are no other chips on higher floors,
+// there is nothing available that can be used to get the elevator back to the first floor
+// without frying the unprotected microchips.
 #[test]
 fn part2_test() {
-    // Technically, EXAMPLE has no valid part2 solution. Even if you disregard the unprotected
-    // chips on floor 1 when the two new pairs are added at step 0, the only viable move to step
-    // 1 would be moving both generators, but since there are no other chips on higher floors,
-    // there is nothing available that can be used to get the elevator back to the first floor
-    // without frying the unprotected microchips.
     assert_eq!(part2(&parse(INTERLOCKED)), 49);
 }

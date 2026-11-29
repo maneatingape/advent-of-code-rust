@@ -1,7 +1,6 @@
 use aoc::year2017::day01::*;
 
 const EXAMPLE1: &str = "1122";
-
 const EXAMPLE2: &str = "1212";
 
 #[test]

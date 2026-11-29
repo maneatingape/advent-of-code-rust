@@ -1,7 +1,6 @@
 use aoc::year2017::day09::*;
 
 const EXAMPLE1: &str = "{{<a!>},{<a!>},{<a!>},{<ab>}}";
-
 const EXAMPLE2: &str = "<{o\"i!a,<{i<a>";
 
 #[test]

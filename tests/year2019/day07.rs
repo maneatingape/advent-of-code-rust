@@ -1,9 +1,23 @@
+use aoc::year2019::day07::*;
+
+// No example data, using synthetic generated test case.
+// Like the real input, each phase setting jumps to its own routine that only modifies a single
+// memory location, so the program can safely be rerun without resetting memory.
+const GENERATED: &str = "\
+3,8,1001,8,10,8,105,1,0,0,20,33,46,59,76,85,118,151,184,217,3,9,1002,9,3,9,1001,9,2,9,4,9,99,3,9,
+1001,9,5,9,1002,9,2,9,4,9,99,3,9,1002,9,4,9,1001,9,1,9,4,9,99,3,9,1001,9,3,9,1002,9,3,9,1001,9,4,
+9,4,9,99,3,9,1002,9,5,9,4,9,99,3,9,1002,9,2,9,4,9,3,9,1001,9,1,9,4,9,3,9,1002,9,2,9,4,9,3,9,1001,
+9,2,9,4,9,99,3,9,1001,9,2,9,4,9,3,9,1002,9,2,9,4,9,3,9,1001,9,1,9,4,9,3,9,1002,9,2,9,4,9,99,3,9,
+1002,9,2,9,4,9,3,9,1002,9,2,9,4,9,3,9,1001,9,1,9,4,9,3,9,1001,9,1,9,4,9,99,3,9,1001,9,1,9,4,9,3,9,
+1001,9,2,9,4,9,3,9,1002,9,2,9,4,9,3,9,1002,9,2,9,4,9,99,3,9,1002,9,2,9,4,9,3,9,1001,9,2,9,4,9,3,9,
+1001,9,1,9,4,9,3,9,1002,9,2,9,4,9,99";
+
 #[test]
 fn part1_test() {
-    // No example data
+    assert_eq!(part1(&parse(GENERATED)), 2625);
 }
 
 #[test]
 fn part2_test() {
-    // No example data
+    assert_eq!(part2(&parse(GENERATED)), 3563);
 }
