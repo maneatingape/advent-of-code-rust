@@ -120,6 +120,20 @@ mod implementation {
     use crate::util::bitset::*;
     use crate::util::md5::simd::hash_fixed;
 
+    pub(super) fn worker(shared: &Shared) {
+        while let Some(start) = shared.iter.next() {
+            let (prefix, size) = format_string(&shared.prefix, start);
+            let buffers = &mut [prefix; 32];
+
+            for offset in (0..992).step_by(32) {
+                check_hash_simd(buffers, size, start, offset, shared);
+            }
+
+            let buffers = &mut [prefix; 8];
+            check_hash_simd(buffers, size, start, 992, shared);
+        }
+    }
+
     fn check_hash_simd<const N: usize>(
         buffers: &mut [[u8; 64]; N],
         size: usize,
@@ -149,20 +163,6 @@ mod implementation {
                     shared.iter.stop();
                 }
             }
-        }
-    }
-
-    pub(super) fn worker(shared: &Shared) {
-        while let Some(start) = shared.iter.next() {
-            let (prefix, size) = format_string(&shared.prefix, start);
-            let buffers = &mut [prefix; 32];
-
-            for offset in (0..992).step_by(32) {
-                check_hash_simd(buffers, size, start, offset, shared);
-            }
-
-            let buffers = &mut [prefix; 8];
-            check_hash_simd(buffers, size, start, 992, shared);
         }
     }
 }
