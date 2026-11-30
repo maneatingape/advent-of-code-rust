@@ -1,5 +1,7 @@
 // Templates
 
+// //! # ???
+//
 // pub fn parse(_input: &str) -> Vec<u32> {
 //     Vec::new()
 // }
@@ -12,7 +14,7 @@
 //     456
 // }
 
-// use aoc::year2025::day00::*;
+// use aoc::year2026::day00::*;
 //
 // const EXAMPLE: &str = "";
 //

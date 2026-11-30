@@ -1,6 +1,6 @@
 # Advent of Code [![checks-badge]][checks-link] [![docs-badge]][docs-link]
 
-Blazing fast Rust solutions for every [Advent of Code] puzzle from 2015 to 2025, taking
+Blazing fast Rust solutions for every [Advent of Code] puzzle from 2015 to 2026, taking
 **458 milliseconds** to solve all 524 stars. Each solution is carefully optimized for performance
 while ensuring the code remains concise, readable, and idiomatic.
 
@@ -67,13 +67,19 @@ Performance is reasonable even on older hardware, for example a 2011 MacBook Pro
 
 ![pie-all]
 
-| Year | [2025](#2025) |
-| --- | --- |
-| Benchmark (ms) | 1 |
+| Year | [2026](#2026) | [2025](#2025) |
+| --- | --- | -- |
+| Benchmark (ms) | In progress | 1 |
 
 | Year | [2024](#2024) | [2023](#2023) | [2022](#2022) | [2021](#2021) | [2020](#2020) | [2019](#2019) | [2018](#2018) | [2017](#2017) | [2016](#2016) | [2015](#2015) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Benchmark (ms) | 4 | 4 | 5 | 7 | 220 | 10 | 30 | 56 | 108 | 13 |
+
+## 2026
+
+| Day | Problem | Solution | Benchmark (μs) |
+| --- | --- | --- | --: |
+| 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | [Source](src/year2026/day01.rs) | 8 |
 
 ## 2025
 
