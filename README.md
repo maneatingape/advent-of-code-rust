@@ -80,6 +80,7 @@ Performance is reasonable even on older hardware, for example a 2011 MacBook Pro
 | Day | Problem | Solution | Benchmark (μs) |
 | --- | --- | --- | --: |
 | 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | [Source](src/year2026/day01.rs) | 8 |
+| 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | [Source](src/year2026/day02.rs) | 1 |
 
 ## 2025
 

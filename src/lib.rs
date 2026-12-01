@@ -57,8 +57,8 @@ macro_rules! solutions {
             year2025 "Finish the North Pole decorations in time for Christmas."
                 day01 day02 day03 day04 day05 day06 day07 day08 day09 day10 day11 day12,
 
-            year2026 "Fetch enough supplies to make all the presents and save Christmas."
-                day01
+            year2026 "Fetch supplies using the rail network to make enough presents for Christmas."
+                day01 day02
         }
     };
 }
