@@ -1,29 +1,44 @@
 //! # Foggy Forest
+//!
+//! First builds a `vec` of trees, then does `O(n²)` pairwise comparisons to find squares. We only
+//! ever consider points that are clockwise from our current point, i.e. to the right and on the
+//! same row for part one or below for part two.
+//!
+//! To speed things up we prune possible comparisons so that only points that form squares that
+//! fit into the grid are checked. We build a reverse lookup table that, given a point, returns
+//! its index in the list of trees. Then we can iterate over ranges without needing any more
+//! bounds checks.
+//!
+//! Finally, since each point is independent, we parallelize the work over multiple threads.
 use crate::util::grid::*;
+use crate::util::point::*;
+use crate::util::thread::*;
 
 type Input = (u32, u32);
+type Iter<'a> = ParIter<'a, Point>;
 
 pub fn parse(input: &str) -> Input {
     let grid = Grid::parse(input);
-    let tree = |point| grid.contains(point) && grid[point] == b'#';
-    let trees: Vec<_> = grid.points().filter(|&point| grid[point] == b'#').collect();
+    let mut indices = Grid::new(grid.width + 1, grid.height, 0);
+    let mut trees = Vec::with_capacity(2_000);
 
-    let mut part_one = 0;
-    let mut part_two = 0;
+    // Simultaneously build the list of trees and the reverse lookup table.
+    for y in 0..grid.height {
+        for x in 0..grid.width {
+            let point = Point::new(x, y);
+            indices[point] = trees.len();
 
-    for (i, &first) in trees.iter().enumerate() {
-        for &second in &trees[i + 1..] {
-            if first.x < second.x {
-                let orthogonal = (second - first).clockwise();
-                let square = tree(first + orthogonal) && tree(second + orthogonal);
-
-                part_one += u32::from(square && first.y == second.y);
-                part_two += u32::from(square);
+            if grid[point] == b'#' {
+                trees.push(point);
             }
         }
+
+        indices[Point::new(grid.width, y)] = trees.len();
     }
 
-    (part_one, part_two)
+    // Use as many cores as possible to parallelize the search.
+    let result = spawn_parallel_iterator(&trees, |iter| worker(&grid, &indices, &trees, iter));
+    result.iter().fold((0, 0), |(part_one, part_two), (a, r)| (part_one + a, part_two + a + r))
 }
 
 pub fn part1(input: &Input) -> u32 {
@@ -32,4 +47,34 @@ pub fn part1(input: &Input) -> u32 {
 
 pub fn part2(input: &Input) -> u32 {
     input.1
+}
+
+fn worker(grid: &Grid<u8>, indices: &Grid<usize>, trees: &[Point], iter: Iter<'_>) -> (u32, u32) {
+    let mut aligned = 0;
+    let mut rotated = 0;
+
+    for &first in iter {
+        // Axis-aligned squares can only be found on our current row, to the right of our position.
+        aligned += row(grid, indices, trees, first, first.y);
+
+        // Rotated squares can be found below our current row.
+        for y in first.y + 1..(first.y + 1 + first.x).min(grid.height) {
+            rotated += row(grid, indices, trees, first, y);
+        }
+    }
+
+    (aligned, rotated)
+}
+
+fn row(grid: &Grid<u8>, indices: &Grid<usize>, trees: &[Point], first: Point, y: i32) -> u32 {
+    let from = indices[Point::new(first.x + 1, y)];
+    let to = indices[Point::new((first.x + grid.height - y).min(grid.width), y)];
+
+    trees[from..to]
+        .iter()
+        .map(|&second| {
+            let edge = (second - first).clockwise();
+            u32::from(grid[first + edge] & grid[second + edge] & 1)
+        })
+        .sum()
 }
