@@ -83,7 +83,7 @@ Performance is reasonable even on older hardware, for example a 2011 MacBook Pro
 | 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | [Source](src/year2026/day02.rs) | 1 |
 | 3 | [Foggy Forest](https://adventofcode.com/2026/day/3) | [Source](src/year2026/day03.rs) | 277 |
 | 4 | [Perilous Pier](https://adventofcode.com/2026/day/4) | [Source](src/year2026/day04.rs) | 131 |
-| 5 | [Rhythmic Factory](https://adventofcode.com/2026/day/5) | [Source](src/year2026/day05.rs) | 191 |
+| 5 | [Rhythmic Factory](https://adventofcode.com/2026/day/5) | [Source](src/year2026/day05.rs) | 87 |
 
 ## 2025
 

@@ -1,99 +1,91 @@
 //! # Rhythmic Factory
 use crate::util::parse::*;
 
-pub enum Button {
-    Digit(usize),
-    Multiply(usize),
-    Divide(usize),
-    Replace(usize, usize),
-    Octal,
-    Backspace,
-}
+type Input = Vec<Vec<i16>>;
 
-impl Button {
-    fn new(slice: &[u8]) -> Self {
-        match slice[1..] {
-            [a, b']'] => Self::Digit(a.to_decimal()),
-            [b'*', a, _] => Self::Multiply(a.to_decimal()),
-            [b'/', a, _] => Self::Divide(a.to_decimal()),
-            [a, b'-', _, b, _] => Self::Replace(a.to_decimal(), b.to_decimal()),
-            [b'o', ..] => Self::Octal,
-            [b'b', ..] => Self::Backspace,
+pub fn parse(input: &str) -> Input {
+    input
+        .split_ascii_whitespace()
+        .map(|token| match token.as_bytes()[1..] {
+            [a, b']'] => fill(|n| n.saturating_mul(10).saturating_add(digit(a))),
+            [b'*', a, _] => fill(|n| n.saturating_mul(digit(a))),
+            [b'/', a, _] => fill(|n| n / digit(a)),
+            [a, b'-', _, b, _] => fill(|n| replace(n, digit(a), digit(b))),
+            [b'o', ..] => fill(octal),
+            [b'b', ..] => fill(|n| n / 10),
             _ => unreachable!(),
-        }
-    }
-
-    fn press(&self, n: usize) -> usize {
-        match *self {
-            Self::Digit(a) => 10 * n + a,
-            Self::Multiply(a) => n * a,
-            Self::Divide(a) => n / a,
-            Self::Replace(a, b) => replace(n, a, b),
-            Self::Octal => octal(n),
-            Self::Backspace => n / 10,
-        }
-    }
+        })
+        .collect()
 }
 
-pub fn parse(input: &str) -> Vec<Button> {
-    input.trim().as_bytes().split(|&b| b == b' ').map(Button::new).collect()
+pub fn part1(input: &Input) -> usize {
+    bfs(input, 3)
 }
 
-pub fn part1(input: &[Button]) -> usize {
-    solve(input, |_, presses| presses < 3)
+pub fn part2(input: &Input) -> usize {
+    bfs(input, 10_000)
 }
 
-pub fn part2(input: &[Button]) -> usize {
-    solve(input, |number, _| number < 10_000)
-}
-
-fn solve(buttons: &[Button], allowed: fn(usize, usize) -> bool) -> usize {
-    let mut todo = vec![(0, 0); 10_001];
-    let mut seen = vec![false; 10_001];
+fn bfs(buttons: &Input, limit: usize) -> usize {
+    let mut numbers = vec![0; 10_001];
+    let mut seen = [false; 10_001];
     let mut head = 0;
     let mut tail = 1;
+    let mut round = 0;
 
     seen[0] = true;
+    seen[10_000] = true;
 
-    while head < tail {
-        let (number, presses) = todo[head];
-        head += 1;
+    while head < tail && round < limit {
+        let (current, next) = numbers.split_at_mut(tail);
+        let todo = &current[head..];
+        let mut added = 0;
 
         for button in buttons {
-            let next = button.press(number).min(10_000);
-            let keep = allowed(next, presses) && !seen[next];
-            todo[tail] = (next, presses + 1);
-            tail += usize::from(keep);
-            seen[next] |= keep;
+            for &n in todo {
+                let number = (button[n] as usize).min(10_000);
+                next[added] = number;
+                added += usize::from(!seen[number]);
+                seen[number] = true;
+            }
         }
+
+        head = tail;
+        tail += added;
+        round += 1;
     }
 
-    todo[..tail].iter().map(|&(number, _)| number).sum()
+    numbers[..tail].iter().sum()
 }
 
-fn octal(mut n: usize) -> usize {
-    let mut to = 0;
-    let mut exp = 1;
-
-    while n > 0 {
-        to += exp * (n % 8);
-        n /= 8;
-        exp *= 10;
-    }
-
-    to
+fn digit(b: u8) -> i16 {
+    b.to_decimal()
 }
 
-fn replace(mut n: usize, a: usize, b: usize) -> usize {
-    let mut to = 0;
-    let mut exp = 1;
+fn fill(f: impl Fn(i16) -> i16) -> Vec<i16> {
+    (0..10_000).map(f).collect()
+}
 
-    while n > 0 || exp == 1 {
-        let digit = n % 10;
-        to += exp * if digit == a { b } else { digit };
-        n /= 10;
-        exp *= 10;
-    }
+fn octal(n: i16) -> i16 {
+    let d0 = n % 8;
+    let d1 = (n / 8) % 8;
+    let d2 = (n / 64) % 8;
+    let d3 = (n / 512) % 8;
+    let d4 = (n / 4096) % 8;
 
-    to
+    10_000 * d4 + 1_000 * d3 + 100 * d2 + 10 * d1 + d0
+}
+
+fn replace(n: i16, a: i16, b: i16) -> i16 {
+    let d0 = n % 10;
+    let d1 = (n / 10) % 10;
+    let d2 = (n / 100) % 10;
+    let d3 = (n / 1000) % 10;
+
+    let delta = i16::from(d0 == a)
+        + 10 * i16::from(d1 == a && n >= 10)
+        + 100 * i16::from(d2 == a && n >= 100)
+        + 1000 * i16::from(d3 == a && n >= 1000);
+
+    n + delta * (b - a)
 }
