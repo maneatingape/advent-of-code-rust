@@ -157,7 +157,7 @@ fn quadrant(point: Point) -> i32 {
 
 /// Positive if clockwise, zero if on the same line, negative if anti-clockwise.
 fn angle(point: Point, other: Point) -> Ordering {
-    (other.x * point.y).cmp(&(other.y * point.x))
+    other.cross(point).cmp(&0)
 }
 
 /// Euclidean distance squared. No need to take square root since we're only interested

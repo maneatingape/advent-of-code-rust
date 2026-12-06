@@ -111,9 +111,8 @@ pub fn part2(grid: &Grid<usize>) -> String {
     let [t, u, v] = [q, r, s].map(|point| point - p);
 
     // Invert the matrix and solve for `a` and `b`.
-    let cross = |a: Point, b: Point| a.x * b.y - a.y * b.x;
-    let determinant = cross(t, u);
-    let Point { x, y } = (j - i) * cross(v, u) + (k - i) * cross(t, v);
+    let determinant = t.cross(u);
+    let Point { x, y } = (j - i) * v.cross(u) + (k - i) * t.cross(v);
 
     format!("{},{}", i.x + x / determinant, i.y + y / determinant)
 }

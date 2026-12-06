@@ -19,7 +19,6 @@ type Input = (i32, i32);
 
 pub fn parse(input: &str) -> Input {
     let grid = Grid::parse(input);
-    let determinant = |a: Point, b: Point| a.x * b.y - a.y * b.x;
 
     // Find the starting position and direction.
     let mut corner = grid.find(b'S').unwrap();
@@ -36,7 +35,7 @@ pub fn parse(input: &str) -> Input {
             steps += 1;
         }
 
-        area += determinant(corner, position);
+        area += corner.cross(position);
 
         // Change direction at corner pieces.
         direction = match grid[position] {

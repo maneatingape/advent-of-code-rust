@@ -17,12 +17,14 @@
 //! ```
 //!
 //! Additionally, there are [`clockwise`] and [`counter_clockwise`]
-//! methods for 90-degree rotations and a [`manhattan`] method for the
-//! [Manhattan distance](https://en.wikipedia.org/wiki/Taxicab_geometry) between 2 points.
+//! methods for 90-degree rotations, a [`manhattan`] method for the
+//! [Manhattan distance](https://en.wikipedia.org/wiki/Taxicab_geometry) between 2 points
+//! and a [`cross`] method for the 2D [cross product](https://en.wikipedia.org/wiki/Cross_product).
 //!
 //! [`clockwise`]: Point::clockwise
 //! [`counter_clockwise`]: Point::counter_clockwise
 //! [`manhattan`]: Point::manhattan
+//! [`cross`]: Point::cross
 //! [`Grid`]: crate::util::grid
 use std::hash::{Hash, Hasher};
 use std::ops::{Add, AddAssign, Mul, Sub, SubAssign};
@@ -74,6 +76,12 @@ impl Point {
     #[must_use]
     pub fn manhattan(self, other: Self) -> i32 {
         (self.x - other.x).abs() + (self.y - other.y).abs()
+    }
+
+    #[inline]
+    #[must_use]
+    pub fn cross(self, other: Self) -> i32 {
+        self.x * other.y - self.y * other.x
     }
 }
 
