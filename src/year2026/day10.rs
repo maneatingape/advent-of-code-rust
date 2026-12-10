@@ -5,6 +5,7 @@ use std::collections::VecDeque;
 use crate::util::grid::*;
 use crate::util::hash::*;
 use crate::util::point::*;
+use crate::util::thread::*;
 
 const ROBOTS: usize = 12;
 const BUCKETS: usize = 32; // At least 2 * ROBOTS + 1
@@ -50,61 +51,64 @@ pub fn part1(input: &Input) -> usize {
 }
 
 pub fn part2(input: &Input) -> usize {
-    input.iter().map(|(starts, ends, cost)| astar(starts, ends, cost)).product()
+    spawn_parallel_iterator(input, |iter| {
+        iter.map(|(starts, ends, cost)| {
+            if starts.len() == 2 {
+                astar_two(starts, ends, cost)
+            } else {
+                astar(starts, ends, cost)
+            }
+        })
+        .product::<usize>()
+    })
+    .iter()
+    .product()
 }
 
 fn astar(starts: &[Point], ends: &[Point], cost: &Grid<usize>) -> usize {
     let to_index = |point: Point| (cost.width * point.y + point.x) as u16;
-    let mut up = vec![0; cost.bytes.len()];
-    let mut down = vec![0; cost.bytes.len()];
-    let mut left = vec![0; cost.bytes.len()];
-    let mut right = vec![0; cost.bytes.len()];
+    let mut moves: [_; 4] = from_fn(|_| vec![0; cost.bytes.len()]);
 
     for point in cost.points() {
         if cost[point] < usize::MAX {
-            let from = to_index(point);
-
-            for (direction, array) in
-                [(UP, &mut up), (DOWN, &mut down), (LEFT, &mut left), (RIGHT, &mut right)]
-            {
-                let next = point + direction;
-                array[from as usize] = if cost[next] < usize::MAX { to_index(next) } else { from };
+            for (&direction, slice) in ORTHOGONAL.iter().zip(&mut moves) {
+                let from = to_index(point);
+                let to = point + direction;
+                slice[from as usize] = if cost[to] < usize::MAX { to_index(to) } else { from };
             }
         }
     }
 
     let size = starts.len();
-    let mut points = [0; ROBOTS];
+    let mut robots = [0; ROBOTS];
     let mut finish = [0; ROBOTS];
 
     for i in 0..size {
-        points[i] = to_index(starts[i]);
+        robots[i] = to_index(starts[i]);
         finish[i] = to_index(ends[i]);
     }
 
-    let mut i = 0;
     let mut todo: [_; BUCKETS] = from_fn(|_| Vec::with_capacity(1_000));
     let mut best = FastMap::with_capacity(200_000);
 
-    todo[0].push((points, 0));
-    best.insert(points, 0);
+    todo[0].push((robots, 0));
+    best.insert(robots, 0);
 
-    loop {
-        while let Some((points, steps)) = todo[i % BUCKETS].pop() {
-            if points == finish {
+    for bucket in 0.. {
+        while let Some((robots, steps)) = todo[bucket % BUCKETS].pop() {
+            if robots == finish {
                 return steps;
             }
 
-            for array in [&up, &down, &left, &right] {
-                let mut next = points;
+            for direction in &moves {
+                let next_steps = steps + 1;
+                let mut next = robots;
                 let mut heuristic = 0;
 
                 for point in &mut next[..size] {
-                    *point = array[*point as usize];
+                    *point = direction[*point as usize];
                     heuristic = heuristic.max(cost.bytes[*point as usize]);
                 }
-
-                let next_steps = steps + 1;
 
                 if best.get(&next).is_none_or(|&c| next_steps < c) {
                     todo[(heuristic + next_steps) % BUCKETS].push((next, next_steps));
@@ -112,7 +116,61 @@ fn astar(starts: &[Point], ends: &[Point], cost: &Grid<usize>) -> usize {
                 }
             }
         }
-
-        i += 1;
     }
+
+    unreachable!()
+}
+
+fn astar_two(starts: &[Point], ends: &[Point], cost: &Grid<usize>) -> usize {
+    let to_index = |point: Point| (cost.width * point.y + point.x) as u16;
+    let mut moves: [_; 4] = from_fn(|_| vec![0; cost.bytes.len()]);
+
+    // Number the interior cells of each sub-maze from 0..n
+    let stride = (cost.width - 1) / 2;
+    let width = stride - 1;
+    let n = (width * (cost.height - 2)) as usize;
+    let mut cell = vec![0; cost.bytes.len()];
+
+    for point in cost.points() {
+        if cost[point] < usize::MAX {
+            let from = to_index(point);
+            cell[from as usize] = (width * (point.y - 1) + (point.x - 1) % stride) as usize;
+
+            for (&direction, array) in ORTHOGONAL.iter().zip(&mut moves) {
+                let next = point + direction;
+                array[from as usize] = if cost[next] < usize::MAX { to_index(next) } else { from };
+            }
+        }
+    }
+
+    let robots = [to_index(starts[0]), to_index(starts[1])];
+    let finish = [to_index(ends[0]), to_index(ends[1])];
+    let key = |[a, b]: [u16; 2]| cell[a as usize] + n * cell[b as usize];
+
+    let mut todo: [_; BUCKETS] = from_fn(|_| Vec::with_capacity(1_000));
+    let mut best = vec![u16::MAX; n * n];
+
+    todo[0].push((robots, 0));
+    best[key(robots)] = 0;
+
+    for bucket in 0.. {
+        while let Some((robots, steps)) = todo[bucket % BUCKETS].pop() {
+            if robots == finish {
+                return steps;
+            }
+
+            for direction in &moves {
+                let next_steps = steps + 1;
+                let next = robots.map(|point| direction[point as usize]);
+                let heuristic = cost.bytes[next[0] as usize].max(cost.bytes[next[1] as usize]);
+
+                if next_steps < best[key(next)] as usize {
+                    todo[(heuristic + next_steps) % BUCKETS].push((next, next_steps));
+                    best[key(next)] = next_steps as u16;
+                }
+            }
+        }
+    }
+
+    unreachable!()
 }
