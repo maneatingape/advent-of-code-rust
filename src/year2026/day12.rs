@@ -1,143 +1,125 @@
 //! # Unfathomable Workshop
 use std::array::from_fn;
-use std::collections::VecDeque;
 
 use crate::util::grid::*;
 use crate::util::iter::*;
 use crate::util::point::*;
 
-const ROOMS: usize = 62;
+type Input = (usize, Vec<Grid<u8>>, Vec<Grid<usize>>);
+type Room = [[u64; 4]; 4];
 
-pub fn parse(input: &str) -> &str {
-    input
+pub fn parse(input: &str) -> Input {
+    let mut to_index = [0; 256];
+    let (recursive, mundane): (Vec<_>, Vec<_>) = input
+        .split("\n\n\n")
+        .enumerate()
+        .map(|(i, block)| {
+            let [first, second, third] = block.split("\n\n").chunk::<3>().next().unwrap();
+
+            let room = first.as_bytes()[6];
+            to_index[room as usize] = i;
+
+            (Grid::parse(second), Grid::parse(third))
+        })
+        .collect();
+
+    let workshop = to_index['T' as usize];
+    let recursive = recursive
+        .into_iter()
+        .map(|Grid { width, height, bytes }| {
+            let bytes = bytes.into_iter().map(|b| to_index[b as usize]).collect();
+            Grid { width, height, bytes }
+        })
+        .collect();
+
+    (workshop, mundane, recursive)
 }
 
-pub fn part1(input: &str) -> u64 {
-    let mut exists = [false; ROOMS];
-    let mut recursive = vec![Grid::new(0, 0, 0); ROOMS];
-    let mut mundane = vec![Grid::new(0, 0, 0); ROOMS];
-
-    for block in input.split("\n\n\n") {
-        let [first, second, third] = block.split("\n\n").chunk::<3>().next().unwrap();
-
-        let index = to_index(first.as_bytes()[6]);
-        exists[index] = true;
-
-        let Grid { width, height, bytes } = Grid::parse(second);
-        recursive[index] = Grid { width, height, bytes: bytes.into_iter().map(to_index).collect() };
-
-        mundane[index] = Grid::parse(third);
-    }
-
-    let size = mundane[to_index(b'T')].width;
-    // Same order as ORTHOGONAL
+pub fn part1(input: &Input) -> u64 {
+    let (workshop, mundane, recursive) = input;
+    let size = mundane[*workshop].width;
+    // Same order as ORTHOGONAL, which is UP, DOWN, LEFT, RIGHT.
     let entrances = [
-        Point::new(size / 2, 0),        // UP
-        Point::new(size / 2, size - 1), // DOWN
-        Point::new(0, size / 2),        // LEFT
-        Point::new(size - 1, size / 2), // RIGHT
+        Point::new(size / 2, 0),
+        Point::new(size / 2, size - 1),
+        Point::new(0, size / 2),
+        Point::new(size - 1, size / 2),
     ];
-    let mut nested = vec![[[[u64::MAX; 4]; 4]; ROOMS]; 10];
-    let mut seen = Grid::new(size, size, [u64::MAX; 4]);
 
-    for room in 0..ROOMS {
-        if exists[room] {
+    let mut nested = vec![Room::default(); recursive.len()];
+    let mut expand = nested.clone();
+
+    for depth in 0..9 {
+        for room in 0..recursive.len() {
             for (from, &start) in entrances[..3].iter().enumerate() {
-                let seen = bfs(&mundane[room], start);
-                nested[0][room][from] = entrances.map(|point| seen[point]);
+                let cost = &mut expand[room][from];
+                *cost = [u64::MAX; 4];
+
+                if depth == 0 {
+                    dfs_mundane(&mundane[room], cost, start, from, 0);
+                } else {
+                    dfs_recursive(&nested, &recursive[room], cost, start, from, 0);
+                }
             }
             // Distances are symmetric so the last row is the transpose of the last column.
-            nested[0][room][3] = from_fn(|edge| nested[0][room][edge][3]);
+            expand[room][3] = from_fn(|edge| expand[room][edge][3]);
         }
+
+        (nested, expand) = (expand, nested);
     }
 
-    for depth in 1..10 {
-        for room in 0..ROOMS {
-            if exists[room] {
-                for (from, &start) in entrances[..3].iter().enumerate() {
-                    bfs_weighted(&recursive[room], &nested[depth - 1], &mut seen, (start, from));
-                    nested[depth][room][from] = from_fn(|edge| seen[entrances[edge]][edge]);
-                }
-                // Distances are symmetric so the last row is the transpose of the last column.
-                nested[depth][room][3] = from_fn(|edge| nested[depth][room][edge][3]);
-            }
-        }
-    }
-
-    nested[9][to_index(b'T')][2][3] // LEFT to RIGHT
+    // Only room "T" need to be computed from highest level, from LEFT to RIGHT.
+    let mut cost = [u64::MAX; 4];
+    dfs_recursive(&nested, &recursive[*workshop], &mut cost, entrances[2], 2, 0);
+    cost[3]
 }
 
-pub fn part2(_input: &str) -> &'static str {
+pub fn part2(_input: &Input) -> &'static str {
     "n/a"
 }
 
-fn bfs(grid: &Grid<u8>, start: Point) -> Grid<u64> {
-    let mut todo = VecDeque::new();
-    let mut seen = grid.same_size_with(u64::MAX);
+/// Paths within a room are trees with no cycles, so there is exactly one route to each exit
+/// and never moving back through the edge we came from is enough to avoid revisiting points.
+fn dfs_mundane(grid: &Grid<u8>, cost: &mut [u64; 4], point: Point, from: usize, steps: u64) {
+    for to in 0..4 {
+        if to != from {
+            // Neighboring room
+            let next = point + ORTHOGONAL[to];
 
-    todo.push_back((start, 0));
-    seen[start] = 0;
-
-    while let Some((point, steps)) = todo.pop_front() {
-        for next in ORTHOGONAL.map(|o| point + o) {
-            if grid.contains(next) && grid[next] == b'.' && steps + 1 < seen[next] {
-                todo.push_back((next, steps + 1));
-                seen[next] = steps + 1;
+            if !grid.contains(next) {
+                // We've reached an entrance.
+                cost[to] = steps;
+            } else if grid[next] == b'.' {
+                // Neighboring room. Change edge, e.g. from BOTTOM to TOP, and include the extra
+                // step from room to room.
+                dfs_mundane(grid, cost, next, to ^ 1, steps + 1);
             }
         }
     }
-
-    seen
 }
 
-fn bfs_weighted(
+fn dfs_recursive(
+    nested: &[Room],
     grid: &Grid<usize>,
-    nested: &[[[u64; 4]; 4]],
-    seen: &mut Grid<[u64; 4]>,
-    (start, edge): (Point, usize),
+    cost: &mut [u64; 4],
+    point: Point,
+    from: usize,
+    steps: u64,
 ) {
-    let mut todo = VecDeque::with_capacity(1000);
-    todo.push_back((start, edge, 0));
+    for to in 0..4 {
+        let extra = nested[grid[point]][from][to];
 
-    seen.bytes.fill([u64::MAX; 4]);
-    seen[start][edge] = 0;
+        if to != from && extra != u64::MAX {
+            let next = point + ORTHOGONAL[to];
 
-    while let Some((point, from, cost)) = todo.pop_front() {
-        for to in 0..4 {
-            if from == to {
-                // Neighboring room
-                let next = point + ORTHOGONAL[from];
-                if !grid.contains(next) {
-                    continue;
-                }
-
-                let to = from ^ 1; // Change edge, e.g. from BOTTOM to TOP
-                let next_cost = cost + 1;
-
-                if next_cost < seen[next][to] {
-                    todo.push_back((next, to, next_cost));
-                    seen[next][to] = next_cost;
-                }
+            if grid.contains(next) {
+                // Neighboring room. Change edge, e.g. from BOTTOM to TOP, and include the extra
+                // step from room to room.
+                dfs_recursive(nested, grid, cost, next, to ^ 1, steps + extra + 1);
             } else {
-                // Move within room
-                let extra = nested[grid[point]][from][to];
-                let next_cost = cost.saturating_add(extra);
-
-                if next_cost < seen[point][to] {
-                    todo.push_back((point, to, next_cost));
-                    seen[point][to] = next_cost;
-                }
+                // Move within room.
+                cost[to] = steps + extra;
             }
         }
-    }
-}
-
-fn to_index(room: u8) -> usize {
-    if room.is_ascii_uppercase() {
-        usize::from(room - b'A')
-    } else if room.is_ascii_lowercase() {
-        usize::from(room - b'a' + 26)
-    } else {
-        usize::from(room - b'0' + 52)
     }
 }
