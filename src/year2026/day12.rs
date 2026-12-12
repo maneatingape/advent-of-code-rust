@@ -13,7 +13,7 @@ pub fn parse(input: &str) -> &str {
 }
 
 pub fn part1(input: &str) -> u64 {
-    let mut exists = [false; ROOMS];
+    let mut rooms = Vec::new();
     let mut recursive = vec![Grid::new(0, 0, 0); ROOMS];
     let mut mundane = vec![Grid::new(0, 0, 0); ROOMS];
 
@@ -21,7 +21,7 @@ pub fn part1(input: &str) -> u64 {
         let [first, second, third] = block.split("\n\n").chunk::<3>().next().unwrap();
 
         let index = to_index(first.as_bytes()[6]);
-        exists[index] = true;
+        rooms.push(index);
 
         let Grid { width, height, bytes } = Grid::parse(second);
         recursive[index] = Grid { width, height, bytes: bytes.into_iter().map(to_index).collect() };
@@ -40,27 +40,19 @@ pub fn part1(input: &str) -> u64 {
     let mut nested = vec![[[[u64::MAX; 4]; 4]; ROOMS]; 10];
     let mut seen = Grid::new(size, size, [u64::MAX; 4]);
 
-    for room in 0..ROOMS {
-        if exists[room] {
+    for depth in 0..10 {
+        for &room in &rooms {
             for (from, &start) in entrances[..3].iter().enumerate() {
-                let seen = bfs(&mundane[room], start);
-                nested[0][room][from] = entrances.map(|point| seen[point]);
+                nested[depth][room][from] = if depth == 0 {
+                    let seen = bfs(&mundane[room], start);
+                    entrances.map(|point| seen[point])
+                } else {
+                    bfs_weighted(&recursive[room], &nested[depth - 1], &mut seen, (start, from));
+                    from_fn(|edge| seen[entrances[edge]][edge])
+                };
             }
             // Distances are symmetric so the last row is the transpose of the last column.
-            nested[0][room][3] = from_fn(|edge| nested[0][room][edge][3]);
-        }
-    }
-
-    for depth in 1..10 {
-        for room in 0..ROOMS {
-            if exists[room] {
-                for (from, &start) in entrances[..3].iter().enumerate() {
-                    bfs_weighted(&recursive[room], &nested[depth - 1], &mut seen, (start, from));
-                    nested[depth][room][from] = from_fn(|edge| seen[entrances[edge]][edge]);
-                }
-                // Distances are symmetric so the last row is the transpose of the last column.
-                nested[depth][room][3] = from_fn(|edge| nested[depth][room][edge][3]);
-            }
+            nested[depth][room][3] = from_fn(|edge| nested[depth][room][edge][3]);
         }
     }
 
