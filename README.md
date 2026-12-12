@@ -90,6 +90,7 @@ Performance is reasonable even on older hardware, for example a 2011 MacBook Pro
 | 9 | [Peaceful Parlor](https://adventofcode.com/2026/day/9) | [Source](src/year2026/day09.rs) | 776 |
 | 10 | [Icy Expanse](https://adventofcode.com/2026/day/10) | [Source](src/year2026/day10.rs) | 4260 |
 | 11 | [Sprawling Warehouse](https://adventofcode.com/2026/day/11) | [Source](src/year2026/day11.rs) | 26 |
+| 12 | [Unfathomable Workshop](https://adventofcode.com/2026/day/12) | [Source](src/year2026/day12.rs) | 5250 |
 
 ## 2025
 
