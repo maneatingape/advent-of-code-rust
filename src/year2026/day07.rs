@@ -70,6 +70,7 @@ pub fn parse(input: &str) -> Input {
     let mut cols_to_rows = vec![Bitset::default(); width];
     let mut rows_to_cols = vec![Bitset::default(); height];
     let mut equations = vec![vec![0; width]; height];
+    let mut todo = vec![true; height];
 
     for (row, terms) in compact.into_iter().enumerate() {
         for (col, value) in terms {
@@ -79,20 +80,13 @@ pub fn parse(input: &str) -> Input {
         }
     }
 
-    let mut todo = vec![true; height];
-    let mut shovel_row = height;
-    let mut x_row = height;
-
-    for pivot_col in 2..width {
+    for pivot_col in 4..width {
         let Some(pivot_row) = cols_to_rows[pivot_col].biterator().find(|&row| todo[row]) else {
             continue;
         };
         todo[pivot_row] = false;
 
-        for row in cols_to_rows[pivot_col]
-            .biterator()
-            .filter(|&row| todo[row] || row == shovel_row || row == x_row)
-        {
+        for row in cols_to_rows[pivot_col].biterator().filter(|&row| todo[row]) {
             let pivot = equations[pivot_row][pivot_col];
             let other = equations[row][pivot_col];
             let gcd = other.gcd(pivot);
@@ -105,20 +99,15 @@ pub fn parse(input: &str) -> Input {
                 rows_to_cols[row].set(col, value != 0);
             }
         }
-
-        match pivot_col {
-            SHOVEL => shovel_row = pivot_row,
-            X => x_row = pivot_row,
-            _ => (),
-        }
     }
 
-    let solve = |row: usize, col: usize| {
+    let solve = |col: usize| {
+        let row = cols_to_rows[col].biterator().find(|&row| todo[row]).unwrap();
         let equation = &equations[row];
         format!("{},{}", equation[T] / equation[col], equation[U] / equation[col])
     };
 
-    (solve(shovel_row, SHOVEL), solve(x_row, X))
+    (solve(SHOVEL), solve(X))
 }
 
 pub fn part1(input: &Input) -> &str {
