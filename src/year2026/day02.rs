@@ -9,6 +9,11 @@
 //!
 //! `g => o = 6 + 1 - 3 = 4 distance`
 //!
+//! If we expand the sum, we also notice a telescoping sum so we can simplify the loop to only
+//! counting the number of times the index wraps around.
+//!
+//! `ans = 6 * wraps + final - initial`
+//!
 //! ## Part Two
 //!
 //! To maximize the total length, we first make the observation that the distance 6 between
@@ -29,6 +34,7 @@
 //!   by 6. We don't need the individual letter frequencies.
 //!
 //! This means that the final formula is `6 * <program length> - <furthest letter from r>`.
+//! This formula is also instantly deriveable from the telescoping sum formula.
 use std::iter::once;
 
 /// Add a transition from `r` to the start of the vec, in order to make part one simpler.
@@ -37,7 +43,9 @@ pub fn parse(input: &str) -> Vec<usize> {
 }
 
 pub fn part1(input: &[usize]) -> usize {
-    input.array_windows().map(|&[from, to]| if to > from { to - from } else { 6 + to - from }).sum()
+    6 * input.array_windows().map(|&[from, to]| usize::from(to <= from)).sum::<usize>()
+        + input.last().unwrap()
+        - to_index(b'r')
 }
 
 /// Find the furthest letter from `r`, then plug it into the formula derived above.
