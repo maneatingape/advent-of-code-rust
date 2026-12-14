@@ -9,6 +9,11 @@
 //!
 //! `g => o = 6 + 1 - 3 = 4 distance`
 //!
+//! If we expand the sum, we also notice a telescoping sum so we can simplify the loop to only
+//! counting the number of times the index wraps around.
+//!
+//! `ans = 6 * wraps + final - initial`
+//!
 //! ## Part Two
 //!
 //! To maximize the total length, we first make the observation that the distance 6 between
@@ -37,7 +42,9 @@ pub fn parse(input: &str) -> Vec<usize> {
 }
 
 pub fn part1(input: &[usize]) -> usize {
-    input.array_windows().map(|&[from, to]| if to > from { to - from } else { 6 + to - from }).sum()
+    6 * input.array_windows().map(|&[from, to]| usize::from(to <= from)).sum::<usize>()
+        + input.last().unwrap()
+        - to_index(b'r')
 }
 
 /// Find the furthest letter from `r`, then plug it into the formula derived above.
