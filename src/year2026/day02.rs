@@ -34,7 +34,6 @@
 //!   by 6. We don't need the individual letter frequencies.
 //!
 //! This means that the final formula is `6 * <program length> - <furthest letter from r>`.
-//! This formula is also instantly deriveable from the telescoping sum formula.
 use std::iter::once;
 
 /// Add a transition from `r` to the start of the vec, in order to make part one simpler.
