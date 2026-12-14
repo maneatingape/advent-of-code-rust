@@ -42,15 +42,14 @@ pub fn parse(input: &str) -> Vec<usize> {
 }
 
 pub fn part1(input: &[usize]) -> usize {
-    6 * input.array_windows().map(|&[from, to]| usize::from(to <= from)).sum::<usize>()
-        + input.last().unwrap()
-        - to_index(b'r')
+    let wraps = input.array_windows().filter(|[from, to]| to <= from).count();
+    6 * wraps + input.last().unwrap() - input[0]
 }
 
 /// Find the furthest letter from `r`, then plug it into the formula derived above.
 /// Subtract 1 from the length since we added a leading `r`.
 pub fn part2(input: &[usize]) -> usize {
-    let furthest = input.iter().map(|&n| 6 - n).max().unwrap();
+    let furthest = 6 - input.iter().copied().min().unwrap();
     6 * (input.len() - 1) - furthest
 }
 
