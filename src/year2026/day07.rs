@@ -1,119 +1,133 @@
 //! # Lava Flows
-use std::array::from_fn;
+use std::cmp::Ordering::*;
+use std::iter::from_fn;
+use std::mem::swap;
 
-use crate::util::bitset::*;
 use crate::util::hash::*;
 use crate::util::math::*;
 use crate::util::parse::*;
 
-const T: usize = 0;
-const U: usize = 1;
-const SHOVEL: usize = 2;
-const X: usize = 3;
+const SHOVEL: usize = 1001;
+const X: usize = 1002;
+const T: usize = 1003;
+const U: usize = 1004;
 
-type Input = (String, String);
+type Input = [String; 2];
+type Term = (usize, i32);
 
-#[derive(Clone, Copy, Default)]
-struct Bitset {
-    bits: [u64; 16],
-}
-
-impl Bitset {
-    fn set(&mut self, offset: usize, bit: bool) {
-        let mask = 1 << (offset % 64);
-        let word = &mut self.bits[offset / 64];
-        if bit { *word |= mask } else { *word &= !mask }
-    }
-
-    fn union(self, other: Self) -> Self {
-        Self { bits: from_fn(|i| self.bits[i] | other.bits[i]) }
-    }
-
-    fn biterator(self) -> impl Iterator<Item = usize> {
-        self.bits.into_iter().enumerate().flat_map(|(i, a)| a.biterator().map(move |j| i * 64 + j))
-    }
+enum Equation {
+    At(usize, i32, i32),
+    From(usize, usize, i32, i32),
+    Between(usize, usize, usize),
 }
 
 pub fn parse(input: &str) -> Input {
-    let mut indices = FastMap::with_capacity(1_000);
-    indices.extend([("t", T), ("u", U), ("SHOVEL", SHOVEL), ("X", X)]);
+    let mut equation = Vec::new();
+    let mut temp = Vec::new();
+    let mut terms = Vec::with_capacity(5_000);
+    let mut pivots = vec![None; X + 1];
 
-    let mut index = |id| {
-        let size = indices.len();
-        *indices.entry(id).or_insert(size)
-    };
+    for next in equations(input) {
+        match next {
+            Equation::At(a, t, u) => equation.extend([(a, 1), (T, t), (U, u)]),
+            Equation::From(a, b, t, u) => equation.extend([(a, 1), (b, -1), (T, t), (U, u)]),
+            Equation::Between(a, b, c) => equation.extend([(a, 2), (b, -1), (c, -1)]),
+        }
 
-    let mut tokens = Vec::new();
-    let compact: Vec<_> = input
-        .lines()
-        .map(|line| {
-            tokens.clear();
-            tokens.extend(line.split([' ', ',']));
+        equation.sort_unstable_by_key(|&(col, _)| col);
 
-            match tokens[..] {
-                [x, "is", "at", t, u] => {
-                    [(T, t.signed()), (U, u.signed()), (index(x), 1), (index(x), 1)]
-                }
-                [y, "is", t, u, "from", x] => {
-                    [(T, t.signed()), (U, u.signed()), (index(x), -1), (index(y), 1)]
-                }
-                [z, "is", "between", x, "and", y] => {
-                    [(index(x), -1), (index(y), -1), (index(z), 2), (index(z), 2)]
-                }
-                _ => unreachable!(),
-            }
-        })
-        .collect();
+        while let Some((from, to)) = equation.first().and_then(|&(col, _)| pivots[col]) {
+            eliminate(&terms[from..to], &mut equation, &mut temp);
+        }
 
-    let width = indices.len();
-    let height = compact.len();
-    let mut cols_to_rows = vec![Bitset::default(); width];
-    let mut rows_to_cols = vec![Bitset::default(); height];
-    let mut equations = vec![vec![0; width]; height];
-    let mut todo = vec![true; height];
-
-    for (row, terms) in compact.into_iter().enumerate() {
-        for (col, value) in terms {
-            cols_to_rows[col].set(row, true);
-            rows_to_cols[row].set(col, true);
-            equations[row][col] = value;
+        if let Some(&(col, _)) = equation.first() {
+            let start = terms.len();
+            terms.append(&mut equation);
+            pivots[col] = Some((start, terms.len()));
         }
     }
 
-    for pivot_col in 4..width {
-        let Some(pivot_row) = cols_to_rows[pivot_col].biterator().find(|&row| todo[row]) else {
-            continue;
-        };
-        todo[pivot_row] = false;
-
-        for row in cols_to_rows[pivot_col].biterator().filter(|&row| todo[row]) {
-            let pivot = equations[pivot_row][pivot_col];
-            let other = equations[row][pivot_col];
-            let gcd = other.gcd(pivot);
-            let (first, second) = (pivot / gcd, other / gcd);
-
-            for col in rows_to_cols[pivot_row].union(rows_to_cols[row]).biterator() {
-                let value = first * equations[row][col] - second * equations[pivot_row][col];
-                equations[row][col] = value;
-                cols_to_rows[col].set(row, value != 0);
-                rows_to_cols[row].set(col, value != 0);
-            }
-        }
-    }
-
-    let solve = |col: usize| {
-        let row = cols_to_rows[col].biterator().find(|&row| todo[row]).unwrap();
-        let equation = &equations[row];
-        format!("{},{}", equation[T] / equation[col], equation[U] / equation[col])
-    };
-
-    (solve(SHOVEL), solve(X))
+    [SHOVEL, X].map(|target| {
+        let (from, to) = pivots[target].unwrap();
+        let [(_, coefficient), (_, t), (_, u)] = terms[from..to] else { unreachable!() };
+        format!("{},{}", t / coefficient, u / coefficient)
+    })
 }
 
 pub fn part1(input: &Input) -> &str {
-    &input.0
+    &input[0]
 }
 
 pub fn part2(input: &Input) -> &str {
-    &input.1
+    &input[1]
+}
+
+fn eliminate(pivot_row: &[Term], equation: &mut Vec<Term>, temp: &mut Vec<Term>) {
+    let (pivot, other) = (pivot_row[0].1, equation[0].1);
+    let gcd = other.gcd(pivot);
+    let (first, second) = (pivot / gcd, -other / gcd);
+    let (mut i, mut j) = (1, 1);
+
+    while let (Some(&(col_a, a)), Some(&(col_b, b))) = (equation.get(i), pivot_row.get(j)) {
+        match col_a.cmp(&col_b) {
+            Less => {
+                temp.push((col_a, first * a));
+                i += 1;
+            }
+            Greater => {
+                temp.push((col_b, second * b));
+                j += 1;
+            }
+            Equal => {
+                let coefficient = first * a + second * b;
+                if coefficient != 0 {
+                    temp.push((col_a, coefficient));
+                }
+                i += 1;
+                j += 1;
+            }
+        }
+    }
+
+    temp.extend(equation[i..].iter().map(|&(col, a)| (col, first * a)));
+    temp.extend(pivot_row[j..].iter().map(|&(col, b)| (col, second * b)));
+
+    swap(equation, temp);
+    temp.clear();
+}
+
+fn equations(input: &str) -> impl Iterator<Item = Equation> {
+    let mut indices = FastMap::with_capacity(1_000);
+    indices.extend([(to_key("SHOVEL"), SHOVEL), (to_key("X"), X)]);
+
+    let mut index = move |id| {
+        let size = indices.len();
+        *indices.entry(to_key(id)).or_insert(size)
+    };
+
+    let mut tokens = input.split_ascii_whitespace();
+    from_fn(move || {
+        let name = tokens.next()?;
+
+        Some(match tokens.nth(1).unwrap() {
+            "at" => {
+                let (t, u) = tokens.next().unwrap().split_once(',').unwrap();
+                Equation::At(index(name), t.signed(), u.signed())
+            }
+            "between" => {
+                let x = tokens.next().unwrap();
+                let y = tokens.nth(1).unwrap();
+                Equation::Between(index(name), index(x), index(y))
+            }
+            delta => {
+                let (t, u) = delta.split_once(',').unwrap();
+                let x = tokens.nth(1).unwrap();
+                Equation::From(index(name), index(x), t.signed(), u.signed())
+            }
+        })
+    })
+}
+
+fn to_key(id: &str) -> u32 {
+    id.bytes().fold(0, |acc, b| (acc << 5) | u32::from(b & 31))
 }

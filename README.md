@@ -87,7 +87,7 @@ Performance is reasonable even on older hardware, for example a 2011 MacBook Pro
 | 4 | [Perilous Pier](https://adventofcode.com/2026/day/4) | [Source](src/year2026/day04.rs) | 131 |
 | 5 | [Rhythmic Factory](https://adventofcode.com/2026/day/5) | [Source](src/year2026/day05.rs) | 87 |
 | 6 | [Obscured Airfield](https://adventofcode.com/2026/day/6) | [Source](src/year2026/day06.rs) | 34 |
-| 7 | [Lava Flows](https://adventofcode.com/2026/day/7) | [Source](src/year2026/day07.rs) | 240 |
+| 7 | [Lava Flows](https://adventofcode.com/2026/day/7) | [Source](src/year2026/day07.rs) | 50 |
 | 8 | [Word Pass](https://adventofcode.com/2026/day/8) | [Source](src/year2026/day08.rs) | 2 |
 | 9 | [Peaceful Parlor](https://adventofcode.com/2026/day/9) | [Source](src/year2026/day09.rs) | 776 |
 | 10 | [Icy Expanse](https://adventofcode.com/2026/day/10) | [Source](src/year2026/day10.rs) | 4260 |
