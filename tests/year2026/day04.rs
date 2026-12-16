@@ -26,10 +26,10 @@ b?g??
 
 #[test]
 fn part1_test() {
-    assert_eq!(part1(parse(EXAMPLE1)), 16);
+    assert_eq!(part1(&parse(EXAMPLE1)), 16);
 }
 
 #[test]
 fn part2_test() {
-    assert_eq!(part2(parse(EXAMPLE2)), 16);
+    assert_eq!(part2(&parse(EXAMPLE2)), 16);
 }
