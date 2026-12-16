@@ -1,8 +1,23 @@
 //! # Rhythmic Factory
+//!
+//! Both parts use a [Breadth-first search](https://en.wikipedia.org/wiki/Breadth-first_search)
+//! to find all possibilities starting from zero. Since numbers are at most 4 digits, we can use a
+//! few tricks to speed things up.
+//!
+//! First, all 10,000 possible before => after values for each button can be precomputed up front.
+//! This may seem inefficient, however by carefully writing the code without branches, the compiler
+//! can auto-vectorize the code to use SIMD instructions.
+//!
+//! Next, instead of using a [`VecDeque`] for the BFS frontier, we use a fixed-size queue.
+//! By always writing to the queue, but only updating the tail index as a conditional move,
+//! the compiler will auto-vectorize the computation for each element in the queue.
+//!
+//! [`VecDeque`]: std::collections::VecDeque
 use crate::util::parse::*;
 
 type Input = Vec<Vec<i16>>;
 
+/// Precompute all 10,000 before => after values for each button.
 pub fn parse(input: &str) -> Input {
     input
         .split_ascii_whitespace()
@@ -26,6 +41,7 @@ pub fn part2(input: &Input) -> usize {
     bfs(input, 10_000)
 }
 
+/// Branchless BFS that allows the compiler to auto-vectorize.
 fn bfs(buttons: &Input, limit: usize) -> usize {
     let mut numbers = vec![0; 10_001];
     let mut seen = [false; 10_001];
@@ -33,6 +49,7 @@ fn bfs(buttons: &Input, limit: usize) -> usize {
     let mut tail = 1;
     let mut round = 0;
 
+    // Use 10,000 as a sentinel value.
     seen[0] = true;
     seen[10_000] = true;
 
@@ -41,6 +58,8 @@ fn bfs(buttons: &Input, limit: usize) -> usize {
         let todo = &current[head..];
         let mut added = 0;
 
+        // Outer loop over buttons, so that the inner loop is a simple lookup from the same vec
+        // that can be vectorized.
         for button in buttons {
             for &n in todo {
                 let number = (button[n] as usize).min(10_000);
@@ -62,10 +81,12 @@ fn digit(b: u8) -> i16 {
     b.to_decimal()
 }
 
+/// The compiler will auto-vectorize the loop.
 fn fill(f: impl Fn(i16) -> i16) -> Vec<i16> {
     (0..10_000).map(f).collect()
 }
 
+/// Branchless conversion from decimal to octal.
 fn octal(n: i16) -> i16 {
     let d0 = n % 8;
     let d1 = (n / 8) % 8;
@@ -76,6 +97,7 @@ fn octal(n: i16) -> i16 {
     10_000 * d4 + 1_000 * d3 + 100 * d2 + 10 * d1 + d0
 }
 
+/// Branchless replacement of digit `a` with `b`.
 fn replace(n: i16, a: i16, b: i16) -> i16 {
     let d0 = n % 10;
     let d1 = (n / 10) % 10;
