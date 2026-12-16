@@ -1,4 +1,9 @@
 //! # Perilous Pier
+//!
+//! Brute force approach that tries all combinations of sequences from length `1` to `n - 1`.
+//! For each sequence of length `k`, we check that all colors at offsets `0, k, 2k...` are either
+//! the same or `?`. Then we do the same for `1, k + 1, 2k + 1...` and so on, until the entire
+//! sequence has been checked. Rust iterators handle this neatly in a stateless way.
 pub fn parse(input: &str) -> &str {
     input
 }

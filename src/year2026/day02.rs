@@ -9,7 +9,7 @@
 //!
 //! `g => o = 6 + 1 - 3 = 4 distance`
 //!
-//! If we expand the sum, we also notice a telescoping sum so we can simplify the loop to only
+//! If we expand the sum, we also notice a telescoping sum, so we can simplify the loop to only
 //! counting the number of times the index wraps around.
 //!
 //! `ans = 6 * wraps + final - initial`
@@ -20,7 +20,7 @@
 //! identical letters is the most that we can do at one step. So we want to group identical
 //! letters together and optimize only the order of the groups.
 //!
-//! Next the optimal group order must be `r` => `v` => `b` => `g` => `y` => `o` so that the first
+//! Next, the optimal group order must be `r` => `v` => `b` => `g` => `y` => `o` so that the first
 //! jump is 6 and subsequent transitions between groups are 5. For example:
 //!
 //! ```none

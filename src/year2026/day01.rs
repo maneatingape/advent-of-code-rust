@@ -1,7 +1,7 @@
 //! # Dusty Shed
 //!
 //! Using a `HashMap` to count the frequency of elements in a sequence is a classic `O(n)` approach.
-//! Since all ids are constrained to 3 digits, a `vec` of size 1,000 will also work.
+//! Since all ids are constrained to 3 digits, a `vec` of size 1,000 will also work instead.
 use crate::util::hash::*;
 use crate::util::parse::*;
 

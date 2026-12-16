@@ -61,14 +61,14 @@ pub fn part1(input: &Input) -> u64 {
                     dfs_recursive(&nested, &recursive[room], cost, start, from, 0);
                 }
             }
-            // Distances are symmetric so the last row is the transpose of the last column.
+            // Distances are symmetric, so the last row is the transpose of the last column.
             expand[room][3] = from_fn(|edge| expand[room][edge][3]);
         }
 
         (nested, expand) = (expand, nested);
     }
 
-    // Only room "T" need to be computed from highest level, from LEFT to RIGHT.
+    // Only room "T" needs to be computed at the highest level, from LEFT to RIGHT.
     let mut cost = [u64::MAX; 4];
     dfs_recursive(&nested, &recursive[*workshop], &mut cost, entrances[2], 2, 0);
     cost[3]
@@ -78,7 +78,7 @@ pub fn part2(_input: &Input) -> &'static str {
     "n/a"
 }
 
-/// Paths within a room are trees with no cycles, so there is exactly one route to each exit
+/// Paths within a room are trees with no cycles, so there is exactly one route to each exit,
 /// and never moving back through the edge we came from is enough to avoid revisiting points.
 fn dfs_mundane(grid: &Grid<u8>, cost: &mut [u64; 4], point: Point, from: usize, steps: u64) {
     for to in 0..4 {
