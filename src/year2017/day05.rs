@@ -77,9 +77,10 @@ pub fn part2(input: &[isize]) -> u64 {
             jump[index] += if jump[index] == 3 { -1 } else { 1 };
             total += 1;
 
-            // The frontier of twos and threes advances through the jump offsets.
-            // Each time it crosses a block of 16 add to the compact binary representation.
-            if jump[index] == 2 && index == fine {
+            // The frontier of twos and threes advances through the jump offsets. Offsets that
+            // are already two or three in the input count too, even if they are never visited
+            // again. Each time it crosses a block of 16 add to the compact binary representation.
+            while fine < jump.len() && (jump[fine] == 2 || jump[fine] == 3) {
                 fine += 1;
                 if fine.is_multiple_of(16) {
                     let value =
