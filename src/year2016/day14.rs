@@ -5,6 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::NumBuffer;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicI32, Ordering::Relaxed};
 
 use self::implementation::*;
 use crate::util::md5::*;
@@ -15,6 +16,7 @@ struct Shared {
     input: String,
     part_two: bool,
     iter: AtomicIter,
+    limit: AtomicI32,
     mutex: Mutex<Exclusive>,
 }
 
@@ -46,8 +48,13 @@ fn generate_pad(input: &str, part_two: bool) -> i32 {
 
     let exclusive =
         Exclusive { threes: BTreeMap::new(), fives: BTreeMap::new(), found: BTreeSet::new() };
-    let shared =
-        Shared { input, part_two, iter: AtomicIter::new(0, step), mutex: Mutex::new(exclusive) };
+    let shared = Shared {
+        input,
+        part_two,
+        iter: AtomicIter::new(0, step),
+        limit: AtomicI32::new(i32::MAX),
+        mutex: Mutex::new(exclusive),
+    };
 
     // Use as many cores as possible to parallelize the search.
     spawn(|| worker(&shared));
@@ -100,6 +107,12 @@ mod implementation {
         while let Some(n) = shared.iter.next() {
             // Get the next key to check.
             let n = n as i32;
+
+            // Keys are handed out in order, so everything up to the limit is already in progress.
+            if n > shared.limit.load(Relaxed) {
+                shared.iter.stop();
+                break;
+            }
 
             // Calculate the hash.
             let (mut buffer, size) = format_string(&shared.input, n);
@@ -171,9 +184,10 @@ mod implementation {
                 }
             }
 
-            // Finish once we have found at least 64 keys.
-            if found.len() >= 64 {
-                shared.iter.stop();
+            // A smaller key can still be confirmed by a later five, so once we have at least
+            // 64 keys keep going until 1000 hashes after the current 64th key.
+            if let Some(key) = found.iter().nth(63) {
+                shared.limit.store(key + 1000, Relaxed);
             }
         }
     }
@@ -195,6 +209,12 @@ mod implementation {
         while let Some(start) = shared.iter.next() {
             // Get the next key to check.
             let start = start as i32;
+
+            // Keys are handed out in order, so everything up to the limit is already in progress.
+            if start > shared.limit.load(Relaxed) {
+                shared.iter.stop();
+                break;
+            }
 
             // Calculate the hash.
             for i in 0..32 {
@@ -280,9 +300,10 @@ mod implementation {
                 }
             }
 
-            // Finish once we have found at least 64 keys.
-            if found.len() >= 64 {
-                shared.iter.stop();
+            // A smaller key can still be confirmed by a later five, so once we have at least
+            // 64 keys keep going until 1000 hashes after the current 64th key.
+            if let Some(key) = found.iter().nth(63) {
+                shared.limit.store(key + 1000, Relaxed);
             }
         }
     }
