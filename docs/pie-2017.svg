@@ -2,9 +2,9 @@
 %%{init: {"themeVariables": { "pie1": "#7cb5ec", "pie2": "#90ed7d", "pie3": "#f7a35c", "pie4": "#c6cdd5"}}}%%
 pie
     title Year 2017 benchmark time by % of total
-    "Day 15" : 20000
-    "Day 5" : 18000
     "Day 22" : 16000
+    "Day 5" : 12000
+    "Day 15" : 8000
     "Others" : 3279
 -->
 <svg
@@ -39,41 +39,41 @@ text {
         <g>
             <circle r="186" class="pieOuterCircle" />
             <path
-                d="M0,-185A185,185,0,0,1,150.234,107.956L0,0Z"
+                d="M0,-185A185,185,0,0,1,101.722,154.524L0,0Z"
                 fill="#7cb5ec"
                 class="pieCircle"
             />
             <path
-                d="M150.234,107.956A185,185,0,0,1,-158.294,95.749L0,0Z"
+                d="M101.722,154.524A185,185,0,0,1,-179.983,42.793L0,0Z"
                 fill="#90ed7d"
                 class="pieCircle"
             />
             <path
-                d="M-158.294,95.749A185,185,0,0,1,-65.117,-173.161L0,0Z"
+                d="M-179.983,42.793A185,185,0,0,1,-92.647,-160.13L0,0Z"
                 fill="#f7a35c"
                 class="pieCircle"
             />
             <path
-                d="M-65.117,-173.161A185,185,0,0,1,0,-185L0,0Z"
+                d="M-92.647,-160.13A185,185,0,0,1,0,-185L0,0Z"
                 fill="#c6cdd5"
                 class="pieCircle"
             />
             <text
-                transform="translate(123.46210771842752,-63.31406208515924)"
+                transform="translate(132.9129082886723,-39.821116386246416)"
                 class="slice"
-            >35%</text>
+            >41%</text>
             <text
-                transform="translate(-5.485415190748382,138.64152595880176)"
+                transform="translate(-51.154864780120555,128.97574310438216)"
                 class="slice"
             >31%</text>
             <text
-                transform="translate(-131.1027899968356,-45.42709494393866)"
+                transform="translate(-127.44737369166744,-54.85188637682825)"
                 class="slice"
-            >28%</text>
+            >20%</text>
             <text
-                transform="translate(-24.81905255440779,-136.5121867464643)"
+                transform="translate(-35.97277465397506,-134.0056789232991)"
                 class="slice"
-            >6%</text>
+            >8%</text>
         </g>
         <text
             y="-200"
@@ -81,7 +81,7 @@ text {
         >Year 2017 benchmark time by % of total</text>
         <g transform="translate(216,-44)">
             <rect width="18" height="18" fill="#7cb5ec" stroke="#7cb5ec" />
-            <text x="22" y="14">Day 15</text>
+            <text x="22" y="14">Day 22</text>
         </g>
         <g transform="translate(216,-22)">
             <rect width="18" height="18" fill="#90ed7d" stroke="#90ed7d" />
@@ -89,7 +89,7 @@ text {
         </g>
         <g transform="translate(216,0)">
             <rect width="18" height="18" fill="#f7a35c" stroke="#f7a35c" />
-            <text x="22" y="14">Day 22</text>
+            <text x="22" y="14">Day 15</text>
         </g>
         <g transform="translate(216,22)">
             <rect width="18" height="18" fill="#c6cdd5" stroke="#c6cdd5" />
