@@ -76,29 +76,6 @@ fn format_string(prefix: &str, n: i32) -> ([u8; 64], usize) {
     (buffer, size)
 }
 
-/// Quickly convert a `u32` to an array of 8 ASCII values.
-#[inline]
-fn to_ascii(n: u32) -> [u8; 8] {
-    // Spread each nibble into its own byte, for example `1234abcd` becomes `010203040a0b0c0d`.
-    let mut n = u64::from(n);
-    n = ((n << 16) & 0x0000ffff00000000) | (n & 0x000000000000ffff);
-    n = ((n << 8) & 0x00ff000000ff0000) | (n & 0x000000ff000000ff);
-    n = ((n << 4) & 0x0f000f000f000f00) | (n & 0x000f000f000f000f);
-
-    // If a digit is 0 to 9 then we need to add `0x30` to convert to an ASCII digit.
-    // For digits from 10 to 15 we need to further add `0x27` to convert to lowercase ASCII.
-    // Steps:
-    // * Add 6 to each digit
-    // * If digit is 10 or higher then the highest bit in each nibble will be set
-    // * Shift this bit to create a mask
-    // * Multiply mask by 0x27 to get ASCII conversion offset
-    // For example, mask of `010203040a0b0c0d` is `0000000001010101`.
-
-    let mask = ((n + 0x0606060606060606) >> 4) & 0x0101010101010101;
-    n = n + 0x3030303030303030 + 0x27 * mask;
-    n.to_be_bytes()
-}
-
 #[cfg(not(feature = "simd"))]
 mod implementation {
     use super::*;
@@ -130,6 +107,29 @@ mod implementation {
 
             check(shared, n, result);
         }
+    }
+
+    /// Quickly convert a `u32` to an array of 8 ASCII values.
+    #[inline]
+    fn to_ascii(n: u32) -> [u8; 8] {
+        // Spread each nibble into its own byte, for example `1234abcd` becomes `010203040a0b0c0d`.
+        let mut n = u64::from(n);
+        n = ((n << 16) & 0x0000ffff00000000) | (n & 0x000000000000ffff);
+        n = ((n << 8) & 0x00ff000000ff0000) | (n & 0x000000ff000000ff);
+        n = ((n << 4) & 0x0f000f000f000f00) | (n & 0x000f000f000f000f);
+
+        // If a digit is 0 to 9 then we need to add `0x30` to convert to an ASCII digit.
+        // For digits from 10 to 15 we need to further add `0x27` to convert to lowercase ASCII.
+        // Steps:
+        // * Add 6 to each digit
+        // * If digit is 10 or higher then the highest bit in each nibble will be set
+        // * Shift this bit to create a mask
+        // * Multiply mask by 0x27 to get ASCII conversion offset
+        // For example, mask of `010203040a0b0c0d` is `0000000001010101`.
+
+        let mask = ((n + 0x0606060606060606) >> 4) & 0x0101010101010101;
+        n = n + 0x3030303030303030 + 0x27 * mask;
+        n.to_be_bytes()
     }
 
     /// Check for sequences of 3 or 5 consecutive matching digits.
@@ -199,12 +199,11 @@ mod implementation {
 
     use super::*;
     use crate::util::bitset::*;
-    use crate::util::md5::simd::hash_fixed;
+    use crate::util::md5::simd::compress;
 
     /// Use SIMD to compute hashes in parallel in blocks of 32.
     pub(super) fn worker(shared: &Shared) {
         let mut result = [Simd::splat(0); 4];
-        let mut buffers = [[0; 64]; 32];
 
         while let Some(start) = shared.iter.next() {
             // Get the next key to check.
@@ -228,19 +227,35 @@ mod implementation {
             }
 
             if shared.part_two {
+                // The 32 hex digits are followed by the padding bit and the length in bits.
+                let mut words = [Simd::splat(0); 16];
+                words[8] = Simd::splat(0x80);
+                words[14] = Simd::splat(256);
+
                 for _ in 0..2016 {
-                    for i in 0..32 {
-                        buffers[i][0..8].copy_from_slice(&to_ascii(result[0][i]));
-                        buffers[i][8..16].copy_from_slice(&to_ascii(result[1][i]));
-                        buffers[i][16..24].copy_from_slice(&to_ascii(result[2][i]));
-                        buffers[i][24..32].copy_from_slice(&to_ascii(result[3][i]));
+                    for i in 0..4 {
+                        words[2 * i] = to_ascii(result[i] >> 16);
+                        words[2 * i + 1] = to_ascii(result[i] & Simd::splat(0xffff));
                     }
-                    result = hash_fixed(&mut buffers, 32);
+                    result = compress(words);
                 }
             }
 
             check(shared, start, &result);
         }
+    }
+
+    /// Convert 16 bits to the 4 ASCII hex digits that the next hash reads as a little endian
+    /// word, using the same steps as the scalar `to_ascii` in every lane.
+    #[inline]
+    fn to_ascii(n: Simd<u32, 32>) -> Simd<u32, 32> {
+        // Spread each nibble into its own byte, most significant nibble first in memory.
+        let n = (n | (n << 8)) & Simd::splat(0x00ff00ff);
+        let n = (n | (n << 4)) & Simd::splat(0x0f0f0f0f);
+        let n = n.swap_bytes();
+
+        let mask = ((n + Simd::splat(0x06060606)) >> 4) & Simd::splat(0x01010101);
+        n + Simd::splat(0x30303030) + Simd::splat(0x27) * mask
     }
 
     /// Check for sequences of 3 or 5 consecutive matching digits.
