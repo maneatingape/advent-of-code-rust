@@ -2,8 +2,8 @@
 %%{init: {"themeVariables": { "pie1": "#7cb5ec", "pie2": "#90ed7d", "pie3": "#c6cdd5"}}}%%
 pie
     title Year 2016 benchmark time by % of total
-    "Day 14" : 71000
-    "Day 5" : 33000
+    "Day 14" : 58000
+    "Day 5" : 32000
     "Others" : 4727
 -->
 <svg
@@ -38,32 +38,32 @@ text {
         <g>
             <circle r="186" class="pieOuterCircle" />
             <path
-                d="M0,-185A185,185,0,1,1,-151.699,105.889L0,0Z"
+                d="M0,-185A185,185,0,1,1,-119.958,140.837L0,0Z"
                 fill="#7cb5ec"
                 class="pieCircle"
             />
             <path
-                d="M-151.699,105.889A185,185,0,0,1,-49.91,-178.14L0,0Z"
+                d="M-119.958,140.837A185,185,0,0,1,-57.059,-175.981L0,0Z"
                 fill="#90ed7d"
                 class="pieCircle"
             />
             <path
-                d="M-49.91,-178.14A185,185,0,0,1,0,-185L0,0Z"
+                d="M-57.059,-175.981A185,185,0,0,1,0,-185L0,0Z"
                 fill="#c6cdd5"
                 class="pieCircle"
             />
             <text
-                transform="translate(123.02564308541277,64.15803646793306)"
+                transform="translate(130.20633015213735,47.93614594763131)"
                 class="slice"
-            >65%</text>
+            >61%</text>
             <text
-                transform="translate(-130.61560761568728,-46.80946001808628)"
+                transform="translate(-136.09376760360792,-27.019417452179788)"
                 class="slice"
-            >30%</text>
+            >34%</text>
             <text
-                transform="translate(-18.892086453928,-137.45781741835316)"
+                transform="translate(-21.662785708919703,-137.04848125874807)"
                 class="slice"
-            >4%</text>
+            >5%</text>
         </g>
         <text
             y="-200"

@@ -1,7 +1,7 @@
 # Advent of Code [![checks-badge]][checks-link] [![docs-badge]][docs-link]
 
 Blazing fast Rust solutions for every [Advent of Code] puzzle from 2015 to 2026, taking
-**448 milliseconds** to solve all 548 stars. Each solution is carefully optimized for performance
+**434 milliseconds** to solve all 548 stars. Each solution is carefully optimized for performance
 while ensuring the code remains concise, readable, and idiomatic.
 
 ## Features
@@ -67,7 +67,7 @@ Improvements to solutions are always appreciated. Please see the
 ## Performance
 
 Benchmarks are measured using the built-in `cargo bench` tool run on an [Apple M2 Max][apple-link].
-Interestingly, 89% of the total time is spent on just 9 solutions.
+Interestingly, 87% of the total time is spent on just 9 solutions.
 Performance is reasonable even on older hardware, for example a 2011 MacBook Pro with an
 [Intel i7-2720QM][intel-link] processor takes 3.5 seconds to run the same 262 solutions.
 
@@ -79,7 +79,7 @@ Performance is reasonable even on older hardware, for example a 2011 MacBook Pro
 
 | Year           | [2024](#2024) | [2023](#2023) | [2022](#2022) | [2021](#2021) | [2020](#2020) | [2019](#2019) | [2018](#2018) | [2017](#2017) | [2016](#2016) | [2015](#2015) |
 | -------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| Benchmark (ms) | 4             | 4             | 5             | 7             | 220           | 10            | 30            | 39            | 108           | 13            |
+| Benchmark (ms) | 4             | 4             | 5             | 7             | 220           | 10            | 30            | 39            | 94            | 13            |
 
 ## 2026
 
@@ -385,7 +385,7 @@ Performance is reasonable even on older hardware, for example a 2011 MacBook Pro
 | 2   | [Bathroom Security](https://adventofcode.com/2016/day/2)                       | [Source](src/year2016/day02.rs) |              9 |
 | 3   | [Squares With Three Sides](https://adventofcode.com/2016/day/3)                | [Source](src/year2016/day03.rs) |             26 |
 | 4   | [Security Through Obscurity](https://adventofcode.com/2016/day/4)              | [Source](src/year2016/day04.rs) |             67 |
-| 5   | [How About a Nice Game of Chess?](https://adventofcode.com/2016/day/5)         | [Source](src/year2016/day05.rs) |          33000 |
+| 5   | [How About a Nice Game of Chess?](https://adventofcode.com/2016/day/5)         | [Source](src/year2016/day05.rs) |          32000 |
 | 6   | [Signals and Noise](https://adventofcode.com/2016/day/6)                       | [Source](src/year2016/day06.rs) |              3 |
 | 7   | [Internet Protocol Version 7](https://adventofcode.com/2016/day/7)             | [Source](src/year2016/day07.rs) |            364 |
 | 8   | [Two-Factor Authentication](https://adventofcode.com/2016/day/8)               | [Source](src/year2016/day08.rs) |              9 |
@@ -394,7 +394,7 @@ Performance is reasonable even on older hardware, for example a 2011 MacBook Pro
 | 11  | [Radioisotope Thermoelectric Generators](https://adventofcode.com/2016/day/11) | [Source](src/year2016/day11.rs) |              2 |
 | 12  | [Leonardo's Monorail](https://adventofcode.com/2016/day/12)                    | [Source](src/year2016/day12.rs) |              1 |
 | 13  | [A Maze of Twisty Little Cubicles](https://adventofcode.com/2016/day/13)       | [Source](src/year2016/day13.rs) |              2 |
-| 14  | [One-Time Pad](https://adventofcode.com/2016/day/14)                           | [Source](src/year2016/day14.rs) |          71000 |
+| 14  | [One-Time Pad](https://adventofcode.com/2016/day/14)                           | [Source](src/year2016/day14.rs) |          58000 |
 | 15  | [Timing is Everything](https://adventofcode.com/2016/day/15)                   | [Source](src/year2016/day15.rs) |              1 |
 | 16  | [Dragon Checksum](https://adventofcode.com/2016/day/16)                        | [Source](src/year2016/day16.rs) |              1 |
 | 17  | [Two Steps Forward](https://adventofcode.com/2016/day/17)                      | [Source](src/year2016/day17.rs) |           3606 |
