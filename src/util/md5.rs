@@ -150,6 +150,23 @@ pub mod simd {
             buffer[size] = 0x80;
         }
 
+        compress(|i| match i {
+            14 => Simd::splat(size as u32 * 8),
+            15 => Simd::splat(0),
+            _ => message(buffers, 4 * i, size),
+        })
+    }
+
+    /// Hashes a single block that is already split into its 16 little endian words,
+    /// including the padding and the length.
+    #[inline]
+    #[must_use]
+    pub fn hash_words<const N: usize>(words: &[Simd<u32, N>; 16]) -> [Simd<u32, N>; 4] {
+        compress(|i| words[i])
+    }
+
+    #[inline]
+    fn compress<const N: usize>(word: impl Fn(usize) -> Simd<u32, N>) -> [Simd<u32, N>; 4] {
         let [a0, b0, c0, d0] = [
             Simd::splat(0x67452301),
             Simd::splat(0xefcdab89),
@@ -158,37 +175,37 @@ pub mod simd {
         ];
         let [mut a, mut b, mut c, mut d] = [a0, b0, c0, d0];
 
-        let m0 = message(buffers, 0, size);
+        let m0 = word(0);
         a = round1(a, b, c, d, m0, 7, 0xd76aa478);
-        let m1 = message(buffers, 4, size);
+        let m1 = word(1);
         d = round1(d, a, b, c, m1, 12, 0xe8c7b756);
-        let m2 = message(buffers, 8, size);
+        let m2 = word(2);
         c = round1(c, d, a, b, m2, 17, 0x242070db);
-        let m3 = message(buffers, 12, size);
+        let m3 = word(3);
         b = round1(b, c, d, a, m3, 22, 0xc1bdceee);
-        let m4 = message(buffers, 16, size);
+        let m4 = word(4);
         a = round1(a, b, c, d, m4, 7, 0xf57c0faf);
-        let m5 = message(buffers, 20, size);
+        let m5 = word(5);
         d = round1(d, a, b, c, m5, 12, 0x4787c62a);
-        let m6 = message(buffers, 24, size);
+        let m6 = word(6);
         c = round1(c, d, a, b, m6, 17, 0xa8304613);
-        let m7 = message(buffers, 28, size);
+        let m7 = word(7);
         b = round1(b, c, d, a, m7, 22, 0xfd469501);
-        let m8 = message(buffers, 32, size);
+        let m8 = word(8);
         a = round1(a, b, c, d, m8, 7, 0x698098d8);
-        let m9 = message(buffers, 36, size);
+        let m9 = word(9);
         d = round1(d, a, b, c, m9, 12, 0x8b44f7af);
-        let m10 = message(buffers, 40, size);
+        let m10 = word(10);
         c = round1(c, d, a, b, m10, 17, 0xffff5bb1);
-        let m11 = message(buffers, 44, size);
+        let m11 = word(11);
         b = round1(b, c, d, a, m11, 22, 0x895cd7be);
-        let m12 = message(buffers, 48, size);
+        let m12 = word(12);
         a = round1(a, b, c, d, m12, 7, 0x6b901122);
-        let m13 = message(buffers, 52, size);
+        let m13 = word(13);
         d = round1(d, a, b, c, m13, 12, 0xfd987193);
-        let m14 = Simd::splat(size as u32 * 8);
+        let m14 = word(14);
         c = round1(c, d, a, b, m14, 17, 0xa679438e);
-        let m15 = Simd::splat(0);
+        let m15 = word(15);
         b = round1(b, c, d, a, m15, 22, 0x49b40821);
 
         a = round2(a, b, c, d, m1, 5, 0xf61e2562);
