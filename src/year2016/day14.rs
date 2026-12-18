@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::NumBuffer;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicI32, Ordering::Relaxed};
+use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
 use self::implementation::*;
 use crate::util::md5::*;
@@ -16,15 +16,16 @@ struct Shared {
     input: String,
     part_two: bool,
     iter: AtomicIter,
-    limit: AtomicI32,
+    limit: AtomicU32,
     mutex: Mutex<Exclusive>,
 }
 
 /// Regular data structures need to be protected by a mutex.
+#[derive(Default)]
 struct Exclusive {
-    threes: BTreeMap<i32, u32>,
-    fives: BTreeMap<i32, u32>,
-    found: BTreeSet<i32>,
+    threes: BTreeMap<u32, u32>,
+    fives: BTreeMap<u32, u32>,
+    found: BTreeSet<u32>,
 }
 
 pub fn parse(input: &str) -> &str {
@@ -32,28 +33,24 @@ pub fn parse(input: &str) -> &str {
 }
 
 /// Hash each key once.
-pub fn part1(input: &str) -> i32 {
+pub fn part1(input: &str) -> u32 {
     generate_pad(input, false)
 }
 
 /// Hash each key an additional 2016 times.
-pub fn part2(input: &str) -> i32 {
+pub fn part2(input: &str) -> u32 {
     generate_pad(input, true)
 }
 
 /// Find the first 64 keys that satisfy the rules.
-fn generate_pad(input: &str, part_two: bool) -> i32 {
+fn generate_pad(input: &str, part_two: bool) -> u32 {
     let step = if cfg!(feature = "simd") { 32 } else { 1 };
-    let input = input.to_owned();
-
-    let exclusive =
-        Exclusive { threes: BTreeMap::new(), fives: BTreeMap::new(), found: BTreeSet::new() };
     let shared = Shared {
-        input,
+        input: input.to_owned(),
         part_two,
         iter: AtomicIter::new(0, step),
-        limit: AtomicI32::new(i32::MAX),
-        mutex: Mutex::new(exclusive),
+        limit: AtomicU32::new(u32::MAX),
+        mutex: Mutex::default(),
     };
 
     // Use as many cores as possible to parallelize the search.
@@ -64,7 +61,7 @@ fn generate_pad(input: &str, part_two: bool) -> i32 {
 }
 
 /// Write the salt and integer index as ASCII characters.
-fn format_string(prefix: &str, n: i32) -> ([u8; 64], usize) {
+fn format_string(prefix: &str, n: u32) -> ([u8; 64], usize) {
     let mut number = NumBuffer::new();
     let digits = n.format_into(&mut number).as_bytes();
     let size = prefix.len() + digits.len();
@@ -81,16 +78,9 @@ mod implementation {
     use super::*;
 
     pub(super) fn worker(shared: &Shared) {
-        while let Some(n) = shared.iter.next() {
-            // Get the next key to check.
-            let n = n as i32;
-
-            // Keys are handed out in order, so everything up to the limit is already in progress.
-            if n > shared.limit.load(Relaxed) {
-                shared.iter.stop();
-                break;
-            }
-
+        while let Some(n) = shared.iter.next()
+            && n <= shared.limit.load(Relaxed)
+        {
             // Calculate the hash.
             let (mut buffer, size) = format_string(&shared.input, n);
             let mut result = hash(&mut buffer, size);
@@ -133,7 +123,7 @@ mod implementation {
     }
 
     /// Check for sequences of 3 or 5 consecutive matching digits.
-    fn check(shared: &Shared, n: i32, hash: [u32; 4]) {
+    fn check(shared: &Shared, n: u32, hash: [u32; 4]) {
         let [a, b, c, d] = hash;
 
         let mut prev = u32::MAX;
@@ -177,7 +167,7 @@ mod implementation {
             if five != 0 {
                 fives.insert(n, five);
 
-                for (&index, &mask) in threes.range(n - 1000..n) {
+                for (&index, &mask) in threes.range(n.saturating_sub(1000)..n) {
                     if five & mask != 0 {
                         found.insert(index);
                     }
@@ -205,19 +195,12 @@ mod implementation {
     pub(super) fn worker(shared: &Shared) {
         let mut result = [Simd::splat(0); 4];
 
-        while let Some(start) = shared.iter.next() {
-            // Get the next key to check.
-            let start = start as i32;
-
-            // Keys are handed out in order, so everything up to the limit is already in progress.
-            if start > shared.limit.load(Relaxed) {
-                shared.iter.stop();
-                break;
-            }
-
+        while let Some(start) = shared.iter.next()
+            && start <= shared.limit.load(Relaxed)
+        {
             // Calculate the hash.
             for i in 0..32 {
-                let (mut buffer, size) = format_string(&shared.input, start + i as i32);
+                let (mut buffer, size) = format_string(&shared.input, start + i as u32);
                 let [a, b, c, d] = hash(&mut buffer, size);
 
                 result[0][i] = a;
@@ -258,7 +241,7 @@ mod implementation {
 
     /// Check for sequences of 3 or 5 consecutive matching digits.
     #[inline]
-    fn check(shared: &Shared, start: i32, hash: &[Simd<u32, 32>; 4]) {
+    fn check(shared: &Shared, start: u32, hash: &[Simd<u32, 32>; 4]) {
         let &[a, b, c, d] = hash;
 
         let mut prev: Simd<u32, 32> = Simd::splat(u32::MAX);
@@ -287,7 +270,7 @@ mod implementation {
 
             for i in three_mask.biterator() {
                 let three = three[i];
-                let n = start + i as i32;
+                let n = start + i as u32;
 
                 // Compare against all 5 digit sequences.
                 threes.insert(n, three);
@@ -301,12 +284,12 @@ mod implementation {
 
             for i in five_mask.biterator() {
                 let five = five[i];
-                let n = start + i as i32;
+                let n = start + i as u32;
 
                 // Compare against all 3 digit sequences.
                 fives.insert(n, five);
 
-                for (&index, &mask) in threes.range(n - 1000..n) {
+                for (&index, &mask) in threes.range(n.saturating_sub(1000)..n) {
                     if five & mask != 0 {
                         found.insert(index);
                     }
