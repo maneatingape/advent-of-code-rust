@@ -35,6 +35,7 @@ const MOD: usize = 0x7fffffff;
 const PART_ONE: usize = 40_000_000;
 const PART_TWO: usize = 5_000_000;
 const BLOCK: usize = 50_000;
+const LANES: usize = 8;
 
 type Input = (usize, usize);
 
@@ -77,36 +78,57 @@ pub fn part2(input: &Input) -> usize {
 }
 
 fn sender(shared: &Shared, tx: &Sender<Block>) {
+    // Each number waits for the multiplication that made the previous one. Computing `LANES`
+    // consecutive numbers side by side, each advancing `LANES` steps at a time,
+    // lets the CPU overlap the multiplications.
+    let first_factor = 16807.mod_pow(LANES, MOD);
+    let second_factor = 48271.mod_pow(LANES, MOD);
+
+    // About one quarter or one eighth of the numbers are kept, in an order that is hard for the
+    // CPU to predict. Always write then advance only if the number is kept, which needs room
+    // for the worst case of every number.
+    let mut fours = vec![0; BLOCK];
+    let mut eights = vec![0; BLOCK];
+
     while let Some(start) = shared.iter.next() {
         // Start at any point in the sequence using modular exponentiation.
         let start = start as usize;
-        let mut first = shared.first * 16807.mod_pow(start, MOD);
-        let mut second = shared.second * 48271.mod_pow(start, MOD);
+        let mut first = fast_mod(shared.first * 16807.mod_pow(start, MOD));
+        let mut second = fast_mod(shared.second * 48271.mod_pow(start, MOD));
 
-        // Estimate capacity at one quarter or one eighth.
-        let mut ones = 0;
-        let mut fours = Vec::with_capacity(BLOCK / 4);
-        let mut eights = Vec::with_capacity(BLOCK / 8);
+        let mut firsts = [0; LANES];
+        let mut seconds = [0; LANES];
 
-        // Check part one pairs immediately while queueing part two pairs.
-        for _ in 0..BLOCK {
+        for i in 0..LANES {
             first = fast_mod(first * 16807);
             second = fast_mod(second * 48271);
+            firsts[i] = first;
+            seconds[i] = second;
+        }
 
-            let left = first as u16;
-            let right = second as u16;
+        let mut ones = 0;
+        let mut fours_len = 0;
+        let mut eights_len = 0;
 
-            if left == right {
-                ones += 1;
-            }
-            if left.is_multiple_of(4) {
-                fours.push(left);
-            }
-            if right.is_multiple_of(8) {
-                eights.push(right);
+        // Check part one pairs immediately while queueing part two pairs.
+        for _ in 0..BLOCK / LANES {
+            for i in 0..LANES {
+                let left = firsts[i] as u16;
+                let right = seconds[i] as u16;
+
+                ones += usize::from(left == right);
+                fours[fours_len] = left;
+                fours_len += usize::from(left.is_multiple_of(4));
+                eights[eights_len] = right;
+                eights_len += usize::from(right.is_multiple_of(8));
+
+                firsts[i] = fast_mod(firsts[i] * first_factor);
+                seconds[i] = fast_mod(seconds[i] * second_factor);
             }
         }
 
+        let fours = fours[..fours_len].to_vec();
+        let eights = eights[..eights_len].to_vec();
         let _unused = tx.send(Block { start, ones, fours, eights });
     }
 }
