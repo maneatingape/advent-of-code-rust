@@ -250,7 +250,7 @@ pub mod simd {
         s: u32,
         k: u32,
     ) -> Simd<u32, N> {
-        let f = (b & c) | (!b & d);
+        let f = d ^ (b & (c ^ d));
         common(f, a, b, m, s, k)
     }
 
@@ -264,7 +264,7 @@ pub mod simd {
         s: u32,
         k: u32,
     ) -> Simd<u32, N> {
-        let f = (b & d) | (c & !d);
+        let f = c ^ (d & (b ^ c));
         common(f, a, b, m, s, k)
     }
 
@@ -292,7 +292,7 @@ pub mod simd {
         s: u32,
         k: u32,
     ) -> Simd<u32, N> {
-        let f = c ^ (b | !d);
+        let f = !(c ^ (d & !b));
         common(f, a, b, m, s, k)
     }
 
