@@ -199,7 +199,7 @@ mod implementation {
 
     use super::*;
     use crate::util::bitset::*;
-    use crate::util::md5::simd::compress;
+    use crate::util::md5::simd::hash_words;
 
     /// Use SIMD to compute hashes in parallel in blocks of 32.
     pub(super) fn worker(shared: &Shared) {
@@ -229,15 +229,13 @@ mod implementation {
             if shared.part_two {
                 // The 32 hex digits are followed by the padding bit and the length in bits.
                 let mut words = [Simd::splat(0); 16];
-                words[8] = Simd::splat(0x80);
-                words[14] = Simd::splat(256);
 
                 for _ in 0..2016 {
                     for i in 0..4 {
                         words[2 * i] = to_ascii(result[i] >> 16);
                         words[2 * i + 1] = to_ascii(result[i] & Simd::splat(0xffff));
                     }
-                    result = compress(words);
+                    result = hash_words(words, 32);
                 }
             }
 

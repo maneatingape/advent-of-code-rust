@@ -141,33 +141,20 @@ pub mod simd {
 
     #[inline]
     #[must_use]
-    pub fn hash_fixed<const N: usize>(
-        buffers: &mut [[u8; 64]; N],
-        size: usize,
-    ) -> [Simd<u32, N>; 4] {
-        // Assume all buffers are the same size.
-        for buffer in buffers.iter_mut() {
-            buffer[size] = 0x80;
-        }
-
-        let mut m = from_fn(|i| message(buffers, 4 * i, size));
-        m[14] = Simd::splat(size as u32 * 8);
-        m[15] = Simd::splat(0);
-
-        compress(m)
+    pub fn hash_fixed<const N: usize>(buffers: &[[u8; 64]; N], size: usize) -> [Simd<u32, N>; 4] {
+        hash_words(from_fn(|i| message(buffers, 4 * i, size)), size)
     }
 
-    /// Hashes a single block that is already split into its 16 little endian words,
-    /// including the padding and the length.
+    /// Hashes a single block of `size` bytes that is already split into its 16 little endian
+    /// words. Bytes after the message must be zero, as the padding bit and length are added here.
     #[inline]
     #[must_use]
-    pub fn compress<const N: usize>(m: [Simd<u32, N>; 16]) -> [Simd<u32, N>; 4] {
-        let [a0, b0, c0, d0] = [
-            Simd::splat(0x67452301),
-            Simd::splat(0xefcdab89),
-            Simd::splat(0x98badcfe),
-            Simd::splat(0x10325476),
-        ];
+    pub fn hash_words<const N: usize>(mut m: [Simd<u32, N>; 16], size: usize) -> [Simd<u32, N>; 4] {
+        // Assume all buffers are the same size.
+        m[size / 4] |= Simd::splat(0x80 << (8 * (size % 4)));
+        m[14] = Simd::splat(size as u32 * 8);
+
+        let [a0, b0, c0, d0] = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476].map(Simd::splat);
         let [mut a, mut b, mut c, mut d] = [a0, b0, c0, d0];
 
         a = round1(a, b, c, d, m[0], 7, 0xd76aa478);
@@ -238,7 +225,7 @@ pub mod simd {
         c = round4(c, d, a, b, m[2], 15, 0x2ad7d2bb);
         b = round4(b, c, d, a, m[9], 21, 0xeb86d391);
 
-        [(a0 + a).swap_bytes(), (b0 + b).swap_bytes(), (c0 + c).swap_bytes(), (d0 + d).swap_bytes()]
+        [a0 + a, b0 + b, c0 + c, d0 + d].map(SimdUint::swap_bytes)
     }
 
     #[inline]
