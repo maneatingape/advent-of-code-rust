@@ -1,4 +1,35 @@
 //! # Sprawling Warehouse
+//!
+//! One approach to solving part two is to work through the input backwards, starting with a single
+//! range from 2026 to 2026. When we encounter an instruction like `acc = acc + 2000 if acc < 460`,
+//! we calculate the overlap, then split the range into two, since there are now two numbers that
+//! could map to 2026. To stop an exponential explosion, it's crucial to merge ranges after each
+//! step, so that the number of ranges stays manageable. My input produced roughly 100,000 ranges
+//! by the last instruction.
+//!
+//! A much faster approach uses a forward pass through the instructions that grows linearly.
+//! We store tuples of `(number, delta)` that partition the number line, starting with
+//! positive and negative infinity:
+//!
+//! ```none
+//! -∞.......∞
+//! +1       -1
+//! ```
+//!
+//! For the instruction `acc = acc + 48 if acc < 460`, we then "fold" the number line on itself:
+//!
+//! ```none
+//! -∞...460...508....∞
+//! +1   +1    -1    -1
+//! ```
+//!
+//! For every fold, we take the prefix sum at `y`, which is the sum of all numbers less than it. In
+//! this example, we add two extra deltas, which are the prefix sum at 460 and its negative at 508.
+//! This means that the length of the list of numbers starts at 2 and grows linearly by at most 2
+//! for each instruction. `sub` instructions flip both the position and sign of the delta,
+//! for example `acc = 2109 - acc if acc > 1055` would flip `(2000, +1)` to `(110, -1)`.
+//!
+//! The answer to part two is the prefix sum at position 2026 after processing all instructions.
 use crate::util::parse::*;
 
 #[derive(Clone, Copy)]
@@ -16,6 +47,7 @@ pub fn parse(input: &str) -> Vec<Instruction> {
     input
         .lines()
         .map(|line| {
+            // Reuse tokens vec to minimize allocations.
             tokens.clear();
             tokens.extend(line.split_ascii_whitespace());
 
@@ -32,6 +64,7 @@ pub fn parse(input: &str) -> Vec<Instruction> {
         .collect()
 }
 
+/// Forward pass through the instructions with a single value.
 pub fn part1(input: &[Instruction]) -> i64 {
     input.iter().fold(2026, |acc, &instruction| match instruction {
         Instruction::Add(x) => acc + x,
@@ -49,9 +82,11 @@ pub fn part2(input: &[Instruction]) -> i64 {
     let max = i64::MAX;
     let infinity = 1 << 62;
 
+    // Start with a single value covering negative to positive infinity.
     let mut deltas = vec![(-infinity, 1), (infinity, -1)];
 
     for &instruction in input {
+        // Find the number ranges that each instruction affects, plus potential new numbers.
         let (x, add, sub, new) = match instruction {
             Instruction::Add(x) => (x, min..max, 0..0, vec![]),
             Instruction::AddLessThan(x, y) => {
@@ -73,6 +108,7 @@ pub fn part2(input: &[Instruction]) -> i64 {
             }
         };
 
+        // `add` moves values, while `sub` reflects values and also flips the signs of the deltas.
         for (k, v) in &mut deltas {
             if add.contains(k) {
                 *k += x;
@@ -82,12 +118,14 @@ pub fn part2(input: &[Instruction]) -> i64 {
             }
         }
 
+        // Conditional instructions add 2 extra values to the number line.
         deltas.extend(new);
     }
 
     prefix_sum(&deltas, 2026)
 }
 
+/// Calculate the sum of all deltas, up to and including the target key.
 fn prefix_sum(deltas: &[(i64, i64)], target: i64) -> i64 {
     deltas.iter().filter_map(|&(k, v)| (k <= target).then_some(v)).sum()
 }
