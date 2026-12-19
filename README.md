@@ -1,7 +1,7 @@
 # Advent of Code [![checks-badge]][checks-link] [![docs-badge]][docs-link]
 
 Blazing fast Rust solutions for every [Advent of Code] puzzle from 2015 to 2026, taking
-**434 milliseconds** to solve all 548 stars. Each solution is carefully optimized for performance
+**433 milliseconds** to solve all 548 stars. Each solution is carefully optimized for performance
 while ensuring the code remains concise, readable, and idiomatic.
 
 ## Features
@@ -75,7 +75,7 @@ Performance is reasonable even on older hardware, for example a 2011 MacBook Pro
 
 | Year           | [2026](#2026) | [2025](#2025) |
 | -------------- | ------------- | ------------- |
-| Benchmark (ms) | 7             | 1             |
+| Benchmark (ms) | 6             | 1             |
 
 | Year           | [2024](#2024) | [2023](#2023) | [2022](#2022) | [2021](#2021) | [2020](#2020) | [2019](#2019) | [2018](#2018) | [2017](#2017) | [2016](#2016) | [2015](#2015) |
 | -------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
@@ -98,7 +98,7 @@ Performance is reasonable even on older hardware, for example a 2011 MacBook Pro
 | 9   | [Peaceful Parlor](https://adventofcode.com/2026/day/9)        | [Source](src/year2026/day09.rs) |            776 |
 | 10  | [Icy Expanse](https://adventofcode.com/2026/day/10)           | [Source](src/year2026/day10.rs) |           4260 |
 | 11  | [Sprawling Warehouse](https://adventofcode.com/2026/day/11)   | [Source](src/year2026/day11.rs) |             26 |
-| 12  | [Unfathomable Workshop](https://adventofcode.com/2026/day/12) | [Source](src/year2026/day12.rs) |           1203 |
+| 12  | [Unfathomable Workshop](https://adventofcode.com/2026/day/12) | [Source](src/year2026/day12.rs) |            330 |
 
 ## 2025
 

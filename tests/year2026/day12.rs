@@ -63,10 +63,10 @@ Room "2":
 
 #[test]
 fn part1_test() {
-    assert_eq!(part1(&parse(EXAMPLE)), 19472200);
+    assert_eq!(part1(parse(EXAMPLE)), 19472200);
 }
 
 #[test]
 fn part2_test() {
-    assert_eq!(part2(&parse(EXAMPLE)), "n/a");
+    assert_eq!(part2(parse(EXAMPLE)), "n/a");
 }

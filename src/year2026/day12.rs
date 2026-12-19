@@ -1,125 +1,109 @@
 //! # Unfathomable Workshop
+//!
+//! We make three observations about the structure of the input that simplify the solution:
+//!
+//! * Both mundane and recursive rooms only have 4 entrances in the center of the top, left, right
+//!   and bottom edges.
+//! * Paths within a room form a [tree](https://en.wikipedia.org/wiki/Tree_(abstract_data_type)).
+//!   There are no cycles, so there is exactly one route between each pair of entrances.
+//!   A depth-first search will find the cheapest path between entrances so Dijkstra is not needed.
+//! * Higher levels quickly converge to the same path through each room, so we can prune dead ends
+//!   from the search to speed things up. Higher levels never add connections between the edges of
+//!   each room, meaning that dead ends only accumulate.
 use std::array::from_fn;
 
 use crate::util::grid::*;
 use crate::util::iter::*;
 use crate::util::point::*;
 
-type Input = (usize, Vec<Grid<u8>>, Vec<Grid<usize>>);
 type Room = [[u64; 4]; 4];
 
-pub fn parse(input: &str) -> Input {
-    let mut to_index = [0; 256];
-    let (recursive, mundane): (Vec<_>, Vec<_>) = input
-        .split("\n\n\n")
-        .enumerate()
-        .map(|(i, block)| {
-            let [first, second, third] = block.split("\n\n").chunk::<3>().next().unwrap();
-
-            let room = first.as_bytes()[6];
-            to_index[room as usize] = i;
-
-            (Grid::parse(second), Grid::parse(third))
-        })
-        .collect();
-
-    let workshop = to_index['T' as usize];
-    let recursive = recursive
-        .into_iter()
-        .map(|Grid { width, height, bytes }| {
-            let bytes = bytes.into_iter().map(|b| to_index[b as usize]).collect();
-            Grid { width, height, bytes }
-        })
-        .collect();
-
-    (workshop, mundane, recursive)
+pub fn parse(input: &str) -> &str {
+    input
 }
 
-pub fn part1(input: &Input) -> u64 {
-    let (workshop, mundane, recursive) = input;
-    let size = mundane[*workshop].width;
-    // Same order as ORTHOGONAL, which is UP, DOWN, LEFT, RIGHT.
-    let entrances = [
-        Point::new(size / 2, 0),
-        Point::new(size / 2, size - 1),
-        Point::new(0, size / 2),
-        Point::new(size - 1, size / 2),
-    ];
+pub fn part1(input: &str) -> u64 {
+    let mut rooms: Vec<_> = input
+        .split("\n\n\n")
+        .map(|block| {
+            let [first, second, third] = block.split("\n\n").chunk::<3>().next().unwrap();
+            (first.as_bytes()[6], Grid::parse(second), Grid::parse(third))
+        })
+        .collect();
 
-    let mut nested = vec![Room::default(); recursive.len()];
-    let mut expand = nested.clone();
+    // Entrances are at the middle of each edge.
+    let half = rooms[0].1.width / 2;
+    let center = Point::new(half, half);
+    let entrances = ORTHOGONAL.map(|offset| center + offset * half);
 
-    for depth in 0..9 {
-        for room in 0..recursive.len() {
+    // We only need the previous level when computing the next.
+    let mut nested = vec![Room::default(); 128];
+    let mut expand = vec![Room::default(); 128];
+
+    for depth in 0..10 {
+        // Only room "T" needs to be entered at the highest level.
+        for (letter, recursive, mundane) in
+            rooms.iter_mut().filter(|(letter, ..)| depth < 9 || *letter == b'T')
+        {
+            let grid = if depth == 0 { mundane } else { recursive };
+            let mut room = [[u64::MAX; 4]; 4];
+
+            // Distances are symmetric, so searching from 3 entrances is enough.
             for (from, &start) in entrances[..3].iter().enumerate() {
-                let cost = &mut expand[room][from];
-                *cost = [u64::MAX; 4];
-
-                if depth == 0 {
-                    dfs_mundane(&mundane[room], cost, start, from, 0);
-                } else {
-                    dfs_recursive(&nested, &recursive[room], cost, start, from, 0);
-                }
+                dfs(&nested, grid, &mut room[from], start, from, 0);
             }
+
             // Distances are symmetric, so the last row is the transpose of the last column.
-            expand[room][3] = from_fn(|edge| expand[room][edge][3]);
+            room[3] = from_fn(|edge| room[edge][3]);
+            expand[*letter as usize] = room;
         }
 
         (nested, expand) = (expand, nested);
     }
 
-    // Only room "T" needs to be computed at the highest level, from LEFT to RIGHT.
-    let mut cost = [u64::MAX; 4];
-    dfs_recursive(&nested, &recursive[*workshop], &mut cost, entrances[2], 2, 0);
-    cost[3]
+    // Room "T" from left to right.
+    nested[b'T' as usize][2][3]
 }
 
-pub fn part2(_input: &Input) -> &'static str {
+pub fn part2(_input: &str) -> &'static str {
     "n/a"
 }
 
-/// Paths within a room are trees with no cycles, so there is exactly one route to each exit,
-/// and never moving back through the edge we came from is enough to avoid revisiting points.
-fn dfs_mundane(grid: &Grid<u8>, cost: &mut [u64; 4], point: Point, from: usize, steps: u64) {
-    for to in 0..4 {
-        if to != from {
-            // Neighboring room
-            let next = point + ORTHOGONAL[to];
-
-            if !grid.contains(next) {
-                // We've reached an entrance.
-                cost[to] = steps;
-            } else if grid[next] == b'.' {
-                // Neighboring room. Change edge, e.g. from BOTTOM to TOP, and include the extra
-                // step from room to room.
-                dfs_mundane(grid, cost, next, to ^ 1, steps + 1);
-            }
-        }
-    }
-}
-
-fn dfs_recursive(
+/// Depth-first search from an entrance to all possible other entrances. Skipping moves back
+/// through the edge we came from is enough to avoid revisiting points. Returns `true` if any
+/// entrance can be reached from this point. Otherwise, the room is a dead end and is marked as a
+/// wall `#` so that subsequent searches never visit it again.
+fn dfs(
     nested: &[Room],
-    grid: &Grid<usize>,
+    grid: &mut Grid<u8>,
     cost: &mut [u64; 4],
     point: Point,
     from: usize,
     steps: u64,
-) {
-    for to in 0..4 {
-        let extra = nested[grid[point]][from][to];
-
-        if to != from && extra != u64::MAX {
+) -> bool {
+    nested[grid[point] as usize][from]
+        .into_iter()
+        .enumerate()
+        .filter(|&(to, extra)| to != from && extra != u64::MAX)
+        .fold(false, |found, (to, extra)| {
             let next = point + ORTHOGONAL[to];
+            let next_steps = steps + extra;
 
-            if grid.contains(next) {
-                // Neighboring room. Change edge, e.g. from BOTTOM to TOP, and include the extra
-                // step from room to room.
-                dfs_recursive(nested, grid, cost, next, to ^ 1, steps + extra + 1);
+            if !grid.contains(next) {
+                // We've reached an entrance.
+                cost[to] = next_steps;
+                true
+            } else if grid[next] == b'#' {
+                // Skip dead ends.
+                found
+            } else if dfs(nested, grid, cost, next, to ^ 1, next_steps + 1) {
+                // Neighboring room. Change edge, for example from BOTTOM to TOP,
+                // then include the extra step between rooms.
+                true
             } else {
-                // Move within room.
-                cost[to] = steps + extra;
+                // We've hit a dead end. Mark as a wall so that we don't visit again.
+                grid[next] = b'#';
+                found
             }
-        }
-    }
+        })
 }
