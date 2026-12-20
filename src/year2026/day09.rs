@@ -1,219 +1,279 @@
 //! # Peaceful Parlor
-use std::collections::VecDeque;
+//!
+//! ## Part One
+//!
+//! Two rules are enough to partially repair the board. Firstly, if a trace is blocked on any
+//! two sides, then it must link to the other two open sides, for example:
+//!
+//! ```none
+//! .#.    .#.    .L.    .L.    ...    ...
+//! #?. => #F.    .?. => .-.    .J? => .J|
+//! ...    ...    .F.    .F.    ...    ...
+//! ```
+//!
+//! Secondly, if an unknown trace has two known traces pointing towards it, then it must link those
+//! two traces together, for example:
+//!
+//! ```none
+//! .F.    .F.    .F.    .F.    .?-    .F-
+//! .?. => .|.    F?. => FJ.    .|. => .|.
+//! .|.    .|.    ...    ...    ...    ...
+//! ```
+//!
+//! As traces become known, they in turn can force their neighbors to become known, so we sweep
+//! the board in multiple passes until no more changes are possible.
+//!
+//! ## Part Two
+//!
+//! We know that the traces form a single connected circuit, so we add a third rule that the two
+//! ends of a partial trace cannot "short circuit" and connect to each other, for example:
+//!
+//! ```none
+//!         (not allowed)   (one allowed possibility)
+//! ....        ....        ....
+//! F...   =>   F7..   =>   F-..
+//! L...        LJ..        L-..
+//! ....        ....        ....
+//! ```
+//!
+//! This reduces the number of possible connections by one, allowing some traces to become known.
+//! This in turn causes a chain reaction, either forcing other traces to become known or joining
+//! two traces into a single trace that may also have its ends adjacent to each other, further
+//! narrowing the possibilities. We alternate applying the three rules until all traces are solved,
+//! for example:
+//!
+//! ```none
+//!           Rule 3    Rules 1 and 2
+//! F-7#F7    F-7#F7    F-7#F7    F-7#F7
+//! L.....    L7..J|    L7|FJ|    L7|FJ|
+//! F..JF.    F..JF.    FJ.JFJ    FJLJFJ
+//! L..7..    L..7..    L7.7.7    L7F7L7
+//! F.....    FJ...|    FJ...|    FJ|L7|
+//! L-J#LJ    L-J#LJ    L-J#LJ    L-J#LJ
+//! ```
+use std::array::from_fn;
 
 use crate::util::grid::*;
 use crate::util::point::*;
 
-const ANY: u8 = 0b1111110; // .
-const WALL: u8 = 1 << 0; // #
-const TB: u8 = 1 << 1; // |
-const LR: u8 = 1 << 2; // -
-const BR: u8 = 1 << 3; // F
-const BL: u8 = 1 << 4; // 7
-const TR: u8 = 1 << 5; // L
-const TL: u8 = 1 << 6; // J
+/// Encode each direction as a single bit. Opposite directions are 4 bits apart, so that rotating
+/// left or right by 4 bits swaps each direction with its opposite.
+const U: u8 = 0x10; // Up
+const D: u8 = 0x01; // Down
+const L: u8 = 0x20; // Left
+const R: u8 = 0x02; // Right
 
-type Input = (i64, i64);
+/// Combine two directions to make each shape.
+const UD: u8 = U | D; // |
+const LR: u8 = L | R; // -
+const DR: u8 = D | R; // F
+const DL: u8 = D | L; // 7
+const UR: u8 = U | R; // L
+const UL: u8 = U | L; // J
 
-pub fn parse(input: &str) -> Input {
-    let mut grid = parse_grid(input);
-    let mut todo: Vec<_> = grid.points().filter(|&point| grid[point].count_ones() == 1).collect();
+/// Convenience type aliases to simplify function signatures.
+type Board = Grid<u8>;
+type Seen = Grid<bool>;
+type Links = Grid<Point>;
+type Todo = Vec<Point>;
 
+/// Apply rules 1 and 2 to the board until no more changes are possible.
+pub fn parse(input: &str) -> Board {
+    let mut board = parse_board(input);
+    let mut next = board.same_size_with(0);
+
+    while sweep(&board, &mut next) {
+        (board, next) = (next, board);
+    }
+
+    board
+}
+
+pub fn part1(input: &Board) -> i64 {
+    print_time(input)
+}
+
+pub fn part2(input: &Board) -> i64 {
+    // Start with the partially repaired board.
+    let mut board = input.clone();
+    let mut todo = Vec::new();
+    let mut seen = board.same_size_with(false);
+    // Links the open ends of each trace, pointing to the *other* end of the trace.
+    // Traces start out at length one, linking only to themselves.
+    let mut links =
+        Grid { width: board.width, height: board.height, bytes: board.points().collect() };
+
+    // Join traces together by following the path in both directions until we hit an unknown trace.
+    for point in board.points() {
+        if fixed(input[point]) && !seen[point] {
+            let [a, b] = directions(input[point])
+                .map(|direction| follow_trace(input, &mut seen, point, direction));
+            extend_trace(&mut board, &mut links, &mut todo, a, b);
+        }
+    }
+
+    // Process unknown points until everything is solved.
     while let Some(point) = todo.pop() {
-        for (&direction, allowed) in ORTHOGONAL.iter().zip(edges_into(grid[point])) {
-            let next = point + direction;
-            let index = (grid.width * next.y + next.x) as usize;
-            if grid.bytes.get(index).is_some_and(|b| b.count_ones() > 1) {
-                grid[next] &= allowed;
-                if grid[next].count_ones() == 1 {
-                    todo.push(next);
-                }
-            }
-        }
-    }
-
-    let part_one = print_time(&grid);
-
-    let mut seen = grid.same_size_with(usize::MAX);
-    let mut pairs = Vec::new();
-
-    for point in grid.points() {
-        if grid[point].count_ones() > 1 || grid[point] == WALL || seen[point] != usize::MAX {
+        // Skip points that we've solved already.
+        if seen[point] {
             continue;
         }
 
-        let index = pairs.len();
-        let pair @ [first, second] = neighbors(grid[point])
-            .map(|direction| follow_trace(&grid, &mut seen, index, point, direction));
-        seen[first] = index;
-        seen[second] = index;
-        pairs.push(pair);
-    }
-
-    let mut todo: VecDeque<_> =
-        grid.points().filter(|&point| grid[point].count_ones() > 1).collect();
-
-    while let Some(point) = todo.pop_front() {
-        if grid[point].count_ones() == 1 {
-            // Narrow neighbors
-            for (&direction, allowed) in ORTHOGONAL.iter().zip(edges_into(grid[point])) {
-                let next = point + direction;
-                if grid[next].count_ones() > 1 {
-                    grid[next] &= allowed;
-                }
-            }
-
-            // Connect two pairs
-            seen[point] = pairs.len();
-            pairs.push([point, point]);
-
-            for next in neighbors(grid[point]).map(|direction| point + direction) {
-                if seen[next] != usize::MAX {
-                    let start =
-                        *pairs[seen[point]].iter().find(|&&other| other != point).unwrap_or(&point);
-                    let end = pairs[seen[next]].iter_mut().find(|other| **other == next).unwrap();
-
-                    seen[start] = seen[*end];
-                    *end = start;
-                }
-            }
-
+        // Try to narrow this trace.
+        let neighbors = ORTHOGONAL.map(|o| point + o);
+        if broken(board[point]) {
+            board[point] = narrow(board[point], neighbors.map(|next| board[next]));
+        }
+        if broken(board[point]) {
             continue;
         }
 
-        let left = point;
-        let right = point + RIGHT;
+        // Mark ourselves as done, then push unknown neighbors to the queue as they may now be
+        // solvable with the new information from this trace.
+        seen[point] = true;
+        todo.extend(neighbors.into_iter().filter(|&next| broken(board[next])));
 
-        if grid[right].count_ones() > 1 {
-            for first in [left + UP, left + LEFT, left + DOWN] {
-                for second in [right + UP, right + RIGHT, right + DOWN] {
-                    if seen[first] != usize::MAX
-                        && seen[second] != usize::MAX
-                        && seen[first] == seen[second]
-                        && neighbors(grid[first]).contains(&(left - first))
-                        && neighbors(grid[second]).contains(&(right - second))
-                    {
-                        grid[left] &= TB | BL | TL;
-                        grid[right] &= TB | BR | TR;
-                    }
-                }
-            }
+        // Either extend the ends of a known trace by one, or join two previously unconnected traces
+        // together. If the ends are also one apart, then apply rule 3 and enqueue those traces.
+        let [first, second] = directions(board[point]).map(|direction| point + direction);
+        if !(seen[first] && seen[second]) {
+            let [a, b] = [first, second].map(|next| links[if seen[next] { point } else { next }]);
+            extend_trace(&mut board, &mut links, &mut todo, a, b);
         }
-
-        let top = point;
-        let bottom = point + DOWN;
-
-        if grid[bottom].count_ones() > 1 {
-            for first in [top + LEFT, top + UP, top + RIGHT] {
-                for second in [bottom + LEFT, bottom + DOWN, bottom + RIGHT] {
-                    if seen[first] != usize::MAX
-                        && seen[second] != usize::MAX
-                        && seen[first] == seen[second]
-                        && neighbors(grid[first]).contains(&(top - first))
-                        && neighbors(grid[second]).contains(&(bottom - second))
-                    {
-                        grid[top] &= LR | TR | TL;
-                        grid[bottom] &= LR | BR | BL;
-                    }
-                }
-            }
-        }
-
-        todo.push_back(point);
     }
 
-    (part_one, print_time(&grid))
+    print_time(&board)
 }
 
-pub fn part1(input: &Input) -> i64 {
-    input.0
+/// Processing every point may seem inefficient, but the code is structured so that the compiler
+/// auto-vectorizes it using SIMD instructions, making it 4 times as fast as the scalar version.
+fn sweep(board: &Board, next: &mut Board) -> bool {
+    // Each window spans from the row above to the row below.
+    let stride = board.width as usize;
+    let windows = board.bytes[1..].windows(2 * stride + 1);
+
+    // Zip traces together with their neighbors.
+    next.bytes[stride + 1..].iter_mut().zip(windows).fold(false, |changed, (trace, w)| {
+        let center = w[stride];
+        *trace = narrow(center, [w[0], w[2 * stride], w[stride - 1], w[stride + 1]]);
+        changed || *trace != center
+    })
 }
 
-pub fn part2(input: &Input) -> i64 {
-    input.1
+/// Apply rules 1 and 2.
+fn narrow(trace: u8, neighbors: [u8; 4]) -> u8 {
+    let (can, must) =
+        [U, D, L, R].into_iter().zip(neighbors).fold((0, 0), |(can, must), (bit, neighbor)| {
+            // Rotating by 4 bits reverses the direction, e.g. up becomes down.
+            let link = neighbor.rotate_left(4) & bit;
+            (can | link, if fixed(neighbor) { must | link } else { must })
+        });
+    if fixed(must) { must } else { trace & can }
 }
 
-/// UP, DOWN, LEFT, RIGHT
-fn edges_into(trace: u8) -> [u8; 4] {
-    match trace {
-        WALL => [LR | TR | TL, LR | BL | BR, TB | BL | TL, TB | TR | BR],
-        LR => [LR | TR | TL, LR | BL | BR, LR | TR | BR, LR | BL | TL],
-        TB => [TB | BL | BR, TB | TR | TL, TB | BL | TL, TB | TR | BR],
-        BR => [LR | TR | TL, TB | TR | TL, TB | BL | TL, LR | BL | TL],
-        BL => [LR | TR | TL, TB | TR | TL, LR | TR | BR, TB | TR | BR],
-        TR => [TB | BL | BR, LR | BL | BR, TB | BL | TL, LR | BL | TL],
-        TL => [TB | BL | BR, LR | BL | BR, LR | TR | BR, TB | TR | BR],
-        _ => unreachable!(),
-    }
-}
-
-fn follow_trace(
-    grid: &Grid<u8>,
-    seen: &mut Grid<usize>,
-    index: usize,
-    mut point: Point,
-    mut direction: Point,
-) -> Point {
-    seen[point] = index;
-    point += direction;
-
-    while grid[point].count_ones() == 1 {
-        seen[point] = index;
-        direction = match grid[point] {
-            TB | LR => direction,
-            BL | TR => Point::new(direction.y, direction.x),
-            BR | TL => Point::new(-direction.y, -direction.x),
-            _ => unreachable!(),
-        };
+/// Follow a trace as far as possible, returning the point of the *open* trace at the end.
+/// For example, going from left to right, this function returns the point marked with an asterisk:
+///
+/// ```none
+/// -7.. => >v..
+/// .L-.    .>>*
+/// ```
+fn follow_trace(board: &Board, seen: &mut Seen, mut point: Point, mut direction: Point) -> Point {
+    loop {
+        seen[point] = true;
         point += direction;
+        direction = match board[point] {
+            UD | LR => direction,
+            DL | UR => Point::new(direction.y, direction.x),
+            DR | UL => Point::new(-direction.y, -direction.x),
+            _ => break point,
+        };
     }
-
-    point - direction
 }
 
-fn neighbors(trace: u8) -> [Point; 2] {
+/// Update the ends of a trace to point towards each other. If the ends are adjacent, then
+/// possibly narrow the unknown traces and queue them for processing.
+fn extend_trace(board: &mut Board, links: &mut Links, todo: &mut Todo, a: Point, b: Point) {
+    // Link open ends to each other.
+    links[a] = b;
+    links[b] = a;
+
+    let bit = match b - a {
+        UP => U,
+        DOWN => D,
+        LEFT => L,
+        RIGHT => R,
+        _ => return, // Ends more than one apart don't give any new information.
+    };
+
+    // Adjacent open ends can't link to each other, as that would "short circuit" the trace into
+    // a loop.
+    if broken(board[a]) && broken(board[b]) {
+        for (point, bit) in [(a, bit), (b, bit.rotate_left(4))] {
+            board[point] &= !bit;
+            if fixed(board[point]) {
+                todo.push(point);
+            }
+        }
+    }
+}
+
+/// Each direction uses 1 bit, so known traces will always have 2 bits set.
+fn fixed(trace: u8) -> bool {
+    trace.count_ones() == 2
+}
+
+/// Each direction uses 1 bit, so broken traces will have either 3 or 4 bits set.
+fn broken(trace: u8) -> bool {
+    trace.count_ones() > 2
+}
+
+/// Return the two directions that the ends of a trace point towards.
+fn directions(trace: u8) -> [Point; 2] {
     match trace {
-        TB => [UP, DOWN],
+        UD => [UP, DOWN],
         LR => [LEFT, RIGHT],
-        BR => [DOWN, RIGHT],
-        BL => [DOWN, LEFT],
-        TR => [UP, RIGHT],
-        TL => [UP, LEFT],
+        DR => [DOWN, RIGHT],
+        DL => [DOWN, LEFT],
+        UR => [UP, RIGHT],
+        UL => [UP, LEFT],
         _ => unreachable!(),
     }
 }
 
-fn parse_grid(input: &str) -> Grid<u8> {
-    let mut lut = [0; 256];
-    lut[b'\n' as usize] = WALL;
-    lut[b'#' as usize] = WALL;
-    lut[b'.' as usize] = ANY;
-    lut[b'|' as usize] = TB;
-    lut[b'-' as usize] = LR;
-    lut[b'F' as usize] = BR;
-    lut[b'7' as usize] = BL;
-    lut[b'L' as usize] = TR;
-    lut[b'J' as usize] = TL;
+/// Precompute a small 256-entry lookup table that is much faster than matching every one of the
+/// roughly 20,000 bytes in the full grid.
+fn parse_board(input: &str) -> Board {
+    let lut: [u8; 256] = from_fn(|trace| match trace as u8 {
+        b'.' => U | D | L | R,
+        b'|' => UD,
+        b'-' => LR,
+        b'F' => DR,
+        b'7' => DL,
+        b'L' => UR,
+        b'J' => UL,
+        _ => 0,
+    });
 
-    let mut grid = Grid::parse_with_border(input);
-    grid.bytes.iter_mut().for_each(|b| *b = lut[*b as usize]);
-    grid
+    let mut board = Grid::parse_with_border(input);
+    board.bytes.iter_mut().for_each(|b| *b = lut[*b as usize]);
+    board
 }
 
-fn print_time(grid: &Grid<u8>) -> i64 {
-    let mut lut = [0; 256];
-    lut[TB as usize] = 2;
-    lut[LR as usize] = 3;
-    lut[BR as usize] = 5;
-    lut[BL as usize] = 7;
-    lut[TR as usize] = 11;
-    lut[TL as usize] = 13;
+/// Reuse the lookup table approach to speed up the score calculation.
+fn print_time(board: &Board) -> i64 {
+    let lut: [i64; 256] = from_fn(|trace| match trace as u8 {
+        UD => 2,
+        LR => 3,
+        DR => 5,
+        DL => 7,
+        UR => 11,
+        UL => 13,
+        _ => 0,
+    });
 
-    grid.points()
-        .map(|point| {
-            let base = lut[grid[point] as usize];
-            let factor = i64::from(1000 * point.x + point.y - 1000);
-            factor * base
-        })
+    board
+        .points()
+        .map(|point| lut[board[point] as usize] * i64::from(1000 * (point.x - 1) + point.y))
         .sum()
 }
