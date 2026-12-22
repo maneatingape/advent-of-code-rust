@@ -10,7 +10,7 @@ while ensuring the code remains concise, readable, and idiomatic.
   clear and readable.
 - **High Quality** Formatted with `rustfmt`, linted by `clippy` and continuously tested
   via [GitHub Actions][checks-link]. No `unsafe` code.
-- **Well Documented** Every solution is comprehensively commented with
+- **Well Documented** Every solution is comprehensively commented, with
   [rustdoc-generated documentation][docs-link] also available online.
 
 ## Quickstart
@@ -68,8 +68,8 @@ Improvements to solutions are always appreciated. Please see the
 
 Benchmarks are measured using the built-in `cargo bench` tool run on an [Apple M2 Max][apple-link].
 Interestingly, 87% of the total time is spent on just 9 solutions.
-Performance is reasonable even on older hardware, for example a 2011 MacBook Pro with an
-[Intel i7-2720QM][intel-link] processor takes 3.5 seconds to run the same 262 solutions.
+Performance is reasonable even on older hardware. For example, a 2011 MacBook Pro with an
+[Intel i7-2720QM][intel-link] processor takes 3.6 seconds to run the same 274 solutions.
 
 ![pie-all]
 

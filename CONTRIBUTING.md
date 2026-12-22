@@ -10,7 +10,7 @@ Contributions are encouraged and appreciated.
 Your contribution should generally fall into one of the following two categories:
 
 - **Performance Improvement** Your pull request gives a significant performance
-  improvement. This could be achieved by using a better algorithm, better low-level optimizations,
+  improvement. This could be achieved by using a better algorithm or better low-level optimizations,
   by applying the portable SIMD library or by any other means!
 - **Bug Fix** Solutions try to be as general as possible but can't test for every input.
   Your pull request fixes an incorrect answer for your input or prevents a panic.
@@ -34,5 +34,5 @@ Pull requests should meet the following baseline standards:
 - Code is formatted ``cargo fmt -- `find . -name "*.rs"` ``
 - Code is linted `cargo +nightly clippy --all-targets --all-features`
 
-Formatting and linting also can be executed by running [`just`](https://github.com/casey/just)
+Formatting and linting can also be executed by running [`just`](https://github.com/casey/just)
 (if installed) on the command line at the project root.

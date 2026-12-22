@@ -19,5 +19,5 @@ Brief description of the changes.
 - [ ] Code is formatted ``cargo fmt -- `find . -name "*.rs"` ``
 - [ ] Code is linted `cargo +nightly clippy --all-targets --all-features`
 
-Formatting and linting also can be executed by running [`just`](https://github.com/casey/just)
+Formatting and linting can also be executed by running [`just`](https://github.com/casey/just)
 (if installed) on the command line at the project root.
