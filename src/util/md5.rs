@@ -11,6 +11,9 @@
 //! [`#[inline]`](https://doc.rust-lang.org/reference/attributes/codegen.html#the-inline-attribute).
 //!
 //! An optional SIMD variant that computes multiple hashes in parallel is also implemented.
+/// State of the hash before the first block.
+pub const INITIAL: [u32; 4] = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476];
+
 #[inline]
 #[must_use]
 pub fn hash(buffer: &mut [u8], size: usize) -> [u32; 4] {
@@ -20,8 +23,15 @@ pub fn hash(buffer: &mut [u8], size: usize) -> [u32; 4] {
     buffer[size] = 0x80;
     buffer[end..].copy_from_slice(&bits.to_le_bytes());
 
+    compress(INITIAL, buffer).map(u32::to_be)
+}
+
+/// Adds one or more complete blocks of 64 bytes to the state.
+#[inline]
+#[must_use]
+pub fn compress(state: [u32; 4], buffer: &[u8]) -> [u32; 4] {
     let mut m = [0; 16];
-    let [mut a0, mut b0, mut c0, mut d0] = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476];
+    let [mut a0, mut b0, mut c0, mut d0] = state;
 
     for block in buffer.chunks_exact(64) {
         for (i, chunk) in block.chunks_exact(4).enumerate() {
@@ -102,7 +112,7 @@ pub fn hash(buffer: &mut [u8], size: usize) -> [u32; 4] {
             [a0.wrapping_add(a), b0.wrapping_add(b), c0.wrapping_add(c), d0.wrapping_add(d)];
     }
 
-    [a0.to_be(), b0.to_be(), c0.to_be(), d0.to_be()]
+    [a0, b0, c0, d0]
 }
 
 #[inline]
@@ -139,6 +149,8 @@ pub mod simd {
     use std::array::from_fn;
     use std::simd::prelude::*;
 
+    use super::INITIAL;
+
     #[inline]
     #[must_use]
     pub fn hash_fixed<const N: usize>(buffers: &[[u8; 64]; N], size: usize) -> [Simd<u32, N>; 4] {
@@ -154,8 +166,18 @@ pub mod simd {
         m[size / 4] |= Simd::splat(0x80 << (8 * (size % 4)));
         m[14] = Simd::splat(size as u32 * 8);
 
-        let [a0, b0, c0, d0] = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476].map(Simd::splat);
-        let [mut a, mut b, mut c, mut d] = [a0, b0, c0, d0];
+        compress(INITIAL.map(Simd::splat), m).map(SimdUint::swap_bytes)
+    }
+
+    /// Adds a single block, split into its 16 little endian words, to the state of each lane.
+    #[inline]
+    #[must_use]
+    pub fn compress<const N: usize>(
+        state: [Simd<u32, N>; 4],
+        m: [Simd<u32, N>; 16],
+    ) -> [Simd<u32, N>; 4] {
+        let [a0, b0, c0, d0] = state;
+        let [mut a, mut b, mut c, mut d] = state;
 
         a = round1(a, b, c, d, m[0], 7, 0xd76aa478);
         d = round1(d, a, b, c, m[1], 12, 0xe8c7b756);
@@ -225,7 +247,7 @@ pub mod simd {
         c = round4(c, d, a, b, m[2], 15, 0x2ad7d2bb);
         b = round4(b, c, d, a, m[9], 21, 0xeb86d391);
 
-        [a0 + a, b0 + b, c0 + c, d0 + d].map(SimdUint::swap_bytes)
+        [a0 + a, b0 + b, c0 + c, d0 + d]
     }
 
     #[inline]
