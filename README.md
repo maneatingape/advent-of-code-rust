@@ -96,7 +96,7 @@ Performance is reasonable even on older hardware. For example, a 2011 MacBook Pr
 | 7   | [Lava Flows](https://adventofcode.com/2026/day/7)             | [Source](src/year2026/day07.rs) |             50 |
 | 8   | [Word Pass](https://adventofcode.com/2026/day/8)              | [Source](src/year2026/day08.rs) |              2 |
 | 9   | [Peaceful Parlor](https://adventofcode.com/2026/day/9)        | [Source](src/year2026/day09.rs) |            244 |
-| 10  | [Icy Expanse](https://adventofcode.com/2026/day/10)           | [Source](src/year2026/day10.rs) |           4260 |
+| 10  | [Icy Expanse](https://adventofcode.com/2026/day/10)           | [Source](src/year2026/day10.rs) |           1344 |
 | 11  | [Sprawling Warehouse](https://adventofcode.com/2026/day/11)   | [Source](src/year2026/day11.rs) |             26 |
 | 12  | [Unfathomable Workshop](https://adventofcode.com/2026/day/12) | [Source](src/year2026/day12.rs) |            330 |
 
