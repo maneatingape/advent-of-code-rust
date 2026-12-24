@@ -1,4 +1,4 @@
-//! Add a `chunk` method to [`Iterator`] that duplicates the functionality of the unstable
+//! Adds a `chunk` method to [`Iterator`] that duplicates the functionality of the unstable
 //! [`array_chunks`] method.
 //!
 //! Using Rust's const generics, concrete implementations are provided for sizes 2 to 12 to handle

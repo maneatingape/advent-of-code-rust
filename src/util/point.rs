@@ -26,7 +26,6 @@
 //! [`manhattan`]: Point::manhattan
 //! [`cross`]: Point::cross
 //! [`Grid`]: crate::util::grid
-use std::hash::{Hash, Hasher};
 use std::ops::{Add, AddAssign, Mul, Sub, SubAssign};
 
 pub const ORIGIN: Point = Point::new(0, 0);
@@ -47,7 +46,7 @@ pub const DIAGONAL: [Point; 8] = [
     Point::new(1, 1),
 ];
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub struct Point {
     pub x: i32,
     pub y: i32,
@@ -95,14 +94,6 @@ impl From<u8> for Point {
             b'>' | b'R' => RIGHT,
             _ => unreachable!(),
         }
-    }
-}
-
-impl Hash for Point {
-    #[inline]
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        state.write_u32(self.x as u32);
-        state.write_u32(self.y as u32);
     }
 }
 
