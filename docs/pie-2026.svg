@@ -1,11 +1,12 @@
 <!--
-%%{init: {"themeVariables": { "pie1": "#7cb5ec", "pie2": "#90ed7d", "pie3": "#c6cdd5", "pie4": "#f7a35c"}}}%%
+%%{init: {"themeVariables": { "pie1": "#7cb5ec", "pie2": "#c6cdd5", "pie3": "#90ed7d", "pie4": "#f7a35c", "pie5": "#e4d354"}}}%%
 pie
     title Year 2026 benchmark time by % of total
-    "Day 10" : 4260
-    "Day 12" : 1388
-    "Others" : 806
-    "Day 9" : 776
+    "Day 10" : 1344
+    "Others" : 339
+    "Day 12" : 330
+    "Day 3" : 277
+    "Day 9" : 244
 -->
 <svg
     viewBox="0 0 1350 450"
@@ -39,60 +40,73 @@ text {
         <g>
             <circle r="186" class="pieOuterCircle" />
             <path
-                d="M0,-185A185,185,0,1,1,-98.353,156.69L0,0Z"
+                d="M0,-185A185,185,0,1,1,-35.107,181.638L0,0Z"
                 fill="#7cb5ec"
                 class="pieCircle"
             />
             <path
-                d="M-98.353,156.69A185,185,0,0,1,-181.459,-36.023L0,0Z"
-                fill="#90ed7d"
-                class="pieCircle"
-            />
-            <path
-                d="M-181.459,-36.023A185,185,0,0,1,-115.516,-144.503L0,0Z"
+                d="M-35.107,181.638A185,185,0,0,1,-158.742,95.004L0,0Z"
                 fill="#c6cdd5"
                 class="pieCircle"
             />
             <path
-                d="M-115.516,-144.503A185,185,0,0,1,0,-185L0,0Z"
+                d="M-158.742,95.004A185,185,0,0,1,-177.849,-50.939L0,0Z"
+                fill="#90ed7d"
+                class="pieCircle"
+            />
+            <path
+                d="M-177.849,-50.939A185,185,0,0,1,-105.223,-152.162L0,0Z"
                 fill="#f7a35c"
                 class="pieCircle"
             />
+            <path
+                d="M-105.223,-152.162A185,185,0,0,1,0,-185L0,0Z"
+                fill="#e4d354"
+                class="pieCircle"
+            />
             <text
-                transform="translate(133.33621608546,38.379890307445145)"
+                transform="translate(138.1182559936822,13.225349192504082)"
                 class="slice"
-            >59%</text>
+            >53%</text>
             <text
-                transform="translate(-127.40779081561584,54.94376524669817)"
+                transform="translate(-79.62286739644935,113.62993218147868)"
                 class="slice"
-            >19%</text>
+            >13%</text>
             <text
-                transform="translate(-118.56294853587629,-72.07211481897248)"
+                transform="translate(-137.57603610988292,18.011018524564165)"
+                class="slice"
+            >13%</text>
+            <text
+                transform="translate(-112.73444643412435,-80.88576566486559)"
                 class="slice"
             >11%</text>
             <text
-                transform="translate(-45.90344230288601,-130.93676521415065)"
+                transform="translate(-41.33539378863362,-132.44979320609977)"
                 class="slice"
-            >11%</text>
+            >10%</text>
         </g>
         <text
             y="-200"
             class="pieTitleText"
         >Year 2026 benchmark time by % of total</text>
-        <g transform="translate(216,-44)">
+        <g transform="translate(216,-55)">
             <rect width="18" height="18" fill="#7cb5ec" stroke="#7cb5ec" />
             <text x="22" y="14">Day 10</text>
         </g>
-        <g transform="translate(216,-22)">
-            <rect width="18" height="18" fill="#90ed7d" stroke="#90ed7d" />
-            <text x="22" y="14">Day 12</text>
-        </g>
-        <g transform="translate(216,0)">
+        <g transform="translate(216,-33)">
             <rect width="18" height="18" fill="#c6cdd5" stroke="#c6cdd5" />
             <text x="22" y="14">Others</text>
         </g>
-        <g transform="translate(216,22)">
+        <g transform="translate(216,-11)">
+            <rect width="18" height="18" fill="#90ed7d" stroke="#90ed7d" />
+            <text x="22" y="14">Day 12</text>
+        </g>
+        <g transform="translate(216,11)">
             <rect width="18" height="18" fill="#f7a35c" stroke="#f7a35c" />
+            <text x="22" y="14">Day 3</text>
+        </g>
+        <g transform="translate(216,33)">
+            <rect width="18" height="18" fill="#e4d354" stroke="#e4d354" />
             <text x="22" y="14">Day 9</text>
         </g>
     </g>
