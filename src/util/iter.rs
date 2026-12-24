@@ -1,4 +1,4 @@
-//! Add a `chunk` method to [`Iterator`] that duplicates the functionality of the unstable
+//! Adds a `chunk` method to [`Iterator`] that duplicates the functionality of the unstable
 //! [`array_chunks`] method.
 //!
 //! Using Rust's const generics, concrete implementations are provided for sizes 2 to 12 to handle
@@ -26,15 +26,15 @@ macro_rules! iterator {
             type Item = [I::Item; $n];
 
             #[inline]
-            fn size_hint(&self) -> (usize, Option<usize>) {
-                let (lo, hi) = self.iter.size_hint();
-                (lo / $n, hi.map(|h| h / $n))
-            }
-
-            #[inline]
             fn next(&mut self) -> Option<Self::Item> {
                 $(let $var = self.iter.next()?;)+
                 Some([$($var),+])
+            }
+
+            #[inline]
+            fn size_hint(&self) -> (usize, Option<usize>) {
+                let (lo, hi) = self.iter.size_hint();
+                (lo / $n, hi.map(|h| h / $n))
             }
         }
     };

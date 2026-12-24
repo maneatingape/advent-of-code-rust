@@ -7,7 +7,7 @@
 //! spare for the MD5 padding.
 //!
 //! To maximize speed, the loop for each of the four rounds used to create the hash is unrolled and
-//! all internal utility functions marked as
+//! all internal utility functions are marked as
 //! [`#[inline]`](https://doc.rust-lang.org/reference/attributes/codegen.html#the-inline-attribute).
 //!
 //! An optional SIMD variant that computes multiple hashes in parallel is also implemented.
@@ -145,7 +145,7 @@ pub mod simd {
         hash_words(from_fn(|i| message(buffers, 4 * i, size)), size)
     }
 
-    /// Hashes a single block of `size` bytes that is already split into its 16 little endian
+    /// Hashes a single block of `size` bytes that is already split into its 16 little-endian
     /// words. Bytes after the message must be zero, as the padding bit and length are added here.
     #[inline]
     #[must_use]

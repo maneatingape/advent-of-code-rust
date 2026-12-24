@@ -6,9 +6,10 @@
 //! resistant but slower hashing algorithm. [`FxHasher`] is much faster (between 2x and 5x from my
 //! testing).
 use std::collections::{HashMap, HashSet};
-use std::hash::{BuildHasher, Hash, Hasher};
+use std::hash::{BuildHasherDefault, Hash, Hasher};
 
-const K: u64 = 0x517cc1b727220a95;
+/// Type alias used to construct default instances of `FxHasher`.
+pub type BuildFxHasher = BuildHasherDefault<FxHasher>;
 
 /// Type alias for [`HashSet`] using [`FxHasher`].
 pub type FastSet<T> = HashSet<T, BuildFxHasher>;
@@ -28,11 +29,11 @@ pub trait FastSetExt<T> {
 
 impl<T: Eq + Hash> FastSetExt<T> for FastSet<T> {
     fn new() -> Self {
-        Self::with_hasher(BuildFxHasher)
+        Self::default()
     }
 
     fn with_capacity(capacity: usize) -> Self {
-        Self::with_capacity_and_hasher(capacity, BuildFxHasher)
+        Self::with_capacity_and_hasher(capacity, BuildFxHasher::new())
     }
 
     fn build<const N: usize>(array: [T; N]) -> Self {
@@ -52,11 +53,11 @@ pub trait FastMapExt<K, V> {
 
 impl<K: Eq + Hash, V> FastMapExt<K, V> for FastMap<K, V> {
     fn new() -> Self {
-        Self::with_hasher(BuildFxHasher)
+        Self::default()
     }
 
     fn with_capacity(capacity: usize) -> Self {
-        Self::with_capacity_and_hasher(capacity, BuildFxHasher)
+        Self::with_capacity_and_hasher(capacity, BuildFxHasher::new())
     }
 
     fn build<const N: usize>(array: [(K, V); N]) -> Self {
@@ -64,23 +65,11 @@ impl<K: Eq + Hash, V> FastMapExt<K, V> for FastMap<K, V> {
     }
 }
 
-/// If you want an instance of [`FxHasher`] then this has you covered.
-#[derive(Clone, Copy, Default)]
-pub struct BuildFxHasher;
-
-impl BuildHasher for BuildFxHasher {
-    type Hasher = FxHasher;
-
-    #[inline]
-    fn build_hasher(&self) -> Self::Hasher {
-        FxHasher { hash: 0 }
-    }
-}
-
 /// Simplified implementation. In particular, running on a system with 64-bit `usize` is assumed.
 ///
 /// Check out the [Firefox code](https://searchfox.org/mozilla-central/rev/633345116df55e2d37be9be6555aa739656c5a7d/mfbt/HashFunctions.h#109-153)
 /// for a full description.
+#[derive(Default)]
 pub struct FxHasher {
     hash: u64,
 }
@@ -88,11 +77,16 @@ pub struct FxHasher {
 impl FxHasher {
     #[inline]
     fn add(&mut self, i: u64) {
-        self.hash = (self.hash.rotate_left(5) ^ i).wrapping_mul(K);
+        self.hash = (self.hash.rotate_left(5) ^ i).wrapping_mul(0x517cc1b727220a95);
     }
 }
 
 impl Hasher for FxHasher {
+    #[inline]
+    fn finish(&self) -> u64 {
+        self.hash
+    }
+
     #[inline]
     fn write(&mut self, mut bytes: &[u8]) {
         while let Some((&head, tail)) = bytes.split_first_chunk() {
@@ -135,10 +129,5 @@ impl Hasher for FxHasher {
     #[inline]
     fn write_usize(&mut self, i: usize) {
         self.add(i as u64);
-    }
-
-    #[inline]
-    fn finish(&self) -> u64 {
-        self.hash
     }
 }

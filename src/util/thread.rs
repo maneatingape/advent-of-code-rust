@@ -18,8 +18,7 @@ impl<'a, T> Iterator for ParIter<'a, T> {
     fn next(&mut self) -> Option<Self::Item> {
         // First try taking from our own queue.
         let worker = &self.workers[self.id];
-        let current = worker.increment();
-        let (start, end) = unpack(current);
+        let (start, end) = unpack(worker.increment());
 
         // There are still items to process.
         if start < end {
@@ -29,7 +28,7 @@ impl<'a, T> Iterator for ParIter<'a, T> {
         // Steal from another worker, [spinlocking](https://en.wikipedia.org/wiki/Spinlock)
         // until we acquire new items to process or there's nothing left to do.
         loop {
-            // Find worker with the most remaining items, breaking out of the loop
+            // Find the worker with the most remaining items, breaking out of the loop
             // and returning `None` if there is no work remaining.
             let (other, current, _) = self
                 .workers
