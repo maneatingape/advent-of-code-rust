@@ -30,8 +30,8 @@
 //!
 //! Two further insights:
 //! * The missing trailing `o` does not contribute to the total.
-//! * The sum of the letters multiplied by 6 is just the total length of the string, multiplied
-//!   by 6. We don't need the individual letter frequencies.
+//! * The sum of the letters multiplied by 6 is just the total length of the string, multiplied by
+//!   6. We don't need the individual letter frequencies.
 //!
 //! This means that the final formula is `6 * <program length> - <furthest letter from r>`.
 use std::iter::once;

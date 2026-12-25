@@ -9,8 +9,8 @@
 //! Some options considered but not chosen are:
 //! * Sum of the Manhattan distances of all robots. This is simple, but the shortest path to the
 //!   exit may move up or to the left, which makes it so weak as to have little benefit.
-//! * Maximum distance of any robot to the exit. This can be computed by first doing a one-off
-//!   BFS from the exit and marking the distance at every point. This is an improvement over the
+//! * Maximum distance of any robot to the exit. This can be computed by first doing a one-off BFS
+//!   from the exit and marking the distance at every point. This is an improvement over the
 //!   previous heuristic.
 //!
 //! The best heuristic choice is the maximum
@@ -22,15 +22,14 @@
 //! can be computed using a dynamic programming approach.
 //!
 //! To solve efficiently, we also use a few other techniques:
-//! * All grids are independent, so they can be solved in parallel with multithreading. With only
-//!   5 grids, the slowest grid dominates the time.
+//! * All grids are independent, so they can be solved in parallel with multithreading. With only 5
+//!   grids, the slowest grid dominates the time.
 //! * The grid with 2 robots only explores a portion of the larger maze, so we can compute the LCS
 //!   lazily.
 //! * The `astar` method is generic over the number of robots to reduce the size of the `robots`
 //!   array to the minimum needed.
-//! * Distance plus heuristic increases by at most 2 per step per robot, so a fixed-length
-//!   [bucket queue](https://en.wikipedia.org/wiki/Bucket_queue) will work and is much faster than
-//!   a generic min heap.
+//! * Distance plus heuristic increases by at most 2 per step per robot, so a fixed-length [bucket queue](https://en.wikipedia.org/wiki/Bucket_queue)
+//!   will work and is much faster than a generic min heap.
 use std::array::from_fn;
 use std::collections::VecDeque;
 

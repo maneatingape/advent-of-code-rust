@@ -5,8 +5,8 @@
 //! * Both mundane and recursive rooms only have 4 entrances in the center of the top, left, right
 //!   and bottom edges.
 //! * Paths within a room form a [tree](https://en.wikipedia.org/wiki/Tree_(abstract_data_type)).
-//!   There are no cycles, so there is exactly one route between each pair of entrances.
-//!   A depth-first search will find the cheapest path between entrances so Dijkstra is not needed.
+//!   There are no cycles, so there is exactly one route between each pair of entrances. A
+//!   depth-first search will find the cheapest path between entrances so Dijkstra is not needed.
 //! * Higher levels quickly converge to the same path through each room, so we can prune dead ends
 //!   from the search to speed things up. Higher levels never add connections between the edges of
 //!   each room, meaning that dead ends only accumulate.
