@@ -10,6 +10,7 @@
 //! All paths in the same round of the search have the same length. This means that the padding is
 //! also the same, so the SIMD variant can hash multiple paths at once.
 use self::implementation::*;
+use crate::util::bitset::*;
 use crate::util::md5::*;
 
 type Input = (String, usize);
@@ -19,7 +20,6 @@ type Input = (String, usize);
 struct Path {
     x: u8,
     y: u8,
-    index: usize,
     state: [u32; 4],
     block: [u8; 64],
 }
@@ -37,56 +37,45 @@ impl Path {
 }
 
 pub fn parse(input: &str) -> Input {
-    let input = input.trim();
-    let mut size = 0;
+    let input = input.trim().as_bytes();
+    let mut size = input.len();
 
     // Initial starting position is the top left corner.
-    let mut start = Path { x: 0, y: 0, index: 0, state: INITIAL, block: [0; 64] };
-    for byte in input.bytes() {
-        start.push(size, byte);
-        size += 1;
-    }
+    let mut start = Path { x: 0, y: 0, state: INITIAL, block: [0; 64] };
+    start.block[..size].copy_from_slice(input);
 
     let mut todo = vec![start];
     let mut next = Vec::new();
+    let mut hashes = Vec::new();
 
-    // Store the previous index and last step of each path to be able to rebuild the shortest path.
-    let mut steps = vec![(0, ' ')];
     let mut shortest = String::new();
     let mut longest = 0;
 
     while !todo.is_empty() {
-        let hashes = hash_paths(&todo, size);
+        hash_paths(&todo, size, &mut hashes);
 
-        for (path, hash) in todo.drain(..).zip(hashes) {
-            let Path { x, y, index, .. } = path;
+        for (path, hash) in todo.drain(..).zip(hashes.drain(..)) {
+            for offset in open_doors(path.x, path.y, hash).biterator() {
+                let (x, y, step) = match offset {
+                    28 => (path.x, path.y - 1, b'U'),
+                    24 => (path.x, path.y + 1, b'D'),
+                    20 => (path.x - 1, path.y, b'L'),
+                    _ => (path.x + 1, path.y, b'R'),
+                };
 
-            let mut walk = |x, y, step| {
                 if x == 3 && y == 3 {
-                    // Paths end at the vault in the bottom right room.
+                    // Paths end at the vault in the bottom right room. Inputs are 8 characters, so
+                    // assume that the shortest path is less than 56 steps and fits in one block.
                     if longest == 0 {
-                        shortest = rebuild(&steps, index, step);
+                        shortest.push_str(str::from_utf8(&path.block[input.len()..size]).unwrap());
+                        shortest.push(step as char);
                     }
                     longest = size + 1 - input.len();
                 } else {
-                    let mut path = Path { x, y, index: steps.len(), ..path };
-                    path.push(size, step as u8);
+                    let mut path = Path { x, y, ..path };
+                    path.push(size, step);
                     next.push(path);
-                    steps.push((index, step));
                 }
-            };
-
-            if y > 0 && is_open(hash, 28) {
-                walk(x, y - 1, 'U');
-            }
-            if y < 3 && is_open(hash, 24) {
-                walk(x, y + 1, 'D');
-            }
-            if x > 0 && is_open(hash, 20) {
-                walk(x - 1, y, 'L');
-            }
-            if x < 3 && is_open(hash, 16) {
-                walk(x + 1, y, 'R');
             }
         }
 
@@ -105,32 +94,24 @@ pub fn part2(input: &Input) -> usize {
     input.1
 }
 
-/// Check if a door is open based on MD5 hex digit (b-f means open).
+/// Bitmask of the doors that lead to another room and are open, using the lowest bit of each hex
+/// digit. Digits `b` to `f` mean open. Combining the checks for all four doors is faster than
+/// branching on each one, as the hash makes the branches unpredictable.
 #[inline]
-fn is_open(hash: u32, shift: u32) -> bool {
-    ((hash >> shift) & 0xf) > 0xa
-}
-
-/// Follow the steps back to the start.
-fn rebuild(steps: &[(usize, char)], mut index: usize, last: char) -> String {
-    let mut path = vec![last];
-
-    while index > 0 {
-        let (previous, step) = steps[index];
-        path.push(step);
-        index = previous;
-    }
-
-    path.into_iter().rev().collect()
+fn open_doors(x: u8, y: u8, hash: u32) -> u32 {
+    let open = (hash >> 3) & ((hash >> 2) | ((hash >> 1) & hash));
+    let up = u32::from(y > 0) << 28;
+    let down = u32::from(y < 3) << 24;
+    let left = u32::from(x > 0) << 20;
+    let right = u32::from(x < 3) << 16;
+    open & (up | down | left | right)
 }
 
 #[cfg(not(feature = "simd"))]
 mod implementation {
     use super::*;
 
-    pub(super) fn hash_paths(paths: &[Path], size: usize) -> Vec<u32> {
-        let mut hashes = Vec::with_capacity(paths.len());
-
+    pub(super) fn hash_paths(paths: &[Path], size: usize, hashes: &mut Vec<u32>) {
         for &Path { mut state, mut block, .. } in paths {
             block[size % 64] = 0x80;
 
@@ -143,8 +124,6 @@ mod implementation {
             block[56..].copy_from_slice(&(8 * size).to_le_bytes());
             hashes.push(compress(state, &block)[0].to_be());
         }
-
-        hashes
     }
 }
 
@@ -158,9 +137,7 @@ mod implementation {
 
     const LANES: usize = 16;
 
-    pub(super) fn hash_paths(paths: &[Path], size: usize) -> Vec<u32> {
-        let mut hashes = Vec::with_capacity(paths.len());
-
+    pub(super) fn hash_paths(paths: &[Path], size: usize, hashes: &mut Vec<u32>) {
         for chunk in paths.chunks(LANES) {
             // Fill any unused lanes with the last path.
             let lanes: [&Path; LANES] = from_fn(|i| &chunk[i.min(chunk.len() - 1)]);
@@ -183,7 +160,5 @@ mod implementation {
             let [result, ..] = compress(state, m);
             hashes.extend_from_slice(&result.swap_bytes()[..chunk.len()]);
         }
-
-        hashes
     }
 }
