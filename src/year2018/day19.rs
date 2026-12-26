@@ -14,16 +14,16 @@
 //! seti 1 8 2       | alfa:     b = 1                  | for b in 1..=e {
 //! seti 1 5 4       | bravo:    d = 1                  |     for d in 1..=e {
 //! mulr 2 4 3       | charlie:  c = b * d              |
-//! eqrr 3 5 3       |           c = (c == e) ? 1: 0    |
+//! eqrr 3 5 3       |           c = (c == e) ? 1 : 0   |
 //! addr 3 1 1       |           if c == 1 goto delta   |         if b * d == e {
 //! addi 1 1 1       |           goto echo              |
 //! addr 2 0 0       | delta:    a += b                 |             a += b
 //! addi 4 1 4       | echo:     d += 1                 |
-//! gtrr 4 5 3       |           c = (d > e) ? 1: 0     |         }
+//! gtrr 4 5 3       |           c = (d > e) ? 1 : 0    |         }
 //! addr 1 3 1       |           if c == 1 goto foxtrot |
 //! seti 2 8 1       |           goto charlie           |     }
 //! addi 2 1 2       | foxtrot:  b += 1                 |
-//! gtrr 2 5 3       |           c = (b > e) ? 1: 0     |
+//! gtrr 2 5 3       |           c = (b > e) ? 1 : 0    |
 //! addr 3 1 1       |           if c == 1 goto golf    |
 //! seti 1 8 1       |           goto bravo             | }
 //! mulr 1 1 1       | golf:     goto end               |

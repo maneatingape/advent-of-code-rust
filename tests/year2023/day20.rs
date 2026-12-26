@@ -1,7 +1,7 @@
 use aoc::year2023::day20::*;
 
 // No example data, using synthetic generated test case.
-// Four 12 bit counters that reset after 3797, 3851, 4001 and 4091 presses respectively.
+// Four 12-bit counters that reset after 3797, 3851, 4001 and 4091 presses respectively.
 const GENERATED: &str = "\
 &dn -> ql, he, yx, if, cx, ru, lr
 %rg -> ji, xb

@@ -50,7 +50,7 @@ tgd XOR rvg -> z12
 tnw OR pbm -> gnj";
 
 // Partial example data, using synthetic generated test case.
-// A 45 bit ripple carry adder with the output wires of four pairs of gates swapped.
+// A 45-bit ripple carry adder with the output wires of four pairs of gates swapped.
 const GENERATED: &str = "\
 x00: 1
 x01: 1

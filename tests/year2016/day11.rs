@@ -1,6 +1,6 @@
 use aoc::year2016::day11::*;
 
-// From the puzzle, valid for part 1.
+// From the puzzle, valid for part one.
 const EXAMPLE: &str = "\
 The first floor contains a hydrogen-compatible microchip and a lithium-compatible microchip.
 The second floor contains a hydrogen generator.
@@ -21,7 +21,7 @@ fn part1_test() {
     assert_eq!(part1(&parse(INTERLOCKED)), 25);
 }
 
-// Technically, EXAMPLE has no valid part2 solution. Even if you disregard the unprotected
+// Technically, EXAMPLE has no valid part two solution. Even if you disregard the unprotected
 // chips on floor 1 when the two new pairs are added at step 0, the only viable move to step
 // 1 would be moving both generators, but since there are no other chips on higher floors,
 // there is nothing available that can be used to get the elevator back to the first floor

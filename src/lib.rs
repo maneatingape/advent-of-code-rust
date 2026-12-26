@@ -5,7 +5,7 @@
 //! [badge]: https://img.shields.io/badge/github-blue?style=for-the-badge&logo=github&labelColor=grey
 //! [link]: https://github.com/maneatingape/advent-of-code-rust
 
-// Portable SIMD API is enabled by "simd" feature.
+// Portable SIMD API is enabled by the "simd" feature.
 #![cfg_attr(feature = "simd", allow(unstable_features), feature(portable_simd))]
 
 /// Enumerates all combinations of years and days, passing them to a callback macro.
