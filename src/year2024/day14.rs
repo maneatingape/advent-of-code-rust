@@ -61,7 +61,7 @@ pub fn part2(input: &Input) -> i32 {
 }
 
 /// Calculate the [population variance](https://en.wikipedia.org/wiki/Variance#Population_variance)
-/// for each time in the period, returning the time when at the minimum variance.
+/// for each time in the period, returning the time at the minimum variance.
 ///
 /// Const generics allow the compiler to optimize the modulus calculation, making it 3 times faster.
 fn minimum_variance<const PERIOD: i32>(axis: &Axis) -> i32 {

@@ -6,8 +6,8 @@
 //! The structure of the adder is:
 //!
 //! * Half adder for bits `x00` and `y00`. Outputs sum to `z00` and carry to `z01`.
-//! * Full adder for bits `x01..x44` and `y01..y44`. Outputs carry to next bit in the chain
-//!   "rippling" up to final bit.
+//! * Full adder for bits `x01..x44` and `y01..y44`. Outputs carry to next bit in the chain,
+//!   "rippling" up to the final bit.
 //! * `z45` is the carry output from `x44` and `y44`.
 //!
 //! Implemented in logic gates this looks like:
@@ -43,10 +43,10 @@
 //! Then we can deduce some rules for the output of each gate type:
 //!
 //! 1. **XOR** If inputs are `x` and `y` then output must be another XOR gate (except for inputs
-//!    `x00` and `y00`) otherwise output must be `z`.
+//!    `x00` and `y00`), otherwise output must be `z`.
 //! 2. **AND** Output must be an OR gate (except for inputs `x00` and `y00`).
-//! 3. **OR** Output must be both AND and XOR gates, except for final carry which must output to
-//!    `z45`.
+//! 3. **OR** Output must be both AND and XOR gates, except for the final carry, which must output
+//!    to `z45`.
 //!
 //! We only need to find swapped outputs (not fix them) so the result is the labels of gates
 //! that break the rules in alphabetical order.
@@ -71,8 +71,8 @@ pub fn part1(input: &Input<'_>) -> u64 {
     let mut todo: VecDeque<_> = gates.iter().copied().collect();
     let mut cache = vec![u8::MAX; 1 << 15];
 
-    // Convert each character to a 5 bit number from 0..31
-    // then each group of 3 to a 15 bit index from 0..32768.
+    // Convert each character to a 5-bit number from 0..31
+    // then each group of 3 to a 15-bit index from 0..32768.
     let to_index = |s: &str| {
         let b = s.as_bytes();
         ((b[0] as usize & 0x1f) << 10) + ((b[1] as usize & 0x1f) << 5) + (b[2] as usize & 0x1f)
@@ -83,8 +83,8 @@ pub fn part1(input: &Input<'_>) -> u64 {
         cache[to_index(&line[..3])] = line[5..].unsigned();
     }
 
-    // If both inputs are available then add gate output to cache
-    // otherwise push back to end of queue for reprocessing later.
+    // If both inputs are available then add gate output to cache,
+    // otherwise push back to the end of the queue for reprocessing later.
     while let Some(gate @ [left, kind, right, _, to]) = todo.pop_front() {
         let left = cache[to_index(left)];
         let right = cache[to_index(right)];
@@ -101,7 +101,7 @@ pub fn part1(input: &Input<'_>) -> u64 {
         }
     }
 
-    // Output 46 bit result.
+    // Output 46-bit result.
     (to_index("z00")..to_index("z46"))
         .rev()
         .filter(|&i| cache[i] != u8::MAX)
@@ -119,17 +119,17 @@ pub fn part2(input: &Input<'_>) -> String {
         .iter()
         .filter_map(|&[left, kind, right, _, to]| {
             let invalid = match kind {
-                // All AND gates must point to an OR, except for first AND.
+                // All AND gates must point to an OR, except for the first AND.
                 "AND" => left != "x00" && right != "x00" && !output.contains(&(to, "OR")),
-                // Only XOR gates can point to output, except for last carry which is OR.
+                // Only XOR gates can point to output, except for the last carry, which is OR.
                 // OR can never point to OR.
                 "OR" => (to.starts_with('z') && to != "z45") || output.contains(&(to, "OR")),
                 "XOR" => {
                     if left.starts_with('x') || right.starts_with('x') {
-                        // First level XOR must point to second level XOR, except for first XOR.
+                        // First-level XOR must point to second-level XOR, except for the first XOR.
                         left != "x00" && right != "x00" && !output.contains(&(to, "XOR"))
                     } else {
-                        // Second level XOR must point to output.
+                        // Second-level XOR must point to output.
                         !to.starts_with('z')
                     }
                 }

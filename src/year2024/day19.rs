@@ -22,7 +22,7 @@ struct Node {
 }
 
 impl Node {
-    // Index 3 is not used by the hash, so we cheekily repurpose for the number of towels.
+    // Index 3 is not used by the hash, so we cheekily repurpose it for the number of towels.
     fn set_towel(&mut self) {
         self.next[3] = 1;
     }
@@ -35,7 +35,7 @@ impl Node {
 pub fn parse(input: &str) -> Input {
     let (prefix, suffix) = input.split_once("\n\n").unwrap();
 
-    // Build Trie from all towels.
+    // Build trie from all towels.
     let mut trie = Vec::with_capacity(1_000);
     trie.push(Node::default());
 
@@ -78,7 +78,7 @@ pub fn parse(input: &str) -> Input {
                     // Get next link.
                     i = trie[i].next[perfect_hash(design[end])];
 
-                    // This is not a valid prefix, stop the search.
+                    // This is not a valid prefix, so stop the search.
                     if i == 0 {
                         break;
                     }
@@ -103,7 +103,7 @@ pub fn part2(input: &Input) -> usize {
     input.1
 }
 
-/// Hashes the five possible color values white (w), blue (u), black (b), red (r), or green (g)
+/// Hashes the five possible color values white (w), blue (u), black (b), red (r) and green (g)
 /// to 0, 2, 4, 5 and 1 respectively. This compresses the range to fit into an array of 6 elements.
 fn perfect_hash(b: u8) -> usize {
     let n = usize::from(b);

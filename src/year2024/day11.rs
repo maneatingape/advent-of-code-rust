@@ -73,7 +73,7 @@ fn count(input: &[u64], blinks: usize) -> u64 {
             stones.push((first, second));
         }
 
-        // Add amount of each stone to either 1 or 2 stones in the next blink.
+        // Add the amount of each stone to either 1 or 2 stones in the next blink.
         next.clear();
         next.resize(indices.len(), 0);
 

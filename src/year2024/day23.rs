@@ -83,7 +83,7 @@ pub fn part2(input: &Input) -> String {
                 }
             }
 
-            // For the specific graphs given in the input
+            // For the specific graphs given in the input,
             // finding the largest maximal clique will work.
             if clique.len() > largest.len() {
                 largest.clone_from(&clique);
@@ -91,16 +91,11 @@ pub fn part2(input: &Input) -> String {
         }
     }
 
-    // Convert each index back into 2 character identifiers sorted alphabetically.
-    let mut result = String::new();
+    // Convert each index back into 2-character identifiers sorted alphabetically.
     largest.sort_unstable();
-
-    for n in largest {
-        result.push(to_char(n / 26));
-        result.push(to_char(n % 26));
-        result.push(',');
-    }
-
+    let mut result: String =
+        largest.iter().flat_map(|&n| [to_char(n / 26), to_char(n % 26), ',']).collect();
+    // Remove the trailing comma.
     result.pop();
     result
 }

@@ -19,7 +19,7 @@
 //!  []         89
 //! ```
 //!
-//! When processing 6 we try to add 8, however 8 and 9 have already been added when processing 4
+//! When processing 6 we try to add 8. However, 8 and 9 have already been added when processing 4
 //! so we skip.
 //!
 //! If any next space is a wall then we cancel the entire move and return right away. Otherwise
@@ -34,7 +34,7 @@ type Input = (Grid<u8>, Vec<u8>);
 pub fn parse(input: &str) -> Input {
     let (prefix, suffix) = input.split_once("\n\n").unwrap();
     let grid = Grid::parse(prefix);
-    // Treat moves as a single string ignoring any newline characters.
+    // Treat moves as a single string, ignoring any newline characters.
     let moves = suffix.bytes().filter(|&b| b != b'\n').collect();
     (grid, moves)
 }
@@ -64,7 +64,7 @@ pub fn part2(input: &Input) -> i32 {
     // Reuse to minimize allocations.
     let mut todo = Vec::with_capacity(50);
 
-    // Horizontal moves reuse the part one logic, vertical moves need to cascade.
+    // Horizontal moves reuse the part one logic, while vertical moves need to cascade.
     for &b in moves {
         match b {
             b'<' | b'>' => narrow(&mut grid, &mut position, Point::from(b)),
@@ -102,7 +102,7 @@ fn narrow(grid: &mut Grid<u8>, start: &mut Point, direction: Point) {
 }
 
 fn wide(grid: &mut Grid<u8>, start: &mut Point, direction: Point, todo: &mut Vec<Point>) {
-    // Short circuit if path in front of robot is empty.
+    // Short-circuit if path in front of robot is empty.
     if grid[*start + direction] == b'.' {
         *start += direction;
         return;

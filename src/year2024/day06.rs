@@ -1,8 +1,8 @@
 //! # Guard Gallivant
 //!
-//! Part two is sped up by pre-computing the next obstacle in each direction from any point in
+//! Part two is sped up by precomputing the next obstacle in each direction from any point in
 //! the grid. If there is nothing left in the way then coordinates outside the grid are used.
-//! One dimensional example:
+//! One-dimensional example:
 //!
 //! ```none
 //! .#...
@@ -11,7 +11,7 @@
 //! ```
 //!
 //! This allows us to "shortcut" to each obstacle when looking for cycles. The remaining tricky
-//! part is including the extra obstacle which is different for each point on the guard's path.
+//! part is including the extra obstacle, which is different for each point on the guard's path.
 //!
 //! The search can be parallelized across multiple threads as each position is independent.
 use crate::util::grid::*;

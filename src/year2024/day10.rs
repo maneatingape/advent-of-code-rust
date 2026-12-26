@@ -1,6 +1,6 @@
 //! # Hoof It
 //!
-//! [Depth first search](https://en.wikipedia.org/wiki/Depth-first_search) for both parts.
+//! [Depth-first search](https://en.wikipedia.org/wiki/Depth-first_search) for both parts.
 //! Part two is simpler than part one as we don't need to keep track of already visited points.
 //! Reverse search was slightly faster as my input contained fewer peaks `9` than valleys `0`.
 use crate::util::grid::*;
@@ -20,17 +20,12 @@ pub fn part2(grid: &Grid<u8>) -> u32 {
 }
 
 fn solve(grid: &Grid<u8>, distinct: bool) -> u32 {
-    let mut result = 0;
     let mut seen = grid.same_size_with(-1);
 
-    for point in grid.points() {
-        if grid[point] == b'9' {
-            let id = point.y * grid.width + point.x;
-            result += dfs(grid, distinct, &mut seen, id, point);
-        }
-    }
-
-    result
+    grid.points()
+        .filter(|&point| grid[point] == b'9')
+        .map(|point| dfs(grid, distinct, &mut seen, point.y * grid.width + point.x, point))
+        .sum()
 }
 
 fn dfs(grid: &Grid<u8>, distinct: bool, seen: &mut Grid<i32>, id: i32, point: Point) -> u32 {

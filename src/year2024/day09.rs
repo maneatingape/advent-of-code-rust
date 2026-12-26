@@ -3,7 +3,7 @@
 //! ## Part One
 //!
 //! Computes the checksum by simultaneously scanning forward for free blocks and
-//! backward for files. No memory is allocated which makes it very fast.
+//! backward for files. No memory is allocated, which makes it very fast.
 //!
 //! ## Part Two
 //!
@@ -27,7 +27,7 @@ pub fn parse(input: &str) -> Vec<usize> {
     input.trim().bytes().map(u8::to_decimal).collect()
 }
 
-/// Block by block checksum comparison that doesn't allocate any memory.
+/// Block-by-block checksum comparison that doesn't allocate any memory.
 pub fn part1(disk: &[usize]) -> usize {
     // Start at the first free block and the last file.
     let mut left = 0;
@@ -107,7 +107,7 @@ pub fn part2(disk: &[usize]) -> usize {
         }
 
         // We can make smaller free blocks from bigger blocks but not the other way around.
-        // As an optimization if all blocks of the biggest size are after our position then
+        // As an optimization, if all blocks of the biggest size are after our position then
         // we can ignore them.
         free.pop_if(|h| *h.last().unwrap() > block);
 
@@ -119,7 +119,7 @@ pub fn part2(disk: &[usize]) -> usize {
             free[next_index].pop();
 
             // Insert the new smaller block into the correct location.
-            // Most frequently this is directly at the end of the vector so even though this
+            // Most frequently this is directly at the end of the vector, so even though this
             // is technically `O(n)`, in practice it's faster than a real heap.
             let to = next_index - size;
             if to > 0 {

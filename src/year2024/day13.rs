@@ -14,7 +14,7 @@
 //! [ ay by ][ b ] = [ py ]
 //! ```
 //!
-//! To solve we invert the 2 x 2 matrix then premultiply the right column.
+//! To solve this, we invert the 2 x 2 matrix then premultiply the right column.
 use crate::util::iter::*;
 use crate::util::parse::*;
 
@@ -40,6 +40,6 @@ fn play(&[ax, ay, bx, by, px, py]: &Claw, offset: i64) -> Option<i64> {
     let a = by * px - bx * py;
     let b = ax * py - ay * px;
 
-    // If determinant is zero there's no solution. Integer solutions only.
+    // If the determinant is zero there's no solution. Integer solutions only.
     (det != 0 && a % det == 0 && b % det == 0).then(|| (3 * a + b) / det)
 }
