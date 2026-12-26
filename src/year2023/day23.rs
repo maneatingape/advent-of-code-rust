@@ -6,7 +6,7 @@
 //!
 //! ## Compression
 //!
-//! First we "compress" the maze into a much smaller simpler graph. For example, the following maze
+//! First we "compress" the maze into a much smaller, simpler graph. For example, the following maze
 //! converts into an undirected weighted graph.
 //!
 //! ```none
@@ -58,9 +58,9 @@
 //! For a 6 x 6 grid graph there are 1262816 total possible rook walks, given by
 //! [OEIS A007764](https://oeis.org/A007764). However, since we want the longest path it only makes
 //! sense to consider the paths that visit the most possible nodes, in this case 35 (we have to
-//! skip 1). There are only 10180 of these paths making it much faster.
+//! skip 1). There are only 10180 of these paths, making it much faster.
 //!
-//! A row by row dynamic programming approach from top to bottom finds these paths. For each row
+//! A row-by-row dynamic programming approach from top to bottom finds these paths. For each row
 //! we calculate all possible next rows. Interestingly, it turns out that there are only 76 possible
 //! different rows. Then at each y coordinate we **deduplicate** rows to find the maximum value.
 //! This is the most important optimization as it means that each row is at most 76 elements
@@ -204,7 +204,7 @@ pub fn parse(input: &str) -> Input {
 }
 
 /// The graph is directed so the only allowed steps are down or to the right. The maximum value
-/// for any cell is the maximum of either the cell to the left or above.
+/// for any cell is the maximum of the cells to the left and above.
 pub fn part1(input: &Input) -> u32 {
     let mut total = [[0; 6]; 6];
 
@@ -224,7 +224,7 @@ pub fn part2(input: &Input) -> u32 {
     let start = [b'S', 0, 0, 0, 0, 0, 0, 0];
     let end = [0, 0, 0, 0, 0, b'S', 0, 0];
 
-    // Compute all possible different 76 rows and the next possible row.
+    // Compute all 76 possible different rows and their next possible rows.
     let mut todo = VecDeque::from([start]);
     let mut seen = FastSet::build([start]);
     let mut graph = FastMap::new();
@@ -259,7 +259,7 @@ pub fn part2(input: &Input) -> u32 {
                 let extra = horizontal.biterator().map(|x| input.horizontal[y][x]).sum::<u32>()
                     + vertical.biterator().map(|x| input.vertical[y][x]).sum::<u32>();
 
-                // De-duplicate states so that each row has at most 76 states.
+                // Deduplicate states so that each row has at most 76 states.
                 let e = next.entry((next_row, gap || next_gap)).or_insert(0);
                 *e = (*e).max(steps + extra);
             }
@@ -407,7 +407,7 @@ fn dfs(
     mut horizontal: u32,
     vertical: u32,
 ) {
-    // We're done, push the result to the possible successors.
+    // We're done, so push the result to the possible successors.
     if start == 6 {
         result.push((current, gap, horizontal, vertical));
         return;

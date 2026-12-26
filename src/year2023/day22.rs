@@ -1,14 +1,14 @@
 //! # Sand Slabs
 //!
 //! Inspecting the input provides a useful insight. The x and y coordinates of bricks are
-//! restricted to between 0 and 9 inclusive so the final shape of the pile will resemble a tall
+//! restricted to between 0 and 9 inclusive so the final shape of the pile will resemble a tall,
 //! narrow tower similar to a [Jenga game](https://en.wikipedia.org/wiki/Jenga).
 //!
 //! A second insight is that this is a graph problem in disguise. Sorting the bricks in ascending
 //! z order is equivalent to a [topological sort](https://en.wikipedia.org/wiki/Topological_sorting)
 //! where each brick is a node and a directed edge links bricks that support other bricks.
 //!
-//! By iterating over each brick in order its final resting location and supporting bricks can be
+//! By iterating over each brick in order, its final resting location and supporting bricks can be
 //! calculated immediately. For example, taking the first 3 example bricks:
 //!
 //! ```none
@@ -40,7 +40,7 @@
 //! the unsafe node.
 //!
 //! To count the total number of bricks that fall when all unsafe bricks are removed one at a time
-//! we build a linked list of bricks as we iterate through the nodes. Each brick has a `depth`
+//! we build a linked list of bricks as we iterate through the nodes. Each brick has a `depth`,
 //! which is the number of unsafe "dominator" nodes that connect it to the root. For example:
 //!
 //! ```none

@@ -24,11 +24,11 @@ type Input = (usize, usize);
 
 pub fn parse(input: &str) -> Input {
     let (prefix, suffix) = input.split_once("\n\n").unwrap();
-    let mut nodes = FastMap::with_capacity(1_000);
-
-    for line in suffix.as_bytes().chunks(17) {
-        nodes.insert(&line[0..3], [&line[7..10], &line[12..15]]);
-    }
+    let nodes: FastMap<_, _> = suffix
+        .as_bytes()
+        .chunks(17)
+        .map(|line| (&line[0..3], [&line[7..10], &line[12..15]]))
+        .collect();
 
     let mut part_one = prefix.len();
     let mut part_two = prefix.len();

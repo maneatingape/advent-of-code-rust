@@ -17,7 +17,7 @@
 //! ```
 //!
 //! The number of tiles that we can reach forms a rough diamond 202300 tiles wide.
-//! For example `n = 2` looks like:
+//! For example, `n = 2` looks like:
 //!
 //! ```none
 //!   #
@@ -76,15 +76,15 @@
 //! ◺◿
 //! ```
 //!
-//! To find the values for the total number of odd, even plots and the unreachable odd corners
+//! To find the values for the total number of odd and even plots and the unreachable odd corners,
 //! we BFS from the center tile, counting odd and even plots separately. Any plots more than
 //! 65 steps from the center will be unreachable at the edges of the diamond.
 //!
-//! One nuance is that to always correctly find the extra reachable even corner plots requires a
+//! One nuance is that always correctly finding the extra reachable even corner plots requires a
 //! *second* BFS starting from the corners and working inwards. All tiles within 64 steps are
 //! reachable at the edges of the diamond. For some inputs this happens to be the same as the number
-//! of tiles greater than 65 steps from the center by coincidence, however this is not guaranteed so
-//! a second BFS is a more reliable solution.
+//! of tiles greater than 65 steps from the center by coincidence. However, this is not guaranteed,
+//! so a second BFS is a more reliable solution.
 use std::collections::VecDeque;
 
 use crate::util::grid::*;

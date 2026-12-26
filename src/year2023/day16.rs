@@ -7,10 +7,10 @@
 //! To speed things up
 //! [Tarjan's algorithm](https://en.wikipedia.org/wiki/Tarjan%27s_strongly_connected_components_algorithm)
 //! is used to find cycles in the graph, then the energized tiles are cached in reverse topological
-//! order. As some cycles contain about half the total splitters in the grid, this results in a
+//! order. As some cycles contain about half the total splitters in the grid, this results in
 //! significant savings.
 //!
-//! A specialized bit set is used to cache the energized tiles. Each input is 110 x 110 tiles,
+//! A specialized bitset is used to cache the energized tiles. Each input is 110 x 110 tiles,
 //! needing 12,100 bits or 190 `u64`s to store the grid. Bitwise logic allows merging bitsets
 //! and counting the number of elements very quickly.
 use self::State::*;
@@ -40,7 +40,7 @@ impl Node {
     }
 }
 
-/// Fixed size bitset large enough to store the entire 110 x 110 grid plus border.
+/// Fixed-size bitset large enough to store the entire 110 x 110 grid plus border.
 struct BitSet {
     bits: [u64; 196],
 }
@@ -139,7 +139,7 @@ fn follow(graph: &mut Graph, mut position: Point, mut direction: Point) -> u32 {
             // Mirrors change direction.
             b'\\' => direction = Point::new(direction.y, direction.x),
             b'/' => direction = Point::new(-direction.y, -direction.x),
-            // If we have already travelled on this path then this must be an exit from a splitter
+            // If we have already traveled on this path then this must be an exit from a splitter
             // node already computed. The energized tiles can be at most equal so exit early.
             _ => {
                 let axis = usize::from(direction.y == 0);
@@ -178,8 +178,8 @@ fn beam(graph: &mut Graph, node: &mut Node, mut position: Point, mut direction: 
             // Mirrors change direction.
             b'\\' => direction = Point::new(direction.y, direction.x),
             b'/' => direction = Point::new(-direction.y, -direction.x),
-            // If we are travelling horizontally or vertically in the same tile where
-            // we have travelled in the same orientation before, then we're in a loop so break.
+            // If we are traveling horizontally or vertically in the same tile where
+            // we have traveled in the same orientation before, then we're in a loop so break.
             // Beams can cross perpendicularly without causing a cycle.
             _ => {
                 let axis = usize::from(direction.y == 0);
@@ -252,7 +252,7 @@ fn strong_connect(graph: &mut Graph, position: Point) -> usize {
         }
     }
 
-    // Replace dummy node with real thing.
+    // Replace dummy node with the real thing.
     graph.nodes[index] = node;
     lowlink
 }

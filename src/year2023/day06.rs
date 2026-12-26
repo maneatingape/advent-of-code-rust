@@ -5,7 +5,7 @@
 //! * `t` is the duration of the race.
 //! * `d` is the record distance.
 //!
-//! Then the distance travelled is:
+//! Then the distance traveled is:
 //!
 //! * `x * (t - x)`
 //!
@@ -15,7 +15,7 @@
 //! * `x² - tx + d = 0`
 //!
 //! The start and end times where we will beat the record are given by the roots of the
-//! quadratic equation which we can solve using the
+//! quadratic equation, which we can solve using the
 //! [quadratic formula](https://en.wikipedia.org/wiki/Quadratic_formula).
 //!
 //! * `(t ± √(t² - 4d)) / 2`

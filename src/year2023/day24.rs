@@ -47,7 +47,7 @@
 //! any two vectors that lie in the plane, in this case the velocity and also the vector from the
 //! origin to the starting location of the hailstone.
 //!
-//! The direction but not necessarily the magnitude of the velocity is then given by the cross
+//! The direction, but not necessarily the magnitude, of the velocity is then given by the cross
 //! product of the two normals.
 //!
 //! Given the rock direction we can calculate the times that the two hailstones are intercepted
@@ -105,7 +105,7 @@ pub fn part1(input: &[[i64; 6]]) -> u32 {
 
     for (index, &[a, b, _, c, d, _]) in input.iter().enumerate() {
         for &[e, f, _, g, h, _] in &input[..index] {
-            // If the determinant is zero there is no solution possible
+            // If the determinant is zero there is no solution possible,
             // which implies the trajectories are parallel.
             let determinant = d * g - c * h;
             if determinant == 0 {
@@ -151,15 +151,15 @@ pub fn part2(input: &[[i64; 6]]) -> i128 {
 
     // Find the normal to the plane that the second and third hailstones' velocities lie in.
     // This is the cross product of their respective position and velocity.
-    // The cross product `s` of these two vectors is the same direction but not necessarily the
-    // same magnitude of the desired velocity of the rock.
+    // The cross product `s` of these two vectors has the same direction but not necessarily the
+    // same magnitude as the desired velocity of the rock.
     // Only the direction is relevant (not the magnitude) so we can normalize the vector by the
     // GCD of its components in order to prevent numeric overflow.
     let q = v3.cross(p3).gcd();
     let r = v4.cross(p4).gcd();
     let s = q.cross(r).gcd();
 
-    // Find the times when the second and third hailstone intercept this vector.
+    // Find the times when the second and third hailstones intercept this vector.
     // If the times are different then we can extrapolate the original position of the rock.
     let t = (p3.y * s.x - p3.x * s.y) / (v3.x * s.y - v3.y * s.x);
     let u = (p4.y * s.x - p4.x * s.y) / (v4.x * s.y - v4.y * s.x);

@@ -45,7 +45,7 @@ pub fn part1(input: &Input) -> u64 {
 pub fn part2(input: &Input) -> u64 {
     // Convert input pairs to ranges.
     let mut current: Vec<_> =
-        input.seeds.chunks_exact(2).map(|pair| [pair[0], pair[0] + pair[1]]).collect();
+        input.seeds.iter().chunk::<2>().map(|[start, length]| [*start, start + length]).collect();
     let mut next = Vec::new();
     let mut next_stage = Vec::new();
 

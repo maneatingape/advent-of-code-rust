@@ -40,12 +40,12 @@
 //! ## Alternate approach
 //!
 //! Another way to look at the problem is to search to the left from each matching position
-//! until a `#` character is found. The previous pattern can't leave any trailing `#` characters
+//! until a `#` character is found. The previous pattern can't leave any trailing `#` characters,
 //! otherwise it wouldn't be the previous pattern.
 //!
 //! Using the same example `?###???????? 3,2,1` and adding a trailing `.`:
 //!
-//! * `###` can only match at one location giving:
+//! * `###` can only match at one location, giving:
 //! ```none
 //!  . # # # . . . . . . . . .
 //! [0 0 0 0 1 0 0 0 0 0 0 0 0]
@@ -117,7 +117,7 @@
 //! last `#` don't count as they represent an invalid pattern.
 //!
 //! This is equivalent to the prefix sum approach described above but a little clearer to
-//! understand however slower to calculate.
+//! understand, although slower to calculate.
 use crate::util::parse::*;
 use crate::util::thread::*;
 
@@ -151,7 +151,7 @@ fn solve<'a>(iter: impl Iterator<Item = &'a Spring<'a>>, repeat: usize) -> u64 {
     let mut table = vec![0; 200 * 50];
 
     iter.map(|(first, second)| {
-        // Create input sequence reusing the buffers to minimize memory allocations.
+        // Create input sequence, reusing the buffers to minimize memory allocations.
         pattern.clear();
         springs.clear();
 
@@ -167,7 +167,7 @@ fn solve<'a>(iter: impl Iterator<Item = &'a Spring<'a>>, repeat: usize) -> u64 {
 
         // Calculate prefix sum of the number of broken springs and unknowns before each index
         // to quickly check if a range can contain a broken spring without checking every element.
-        // For example `.??..??...?##` becomes `[0, 0, 1, 2, 2, 2, 3, 4, 4, 4, 4, 5, 6, 7, 7]`.
+        // For example, `.??..??...?##` becomes `[0, 0, 1, 2, 2, 2, 3, 4, 4, 4, 4, 5, 6, 7, 7]`.
         let mut sum = 0;
 
         for (i, &b) in pattern.iter().enumerate() {
@@ -195,7 +195,7 @@ fn solve<'a>(iter: impl Iterator<Item = &'a Spring<'a>>, repeat: usize) -> u64 {
 
             table[i + size] = sum;
 
-            // The first pattern can't have any '#' characters anywhere to its left
+            // The first pattern can't have any '#' characters anywhere to its left,
             // otherwise it wouldn't be the first pattern.
             valid &= pattern[i] != b'#';
         }

@@ -7,7 +7,7 @@
 //! * `m < 20` => `1..20`
 //! * `A` => `1..4001`
 //!
-//! For part one if a category is contained in a range, we send the part to the next rule,
+//! For part one, if a category is contained in a range, we send the part to the next rule,
 //! stopping when `A` or `R` is reached.
 //!
 //! For part two we perform range splitting similar to [`Day 5`] that converts the category into
@@ -54,7 +54,7 @@ pub fn parse(input: &str) -> Input<'_> {
                 // in a fixed-size array.
                 let category = b"xmas".iter().position(|&b| b == first.as_bytes()[0]).unwrap();
 
-                // Convert each rule into a half open range.
+                // Convert each rule into a half-open range.
                 let value = first[2..].unsigned();
                 let range = match first.as_bytes()[1] {
                     b'<' => 1..value,

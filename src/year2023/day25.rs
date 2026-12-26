@@ -1,24 +1,24 @@
 //! # Snowverload
 //!
 //! We need to find a [minimum cut](https://en.wikipedia.org/wiki/Minimum_cut) of 3 edges that
-//! divides the graph into 2 parts. Several general purpose algorithms exist:
+//! divides the graph into 2 parts. Several general-purpose algorithms exist:
 //!
 //! * Deterministic [Stoer-Wagner algorithm](https://en.wikipedia.org/wiki/Stoer-Wagner_algorithm)
 //! * Probabilistic [Karger's algorithm](https://en.wikipedia.org/wiki/Karger%27s_algorithm)
 //!
 //! The [max-flow min-cut theorem](https://en.wikipedia.org/wiki/Max-flow_min-cut_theorem) also
 //! allows the minimum cut to be expressed as a [maximum flow problem](https://en.wikipedia.org/wiki/Maximum_flow_problem).
-//! There are several general purpose algorithms:
+//! There are several general-purpose algorithms:
 //!
 //! * [Ford-Fulkerson algorithm](https://en.wikipedia.org/wiki/Ford-Fulkerson_algorithm)
 //! * [Edmonds-Karp algorithm](https://en.wikipedia.org/wiki/Edmonds-Karp_algorithm)
 //!
-//! We can use a simplified version of the Edmonds-Karp algorithm taking advantage of two pieces of
+//! We can use a simplified version of the Edmonds-Karp algorithm, taking advantage of two pieces of
 //! information and a special property of the input graph structure:
 //!
 //! * The minimum cut size is already known to be 3.
 //! * All edge weights (or flow capacity) are 1.
-//! * The 3 edges to be cut are in the "middle" of the graph, that is the graph looks something
+//! * The 3 edges to be cut are in the "middle" of the graph, that is, the graph looks something
 //!   like:
 //! ```none
 //!     * *       * *
@@ -70,11 +70,11 @@ impl Input {
 }
 
 /// Convert the input to use numeric indices instead of string keys for speed.
-/// Each node is assigned a unique index on a first come first served basis.
+/// Each node is assigned a unique index on a first-come, first-served basis.
 /// Then the edges are gathered into a single vec so that each edge also has a unique index.
 ///
 /// As both node and edge indices are contiguous this allows us to use a vec to store previously
-/// seen values which is much faster than using a `HashMap`.
+/// seen values, which is much faster than using a `HashMap`.
 pub fn parse(input: &str) -> Input {
     let mut lookup = vec![usize::MAX; 26 * 26 * 26];
     let mut neighbors = Vec::with_capacity(2_000);
@@ -160,7 +160,7 @@ fn furthest(input: &Input, start: usize) -> usize {
     result
 }
 
-/// Simplified approach based on Edmonds-Karp algorithm.
+/// Simplified approach based on the Edmonds-Karp algorithm.
 fn flow(input: &Input, start: usize, end: usize) -> usize {
     let mut todo = VecDeque::new();
     // The path forms a linked list. During the BFS each path shares most nodes, so it's

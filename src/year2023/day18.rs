@@ -47,7 +47,7 @@ pub fn part2(input: &Input) -> i64 {
     lava(&input.1)
 }
 
-/// Find the volume of the lava which is the number of interior and boundary points.
+/// Find the volume of the lava, which is the number of interior and boundary points.
 fn lava(moves: &[Move]) -> i64 {
     let mut height = 0;
     let mut half_area = 0;

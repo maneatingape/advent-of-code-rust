@@ -1,6 +1,6 @@
 //! # Pulse Propagation
 //!
-//! Similar to [`Day 8`] the input has a very specific structure. The flip-flops form 4 rows
+//! Similar to [`Day 8`], the input has a very specific structure. The flip-flops form 4 rows
 //! of 12 columns, followed by 2 conjunctions (in square brackets):
 //!
 //! ```none
@@ -12,7 +12,7 @@
 //! ```
 //!
 //! The penultimate conjunction in each row, for example `ax`, both takes input and delivers output
-//! to the flip-flops. This follows a pattern, for example, using `v` above to indicate input from
+//! to the flip-flops. This follows a pattern. For example, using `v` above to indicate input from
 //! the conjunction and `v` below to indicate output:
 //!
 //! ```none
@@ -25,7 +25,7 @@
 //! will pulse low and reset the counter to zero. When all 4 counters hit their limit at the
 //! same time then a low pulse will be sent to `rx`. The answer is the
 //! [LCM](https://en.wikipedia.org/wiki/Least_common_multiple) of the 4 limit values.
-//! For my input the numbers were co-prime so the LCM simplified to a product.
+//! For my input the numbers were coprime so the LCM simplified to a product.
 //!
 //! For part one, as long as all numbers are greater than 1000, then the counting pulses follow
 //! a predictable pattern that we can calculate with some bitwise logic.
@@ -50,7 +50,7 @@ pub fn parse(input: &str) -> Input {
         kind.insert(key, !line.starts_with('&'));
     }
 
-    // Follow the nodes from the broadcaster node building each binary number.
+    // Follow the nodes from the broadcaster node, building each binary number.
     let mut todo: Vec<_> = node["broadcaster"].iter().map(|&start| (start, 0, 1)).collect();
     let mut numbers = Vec::new();
 
@@ -80,7 +80,7 @@ pub fn part1(input: &Input) -> u32 {
 
     // Each conjunction feeds back into the chained flip-flops in the inverse pattern
     // to the flip-flops feeding into the conjunction, except for the least significant
-    // flip-flop which is always set. Thus the total is 12 - count_ones + 1.
+    // flip-flop, which is always set. Thus the total is 12 - count_ones + 1.
     let pairs = input.map(|n| (n, 13 - n.count_ones()));
 
     // The button and broadcaster contribute 5 low pulses each press.
@@ -88,11 +88,11 @@ pub fn part1(input: &Input) -> u32 {
     let mut high = 0;
 
     for n in 0..1000 {
-        // Flip flop changing from off to on emits a high pulse.
+        // Flip-flop changing from off to on emits a high pulse.
         let rising: u32 = !n & (n + 1);
         high += 4 * rising.count_ones();
 
-        // Flip flop changing from on to off emits a low pulse.
+        // Flip-flop changing from on to off emits a low pulse.
         let falling = n & !(n + 1);
         low += 4 * falling.count_ones();
 
@@ -120,7 +120,7 @@ pub fn part1(input: &Input) -> u32 {
     low * high
 }
 
-/// Assume all numbers are prime (or co-prime) so that the LCM is equal to the product.
+/// Assume all numbers are prime (or coprime) so that the LCM is equal to the product.
 pub fn part2(input: &Input) -> u64 {
     input.iter().map(|&n| n as u64).product()
 }

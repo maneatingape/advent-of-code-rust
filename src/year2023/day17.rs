@@ -18,11 +18,11 @@
 //! ## Heuristic
 //!
 //! The obvious heuristic is the [Manhattan distance](https://en.wikipedia.org/wiki/Taxicab_geometry)
-//! to the bottom right corner. This never overestimates the actual cost, however it is so weak that
-//! the search ends up visiting almost every state in the grid.
+//! to the bottom right corner. This never overestimates the actual cost; however, it is so weak
+//! that the search ends up visiting almost every state in the grid.
 //!
 //! Instead we spend a little time up front computing a much sharper bound. Relaxing the puzzle by
-//! dropping the straight line rule entirely leaves a plain grid shortest path problem. Any real
+//! dropping the straight-line rule entirely leaves a plain grid shortest-path problem. Any real
 //! crucible route is also a valid route in the relaxed problem, so the relaxed distance from each
 //! square to the bottom right corner can never exceed the true remaining cost. The relaxed
 //! distances are computed once during parsing with a backwards [Dijkstra](https://en.wikipedia.org/wiki/Dijkstra's_algorithm)
@@ -31,15 +31,15 @@
 //! ## Implementation
 //!
 //! Classic A* uses a generic priority queue that can be implemented in Rust using a [`BinaryHeap`].
-//! However the total cost follows a strictly increasing order in a constrained range of values, so
+//! However, the total cost follows a strictly increasing order in a constrained range of values, so
 //! we can use a much faster [bucket queue](https://en.wikipedia.org/wiki/Bucket_queue).
 //!
 //! As the buckets are drained in increasing cost order, an entry is stale if its cost no longer
 //! agrees with the bucket it was found in. Checking this skips roughly half the states in part two.
 //!
-//! Finally the grid is surrounded by a border of zero cost squares. A square is only worth visiting
-//! if it improves on the previous best cost, and nothing improves on zero, so the search can move
-//! blindly in a straight line without a single bounds check.
+//! Finally, the grid is surrounded by a border of zero-cost squares. A square is only worth
+//! visiting if it improves on the previous best cost, and nothing improves on zero, so the search
+//! can move blindly in a straight line without a single bounds check.
 //!
 //! [`BinaryHeap`]: std::collections::BinaryHeap
 use std::array::from_fn;
@@ -89,7 +89,7 @@ pub fn part1(input: &Input) -> u16 {
 
 /// Search with a minimum of 4 and maximum of 10 steps in any direction. Using const generics
 /// to specify the limits allows the compiler to optimize and unroll loops, speeding things
-/// up by about 5%, versus specifying the loop limits as regular parameters.
+/// up by about 5% versus specifying the loop limits as regular parameters.
 pub fn part2(input: &Input) -> u16 {
     astar::<4, 10>(input)
 }
@@ -97,7 +97,7 @@ pub fn part2(input: &Input) -> u16 {
 /// Cost to each square from the bottom right corner if the crucible could turn freely.
 ///
 /// Entering a square always costs that square's heat, so the reverse edge from a square to each
-/// of its neighbours has the same weight in every direction.
+/// of its neighbors has the same weight in every direction.
 fn dijkstra(input: &mut Input) {
     let Input { size, stride, end, .. } = *input;
     let Input { heat, heuristic, .. } = input;

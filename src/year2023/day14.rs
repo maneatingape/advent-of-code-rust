@@ -9,10 +9,10 @@
 //!
 //! First the location of each ball is stored in a `vec`. My input had ~2,000 balls compared to
 //! 10,000 grid squares total, so this approach reduces the amount of data to scan by 5x. The 2D
-//! coordinates are converted to a 1D number, for example the index of a ball on the second row
+//! coordinates are converted to a 1D number. For example, the index of a ball on the second row,
 //! second column would be 1 × 100 + 1 = 101.
 //!
-//! Next for each possible tilt orientation (north, south, east and west) an approach similar to a
+//! Next, for each possible tilt orientation (north, south, east and west) an approach similar to a
 //! prefix sum is used. Each edge or fixed rock is assigned an index. We expand the grid by 2 in
 //! each direction (one for each edge) to handle the edges. For example, using west (left):
 //!

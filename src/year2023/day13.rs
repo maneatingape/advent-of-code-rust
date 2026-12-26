@@ -1,6 +1,6 @@
 //! # Point of Incidence
 //!
-//! We store each row of a grid as a binary number. For example `#.##..##.` becomes `101100110`.
+//! We store each row of a grid as a binary number. For example, `#.##..##.` becomes `101100110`.
 //! Then to count smudges we bitwise XOR the respective rows together and count one bits
 //! using the [`count_ones`] function.
 //!

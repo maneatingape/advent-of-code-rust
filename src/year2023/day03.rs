@@ -78,7 +78,7 @@ pub fn part2(input: &Input) -> u32 {
                 let mut distinct = 0;
                 let mut subtotal = 1;
 
-                // Rely on the left to right and top to bottom order of DIAGONAL
+                // Rely on the left-to-right and top-to-bottom order of DIAGONAL
                 // to detect distinct numbers.
                 for d in DIAGONAL {
                     let index = seen[p + d];
