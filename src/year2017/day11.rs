@@ -39,7 +39,7 @@ pub fn parse(input: &str) -> Input {
         // Manhattan distance to the center.
         // q + r + s = 0, so we can always determine s given the other two.
         part_one = (q.abs() + r.abs() + (q + r).abs()) / 2;
-        // Keep track of furthest distance.
+        // Keep track of the furthest distance.
         part_two = part_two.max(part_one);
     }
 

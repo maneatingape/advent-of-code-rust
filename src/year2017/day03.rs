@@ -2,12 +2,12 @@
 //!
 //! ## Part One
 //!
-//! Consider the layout as a sequence of hollow donuts. We find the donut that contains the value
+//! Consider the layout as a sequence of hollow donuts. We find the donut that contains the value,
 //! which gives one component of the Manhattan value. The second component is the distance from
 //! the center of each edge.
 //!
 //! For example, say the target value is 20. We find the donut then subtract the inner donuts
-//! to make the values relative then calculate the values modulo the edge size.
+//! to make the values relative, then calculate the values modulo the edge size.
 //!
 //! ```none
 //!                                                  <------------
@@ -29,8 +29,8 @@
 //! defaulting to zero if the value doesn't exist yet.
 //!
 //! Note that [OEIS A141481](https://oeis.org/A141481/b141481.txt) shows the sequence well
-//! past the limit requested by the puzzle. However, this is fast enough to solve to not
-//! be worth turning this into a lookup table.
+//! past the limit requested by the puzzle. However, this is fast enough to solve that it's not
+//! worth turning into a lookup table.
 use crate::util::hash::*;
 use crate::util::parse::*;
 use crate::util::point::*;

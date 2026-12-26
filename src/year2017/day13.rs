@@ -4,7 +4,7 @@
 //! to *avoid* the scanners, so the [Chinese Remainder Theorem](https://en.wikipedia.org/wiki/Chinese_remainder_theorem)
 //! is not applicable.
 //!
-//! Part one checks that we can calculate the period for each scanner which is `2 * (range - 1)`.
+//! Part one checks that we can calculate the period for each scanner, which is `2 * (range - 1)`.
 //! For example, a scanner with range 3 will be at the top position at time 0, 4, 8 and so on.
 //!
 //! To avoid a brute force approach for part two we sieve possible values for each scanner
@@ -63,7 +63,7 @@ pub fn parse(input: &str) -> Input {
     scanners
 }
 
-/// Leaving at time zero the packet will encounter each scanner at time `depth`.
+/// Leaving at time zero, the packet will encounter each scanner at time `depth`.
 pub fn part1(input: &Input) -> u32 {
     input
         .iter()

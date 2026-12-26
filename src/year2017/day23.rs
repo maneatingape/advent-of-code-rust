@@ -1,6 +1,6 @@
 //! # Coprocessor Conflagration
 //!
-//! Just like [`Day 18`] reverse engineering the code is essential. The entire input can be reduced
+//! Just like [`Day 18`], reverse engineering the code is essential. The entire input can be reduced
 //! to only the very first number.
 //!
 //! ```none
@@ -56,7 +56,7 @@ pub fn parse(input: &str) -> u32 {
     input.unsigned()
 }
 
-/// The number of `mul` operations is `(n - 2)²`
+/// The number of `mul` operations is `(n - 2)²`.
 pub fn part1(input: &u32) -> u32 {
     let n = input - 2;
     n * n

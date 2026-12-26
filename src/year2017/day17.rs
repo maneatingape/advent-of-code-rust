@@ -35,17 +35,12 @@ pub fn parse(input: &str) -> Input {
     // Now back up to find the prior node that shares the same index, accounting for when
     // the index moved because an intermediate number was assigned an earlier index.
     let mut next = (index + 1) % 2017;
-    let mut part_one = 0;
-
-    for (i, &o) in indices.iter().enumerate().rev() {
-        if o == next {
-            part_one = i + 1;
-            break;
-        }
-        if o < next {
-            next -= 1;
-        }
-    }
+    let position = indices.iter().rposition(|&o| {
+        let found = o == next;
+        next -= usize::from(o < next);
+        found
+    });
+    let part_one = position.map_or(0, |i| i + 1);
 
     // For part two, we only need to focus on nodes inserted at index 0.
     let mut n = 2017;

@@ -1,10 +1,10 @@
 //! # Recursive Circus
 //!
-//! Tree structures are tricky to implement in Rust, requiring wrapping the pointer in a [`Rc`].
+//! Tree structures are tricky to implement in Rust, requiring wrapping the pointer in an [`Rc`].
 //! To avoid this we store the tree "upside down" with each node containing a single index to its
 //! parent, stored in a flat `vec`.
 //!
-//! We rely on a special structure of the input that the unbalanced node requiring change will
+//! We rely on the special structure of the input, in that the unbalanced node requiring change will
 //! always be the lowest node in the tree and have at least two other balanced siblings
 //! so that we can disambiguate.
 //!
@@ -21,8 +21,8 @@ struct Node {
     processed: usize,
     weight: i32,
     total: i32,
-    sub_weights: [i32; 2],
-    sub_totals: [i32; 2],
+    // Weight and total of two children.
+    pair: [(i32, i32); 2],
 }
 
 pub fn parse(input: &str) -> Input {
@@ -68,8 +68,7 @@ pub fn parse(input: &str) -> Input {
 
         if node.processed < 2 {
             // Fill out the first two children in any order.
-            node.sub_weights[node.processed] = weight;
-            node.sub_totals[node.processed] = total;
+            node.pair[node.processed] = (weight, total);
         } else {
             // Representing the balanced nodes as `b` and the unbalanced node as `u`,
             // there are 4 possibilities:
@@ -78,20 +77,18 @@ pub fn parse(input: &str) -> Input {
             // u3 + [b1 b2] -> [u3 b2] Overwrite, unbalanced node identified
             // b3 + [u1 b2] => [u1 b2] Do nothing, unbalanced node identified
             // The unbalanced node will always be first (if it exists).
-            if node.sub_totals[0] == total {
-                node.sub_weights.swap(0, 1);
-                node.sub_totals.swap(0, 1);
-            } else if node.sub_totals[1] != total {
-                node.sub_weights[0] = weight;
-                node.sub_totals[0] = total;
+            if node.pair[0].1 == total {
+                node.pair.swap(0, 1);
+            } else if node.pair[1].1 != total {
+                node.pair[0] = (weight, total);
             }
 
             // If the unbalanced node was identified, it is now first, and we can short-circuit
             // summing the weights of the rest of the tree.
-            let [x, y] = node.sub_totals;
+            let [(weight, unbalanced), (_, balanced)] = node.pair;
 
-            if x != y {
-                part_two = node.sub_weights[0] - x + y;
+            if unbalanced != balanced {
+                part_two = weight - unbalanced + balanced;
                 break;
             }
         }

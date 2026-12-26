@@ -41,14 +41,10 @@ fn fill_row(prefix: &str, index: usize) -> [[u8; 8]; 16] {
     let lengths: Vec<_> = s.bytes().map(usize::from).chain([17, 31, 73, 47, 23]).collect();
 
     let knot = knot_hash(&lengths);
-    let mut result = [[0; 8]; 16];
-
-    for (i, chunk) in knot.chunks_exact(16).enumerate() {
-        let reduced = chunk.iter().fold(0, |acc, n| acc ^ n);
-        result[i] = from_fn(|j| (reduced >> (7 - j)) & 1);
-    }
-
-    result
+    from_fn(|i| {
+        let reduced = knot[16 * i..][..16].iter().fold(0, |acc, n| acc ^ n);
+        from_fn(|j| (reduced >> (7 - j)) & 1)
+    })
 }
 
 /// Slightly tweaked version of the code from Day 10 that always performs 64 rounds.

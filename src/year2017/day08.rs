@@ -1,7 +1,7 @@
 //! # I Heard You Like Registers
 //!
 //! Computes both parts in a single pass. Each register name is between one and three letters,
-//! so we use a base 27 index (counting `a` as 1 and a blank space as 0) into a `vec` which is
+//! so we use a base 27 index (counting `a` as 1 and a blank space as 0) into a `vec`, which is
 //! faster than using a hashmap.
 use crate::util::iter::*;
 use crate::util::parse::*;

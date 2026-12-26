@@ -60,7 +60,7 @@ impl Particle {
         self.position += self.velocity;
     }
 
-    // Perform a tick on particle, and return true if it is aligned.
+    // Perform a tick on the particle, and return true if it is aligned.
     #[inline]
     fn align(&mut self) -> bool {
         let oldp = self.position.manhattan();

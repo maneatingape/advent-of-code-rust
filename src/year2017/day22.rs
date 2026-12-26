@@ -120,7 +120,7 @@ pub fn part2(input: &Grid<u8>) -> usize {
         let packed = cache[quadrant][direction][state];
 
         // With 10 million repetitions, saving time inside this hot loop is essential.
-        // By bit-packing 6 fields into a single `u32`, we limit the size of the array to 16kB
+        // By bit-packing 6 fields into a single `u32`, we limit the size of the array to 16 kB,
         // making sure that it fits into L1 cache.
         grid[index] = packed as u8; // bits 0-7
         index = index + (packed >> 20) as usize - SIZE; // bits 20-31

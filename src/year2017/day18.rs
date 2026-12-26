@@ -75,8 +75,8 @@ pub fn part1(input: &[u64]) -> u64 {
 }
 
 /// Bubble sort the sequence into descending order, counting the number of passes.
-/// Starting with program 1 each program alternates sorting the input by sending it to the other
-/// program, so the number of passes that program 1 takes is the total divided by two rounding up.
+/// Starting with program 1, each program alternates sorting the input by sending it to the other
+/// program, so the number of passes that program 1 takes is the total divided by two, rounding up.
 pub fn part2(input: &[u64]) -> usize {
     let mut numbers = input.to_vec();
     let mut swapped = true;

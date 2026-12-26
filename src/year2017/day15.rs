@@ -86,7 +86,7 @@ fn sender(shared: &Shared, tx: &Sender<Block>) {
 
     // About one quarter or one eighth of the numbers are kept, in an order that is hard for the
     // CPU to predict. Always write then advance only if the number is kept, which needs room
-    // for the worst case of every number.
+    // for the worst case of every number being kept.
     let mut fours = vec![0; BLOCK];
     let mut eights = vec![0; BLOCK];
 
@@ -146,8 +146,8 @@ fn receiver(shared: &Shared, rx: &Receiver<Block>) -> Input {
 
     while required < PART_ONE || fours.len() < PART_TWO || eights.len() < PART_TWO {
         // Blocks could be received in any order, as there's no guarantee threads will finish
-        // processing at the same time. The `start` field of the block defines the order they
-        // must be added to the vec.
+        // processing at the same time. The `start` field of the block defines the order in which
+        // they must be added to the vec.
         out_of_order.extend(rx.try_iter().map(|block| (block.start, block)));
 
         while let Some(block) = out_of_order.remove(&required) {
