@@ -147,6 +147,8 @@ pub fn part2(input: &Board) -> i64 {
 
 /// Processing every point may seem inefficient, but the code is structured so that the compiler
 /// auto-vectorizes it using SIMD instructions, making it 4 times as fast as the scalar version.
+/// The non-short-circuiting `|` is deliberate, as `||` can prevent vectorization.
+#[expect(clippy::needless_bitwise_bool)]
 fn sweep(board: &Board, next: &mut Board) -> bool {
     // Each window spans from the row above to the row below.
     let stride = board.width as usize;
@@ -156,7 +158,7 @@ fn sweep(board: &Board, next: &mut Board) -> bool {
     next.bytes[stride + 1..].iter_mut().zip(windows).fold(false, |changed, (trace, w)| {
         let center = w[stride];
         *trace = narrow(center, [w[0], w[2 * stride], w[stride - 1], w[stride + 1]]);
-        changed || *trace != center
+        changed | (*trace != center)
     })
 }
 
