@@ -3,14 +3,14 @@
 //! Efficient solution using an append-only `vec` and generating only the minimum number of marbles
 //! needed to play the game.
 //!
-//! First let's consider some other slower approaches.
+//! First, let's consider some other slower approaches.
 //!
 //! We could store marbles in a `vec`, inserting and removing elements to make room. Each of these
 //! operations takes `O(n)` complexity. For part two if the number of marbles is 100,000 then the
 //! total complexity is `100,000 * 100 * 100,000 = 10¹²` which is infeasible.
 //!
 //! A better approach is a linked list. Insert and remove operations are now `O(1)` for a total
-//! part two complexity of `100,000 * 1 * 100  = 10⁷`. This is slow but practical. However, linked
+//! part two complexity of `100,000 * 1 * 100 = 10⁷`. This is slow but practical. However, linked
 //! lists have a number of drawbacks:
 //!
 //! 1. Poor cache locality.
@@ -44,7 +44,7 @@
 //! ...<2> 10   5  11   1  12   6  13   3  14   7  15   0  16   8  17   4  18  (19)
 //! ```
 //!
-//! For the 20th, 21st and 22nd marbles we re-write the history of the tail then move it backward.
+//! For the 20th, 21st and 22nd marbles we rewrite the history of the tail then move it backward.
 //!
 //! ```none
 //! 20th marble
@@ -60,7 +60,7 @@
 //!                     ^  ^^
 //! ```
 //!
-//! The 23rd marble is never added to the circle instead increasing the current player's score.
+//! The 23rd marble is never added to the circle, instead increasing the current player's score.
 //! The cycle then begins again, handling the next 18 marbles normally, then the next 19th to 22nd
 //! marbles specially.
 //!

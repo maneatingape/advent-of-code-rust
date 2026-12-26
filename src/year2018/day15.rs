@@ -10,7 +10,7 @@
 //! to move.
 //!
 //! Since the cave dimensions are 32 x 32 we use a fixed-size array of bitmasks stored in `u32`
-//! to execute each BFS efficiently. Each step we expand the frontier using the bitwise logic
+//! to execute each BFS efficiently. At each step we expand the frontier using bitwise logic
 //! applied to each row:
 //!
 //! ```none
@@ -47,7 +47,7 @@
 //! 0000000    0000000    0000000    0000000
 //! ```
 //!
-//! Choosing the first intersection in reading order the Goblin correctly moves upwards.
+//! Choosing the first intersection in reading order, the Goblin correctly moves upwards.
 //! Second example:
 //!
 //! * Elf's turn.
@@ -73,7 +73,7 @@
 //! 00000000000    00000000000    00000000000    00000000000    00000000000
 //! ```
 //!
-//! Choosing the first intersection in reading order the Elf correctly moves left.
+//! Choosing the first intersection in reading order, the Elf correctly moves left.
 use crate::util::grid::*;
 use crate::util::point::*;
 use crate::util::thread::*;
@@ -191,8 +191,8 @@ fn fight(input: &Input, elf_attack_power: i32, part_two: bool) -> Option<i32> {
             // Search for neighboring enemies.
             let mut nearby = attack(&grid, &units, position, kind);
 
-            // If no enemy next to unit then move toward nearest enemy in reading order,
-            // breaking equal distance ties in reading order.
+            // If there is no enemy next to the unit, then move toward the nearest enemy in reading
+            // order, breaking equal distance ties in reading order.
             if nearby.is_none()
                 && let Some(next) = double_bfs(input.walls, &units, position, kind)
             {

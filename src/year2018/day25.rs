@@ -1,7 +1,8 @@
 //! # Four-Dimensional Adventure
 //!
-//! This problem is the classic [union find](https://en.wikipedia.org/wiki/Disjoint-set_data_structure).
-//! However, since we only need the *count* of the distinct sets we can use a much simpler approach.
+//! This problem is the classic
+//! [union-find](https://en.wikipedia.org/wiki/Disjoint-set_data_structure). However, since we only
+//! need the *count* of the distinct sets we can use a much simpler approach.
 //!
 //! Starting with an arbitrary point we find all other points within range, adding them to a
 //! todo list. We then transitively determine the neighbors of those points, and so on until
@@ -19,6 +20,8 @@
 //! a 1D location to see if another point resides at that offset. With that in hand, we
 //! can now complete the nearest neighbor search with 128*n existence checks, which easily beats
 //! (n²+n)/2 Manhattan distance computations for inputs with more than 1000 points.
+use std::mem::take;
+
 use crate::util::iter::*;
 use crate::util::parse::*;
 
@@ -31,7 +34,7 @@ pub fn part1(input: &[usize]) -> usize {
     let mut constellations = 0;
     let mut todo = Vec::with_capacity(input.len());
 
-    // Populate a hashtable of all points that still need a constellation.
+    // Populate a hash table of all points that still need a constellation.
     let mut remaining = vec![false; 23_usize.pow(4)];
     input.iter().for_each(|&point| remaining[point] = true);
 
@@ -50,23 +53,21 @@ pub fn part1(input: &[usize]) -> usize {
         }
     }
 
-    // Choose arbitrary point and start a new constellation.
+    // Choose an arbitrary point and start a new constellation.
     for &point in input {
-        if !remaining[point] {
+        if !take(&mut remaining[point]) {
             continue; // Already part of a constellation
         }
         constellations += 1;
         todo.push(point);
-        remaining[point] = false;
 
         while let Some(index) = todo.pop() {
             // Find all neighbors, adding them to `todo` in order to transitively find all
             // other points in the constellation.
             for &offset in &offsets {
                 let candidate = index.wrapping_add_signed(offset);
-                if remaining[candidate] {
+                if take(&mut remaining[candidate]) {
                     todo.push(candidate);
-                    remaining[candidate] = false;
                 }
             }
         }

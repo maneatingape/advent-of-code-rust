@@ -1,6 +1,6 @@
 //! # Immune System Simulator 20XX
 //!
-//! Similar to [`Day 15`] we implement the rules precisely, paying attention to edge cases.
+//! Similar to [`Day 15`], we implement the rules precisely, paying attention to edge cases.
 //!
 //! In particular, during part two, it's possible for a fight to end in a draw, if both armies
 //! become too weak to destroy any further units. As each fight is independent, we find the
@@ -56,7 +56,7 @@ impl Group {
     }
 
     fn attack(&self, defender: &mut Self) -> i32 {
-        // Clamp damage to 0 as units may be negative,
+        // Clamp damage to 0 as units may be negative
         // if this unit was wiped out in an earlier attack.
         let damage = self.actual_damage(defender).max(0);
         let amount = damage / defender.hit_points;

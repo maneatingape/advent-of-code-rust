@@ -35,7 +35,7 @@ const UPPER: u64 = 0xf0f0f0f0f0f0f0f0;
 const THIRTEENS: u64 = 0x0d0d0d0d0d0d0d0d;
 const FIFTEENS: u64 = 0x0f0f0f0f0f0f0f0f;
 
-/// New type wrapper so that we can use a custom hash function.
+/// Newtype wrapper so that we can use a custom hash function.
 #[derive(Eq, PartialEq)]
 pub struct Key {
     area: [u64; 350],

@@ -24,10 +24,10 @@ type Input = (String, usize);
 pub fn parse(input: &str) -> Input {
     // Send batches of recipes from the writer to the reader for checking.
     let (tx, rx) = channel();
-    // Thread safe flag to let writer know when to stop.
+    // Thread safe flag to let the writer know when to stop.
     let done = AtomicBool::new(false);
-    // Store recipes in fixed-size vec prefilled with ones. Part two result is around 20 million
-    // so size should be sufficient for most inputs.
+    // Store recipes in a fixed-size vec prefilled with ones. Part two result is around 20 million
+    // so this size should be sufficient for most inputs.
     let mut recipes = vec![1; 25_000_000];
 
     thread::scope(|scope| {
@@ -113,7 +113,7 @@ fn reader(rx: Receiver<&[u8]>, done: &AtomicBool, input: &str) -> (String, usize
 /// recipes take the majority of the time.
 fn writer<'a>(tx: Sender<&'a [u8]>, done: &AtomicBool, mut recipes: &'a mut [u8]) {
     // The first 23 recipes have already been generated
-    // so the elves start at position 0 and 8 respectively.
+    // so the elves start at positions 0 and 8 respectively.
     let mut elf1 = 0;
     let mut index1 = 0;
 
@@ -231,7 +231,7 @@ fn writer<'a>(tx: Sender<&'a [u8]>, done: &AtomicBool, mut recipes: &'a mut [u8]
     drop(tx);
 }
 
-/// Convert 8 bytes in [big endian order](https://en.wikipedia.org/wiki/Endianness) into a `usize`.
+/// Convert 8 bytes in [big-endian order](https://en.wikipedia.org/wiki/Endianness) into a `usize`.
 #[inline]
 fn from_be_bytes(slice: &[u8], index: usize) -> usize {
     usize::from_be_bytes(slice[index..index + 8].try_into().unwrap())
@@ -250,7 +250,7 @@ fn scatter(recipes: &mut [u8], digits: usize, indices: usize) {
     }
 }
 
-/// Convenience function that returns least significant byte.
+/// Convenience function that returns the least significant byte.
 #[inline]
 fn lsb(u: usize) -> usize {
     u & 0xff

@@ -1,6 +1,6 @@
 //! # Chronal Conversion
 //!
-//! Just like [`Day 19`] we reverse engineer the assembly to figure out what the program is doing,
+//! Just like [`Day 19`], we reverse engineer the assembly to figure out what the program is doing,
 //! then implement the program more efficiently in Rust.
 //!
 //! ```none

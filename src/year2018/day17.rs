@@ -5,7 +5,7 @@
 //!
 //! * `Sand` Indicates a tile of unknown type.
 //! * `Moving` Flowing water.
-//! * `Stopped` Either clay tile or water that has settled.
+//! * `Stopped` Either a clay tile or water that has settled.
 //!
 //! This problem is similar to [Year 2022 Day 14].
 //!
@@ -79,7 +79,7 @@ pub fn part2(input: &Scan) -> usize {
 /// Recursively work out the kind of each tile, memoizing values for efficiency.
 fn flow(scan: &mut Scan, index: usize) -> Kind {
     if index >= scan.bottom {
-        // Water has gone past the lowest clay tiles, so will fall for infinity.
+        // Water has gone past the lowest clay tiles, so will fall forever.
         Moving
     } else if scan.kind[index] != Sand {
         // Return memoized value.

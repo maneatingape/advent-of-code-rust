@@ -56,15 +56,13 @@ pub fn part1(input: &[Nanobot]) -> usize {
 
 pub fn part2(input: &[Nanobot]) -> i32 {
     // Start by populating the possible distances that can reach each nanobot.
-    let mut endpoints = Vec::with_capacity(2_000);
-
-    for bot in input {
-        let dist = bot.x.abs() + bot.y.abs() + bot.z.abs();
-        let low = (dist - bot.r).max(0);
-        endpoints.push((low, 1));
-        endpoints.push((dist + bot.r + 1, -1));
-    }
-
+    let mut endpoints: Vec<_> = input
+        .iter()
+        .flat_map(|bot| {
+            let dist = bot.x.abs() + bot.y.abs() + bot.z.abs();
+            [((dist - bot.r).max(0), 1), (dist + bot.r + 1, -1)]
+        })
+        .collect();
     endpoints.sort_unstable();
 
     // Determine the distance that has the maximum overlap in ranges.

@@ -7,7 +7,7 @@
 //! When calculating the next step, we truncate the bit vector on the left and right.
 //! This makes it easier to compare generations in part two.
 //!
-//! The trick for part two is that the plants will eventually stabilize into a stable pattern
+//! The trick for part two is that the plants will eventually settle into a stable pattern
 //! (similar to a [glider](https://en.wikipedia.org/wiki/Glider_(Conway%27s_Game_of_Life)))
 //! that moves by the same amount each generation. Once two subsequent generations are the same,
 //! except for the starting position, we extrapolate 50 billion generations into the future.

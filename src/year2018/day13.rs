@@ -46,14 +46,11 @@ impl Cart {
 
 pub fn parse(input: &str) -> Input {
     let grid = Grid::parse(input);
-    let mut carts = Vec::new();
-
-    for point in grid.points() {
-        let b = grid[point];
-        if matches!(b, b'^' | b'v' | b'<' | b'>') {
-            carts.push(Cart::new(point, Point::from(b)));
-        }
-    }
+    let carts = grid
+        .points()
+        .filter(|&point| matches!(grid[point], b'^' | b'v' | b'<' | b'>'))
+        .map(|point| Cart::new(point, Point::from(grid[point])))
+        .collect();
 
     Input { grid, carts }
 }

@@ -30,7 +30,7 @@ pub fn parse(input: &str) -> Input {
 /// area if any point on the edge of the bounding box formed by the minimum and maximum x and y
 /// coordinates is closest to that coordinate.
 ///
-/// We sort the coordinates in ascending x value then for each row, compare the next coordinate
+/// We sort the coordinates in ascending x value, then for each row compare the next coordinate
 /// against the head of a stack. This quickly eliminates coordinates that are further away at all
 /// points. Interestingly, this approach is very similar to the previous [`Day 5`].
 ///
@@ -56,70 +56,67 @@ pub fn part1(input: &Input) -> i32 {
             let m1 = (p.y - row).abs();
             let x1 = p.x;
 
-            loop {
-                if let Some((i, m0, x0)) = candidates.pop() {
-                    // Compare against the head of the stack.
-                    let delta = m1 - m0;
-                    let width = x1 - x0;
+            // Left coordinate is further away at every point.
+            // Discard and check next left coordinate from the stack.
+            //
+            //    rrrrrrrrrrrrrrrr     <-- Considering only this row
+            //    ....R...........
+            //    ................
+            //    ................
+            //    ..L.............
+            while let Some(&(_, m0, x0)) = candidates.last()
+                && m1 - m0 < x0 - x1
+            {
+                candidates.pop();
+            }
 
-                    if delta < -width {
-                        // Left coordinate is further away at every point.
-                        // Discard and pop next left coordinate from the stack.
-                        //
-                        //    rrrrrrrrrrrrrrrr     <-- Considering only this row
-                        //    ....R...........
-                        //    ................
-                        //    ................
-                        //    ..L.............
-                        continue;
-                    } else if delta == -width {
-                        // Left coordinate is equal from its center leftwards.
-                        // Replace with special marker value.
-                        //
-                        //    ...rrrrrrrrrrrrr
-                        //    ....R...........
-                        //    ................
-                        //    ..L.............
-                        candidates.push((marker, m0, x0));
-                        candidates.push((j, m1, x1));
-                    } else if delta == width {
-                        // Right coordinate is equal from its center rightwards.
-                        // Replace with special marker value.
-                        //
-                        //    llll............
-                        //    ..L.............
-                        //    ................
-                        //    ....R...........
-                        candidates.push((i, m0, x0));
-                        candidates.push((marker, m1, x1));
-                    } else if delta > width {
-                        // Right coordinate is further away at every point.
-                        // Discard then check next right coordinate from points.
-                        //
-                        //    llllllllllllllll
-                        //    ..L.............
-                        //    ................
-                        //    ................
-                        //    ....R...........
-                        candidates.push((i, m0, x0));
-                    } else {
-                        // Coordinates split the distance, some points closer to left and others
-                        // closer to right. Add both to candidates.
-                        //
-                        //    lllll.rrrrrrrrrr
-                        //    .........R......
-                        //    ..L.............
-                        //    ................
-                        //    ................
-                        candidates.push((i, m0, x0));
-                        candidates.push((j, m1, x1));
-                    }
-                } else {
-                    // Nothing on stack to compare with, push coordinate.
+            // Compare against the head of the stack.
+            if let Some((i, m0, x0)) = candidates.last_mut() {
+                let delta = m1 - *m0;
+                let width = x1 - *x0;
+
+                if delta == -width {
+                    // Left coordinate is equal from its center leftwards.
+                    // Replace with special marker value.
+                    //
+                    //    ...rrrrrrrrrrrrr
+                    //    ....R...........
+                    //    ................
+                    //    ..L.............
+                    *i = marker;
+                    candidates.push((j, m1, x1));
+                } else if delta == width {
+                    // Right coordinate is equal from its center rightwards.
+                    // Replace with special marker value.
+                    //
+                    //    llll............
+                    //    ..L.............
+                    //    ................
+                    //    ....R...........
+                    candidates.push((marker, m1, x1));
+                } else if delta < width {
+                    // Coordinates split the distance, some points closer to left and others
+                    // closer to right. Add right to candidates.
+                    //
+                    //    lllll.rrrrrrrrrr
+                    //    .........R......
+                    //    ..L.............
+                    //    ................
+                    //    ................
                     candidates.push((j, m1, x1));
                 }
 
-                break;
+                // Otherwise right coordinate is further away at every point.
+                // Discard then check next right coordinate from points.
+                //
+                //    llllllllllllllll
+                //    ..L.............
+                //    ................
+                //    ................
+                //    ....R...........
+            } else {
+                // Nothing on stack to compare with, so push coordinate.
+                candidates.push((j, m1, x1));
             }
         }
 
@@ -169,7 +166,7 @@ pub fn part2(input: &Input) -> i32 {
 /// However, the Manhattan distance is independent for each axis, so we can instead solve for the
 /// one-dimensional case. This is the [median](https://en.wikipedia.org/wiki/Median) of each axis.
 /// Intuitively this makes sense, as the median has the same number of points on either side,
-/// so moving either direction, the increase from half the points is cancelled out by the decrease
+/// so moving either direction, the increase from half the points is canceled out by the decrease
 /// of the other half of the points.
 ///
 /// The algorithm is:

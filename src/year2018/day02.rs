@@ -7,7 +7,7 @@ pub fn parse(input: &str) -> Vec<&str> {
 
 pub fn part1(input: &[&str]) -> u32 {
     let (twos, threes) = input.iter().fold((0, 0), |(twos, threes), id| {
-        // Ids are lowercase ASCII only with cardinality of 26.
+        // IDs are lowercase ASCII only, with a cardinality of 26.
         let mut freq = [0; 26];
 
         for b in id.bytes() {

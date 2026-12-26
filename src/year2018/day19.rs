@@ -84,14 +84,14 @@ pub fn part2(input: &u32) -> u32 {
 }
 
 /// Returns the sum of the divisors of an integer `n`, including 1 and `n` itself.
-/// For example `20 => 1 + 2 + 4 + 5 + 10 + 20 = 42`.
+/// For example, `20 => 1 + 2 + 4 + 5 + 10 + 20 = 42`.
 fn divisor_sum(mut n: u32) -> u32 {
     let mut f = 2;
     let mut sum = 1;
 
     // We only need to check factors less than or equal to the square root of the greatest prime
     // factor of the input. This loop will only consider prime numbers since we will have sieved
-    // out smaller primes. For example `n = 20 = 2 * 2 * 5`. When we check `f = 4`, `n` will
+    // out smaller primes. For example, `n = 20 = 2 * 2 * 5`. When we check `f = 4`, `n` will
     // already be reduced to 5.
     while f * f <= n {
         // `g` is the next term in the geometric series

@@ -6,7 +6,7 @@ use crate::util::iter::*;
 use crate::util::parse::*;
 
 /// Each square inch of fabric is stored in a single bit.
-/// The fabric is 1000 inches wide requiring sixteen `u64`.
+/// The fabric is 1000 inches wide, requiring sixteen `u64`.
 const WIDTH: usize = 16;
 const HEIGHT: usize = 1000;
 

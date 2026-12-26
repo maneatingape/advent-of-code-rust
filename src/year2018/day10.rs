@@ -25,7 +25,7 @@ pub fn parse(input: &str) -> Input {
     // Fast forward time.
     tick(&mut points, &velocity, time);
 
-    // Message is 62 wide and 10 high (8 characters each 6 wide with 2 space gap between).
+    // Message is 62 wide and 10 high (8 characters each 6 wide with a 2 space gap between).
     // Shrink one second at a time until area of points is exactly 620.
     while size(&points) > 620 {
         tick(&mut points, &velocity, 1);

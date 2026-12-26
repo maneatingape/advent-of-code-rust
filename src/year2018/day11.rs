@@ -3,7 +3,7 @@
 //! Building a [summed-area table](https://en.wikipedia.org/wiki/Summed-area_table) allows us
 //! to compute the power of any rectangle with only 4 array lookups.
 //!
-//! This makes the total complexity `O(n³)`, however the calculation for each size is independent
+//! This makes the total complexity `O(n³)`. However, the calculation for each size is independent,
 //! so we can parallelize over multiple threads.
 use crate::util::parse::*;
 use crate::util::thread::*;
@@ -18,7 +18,7 @@ pub struct Result {
 pub fn parse(input: &str) -> Vec<Result> {
     let grid_serial_number: i32 = input.signed();
 
-    // Build Summed-area table. Add a little extra buffer to the end for the SIMD variant.
+    // Build summed-area table. Add a little extra buffer to the end for the SIMD variant.
     let mut sat = vec![0; 301 * 301 + 32];
 
     for y in 1..301 {
