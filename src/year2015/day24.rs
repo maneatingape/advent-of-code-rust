@@ -44,8 +44,8 @@ fn arrangements(input: &[usize], groups: usize) -> usize {
             let take_qe = item.saturating_mul(qe[i - item]);
 
             if take < not_take {
-                // Taking the item results in fewer packages, use the new quantum entanglement even
-                // if it's greater than the existing value.
+                // Taking the item results in fewer packages, so use the new quantum entanglement
+                // even if it's greater than the existing value.
                 qe[i] = take_qe;
                 minimum[i] = take;
             } else if take == not_take {

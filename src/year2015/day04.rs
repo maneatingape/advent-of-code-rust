@@ -142,11 +142,13 @@ mod implementation {
         let bitmask = (result & Simd::splat(0xfffff000)).simd_eq(Simd::splat(0)).to_bitmask();
 
         for i in bitmask.biterator() {
+            let n = start + offset + i as u32;
+
             if result[i] & 0xffffff00 == 0 {
-                shared.second.fetch_min(start + offset + i as u32, Ordering::Relaxed);
+                shared.second.fetch_min(n, Ordering::Relaxed);
                 shared.iter.stop();
             } else {
-                shared.first.fetch_min(start + offset + i as u32, Ordering::Relaxed);
+                shared.first.fetch_min(n, Ordering::Relaxed);
             }
         }
     }

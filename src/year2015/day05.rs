@@ -4,9 +4,10 @@
 //! problem. However, in the interest of speed we'll take a different approach for both parts.
 //!
 //! ## Part One
+//!
 //! Each string consists only of lowercase ASCII characters so the cardinality is 26. We can
 //! test for vowels and invalid characters more quickly by converting each character into a bitmask
-//! that fits into a `u32`. For example `a` becomes `1`, `b` becomes `10` and so on.
+//! that fits into a `u32`. For example, `a` becomes `1`, `b` becomes `10` and so on.
 //!
 //! To check if a character is a vowel we logically `AND` against `100000100000100010001` which is
 //! "aeiou" converted to a bitmask. Similarly, to check for the invalid sequence "ab" we `AND`
@@ -14,6 +15,7 @@
 //! can left shift to reuse the same mask.
 //!
 //! ## Part Two
+//!
 //! We can check for non-overlapping pairs in `O(n)` complexity by storing the last seen index of
 //! each pair in the string. If the difference is more than one, then we know that the pairs are
 //! non-overlapping.
@@ -29,7 +31,7 @@ pub fn parse(input: &str) -> Vec<&[u8]> {
 }
 
 pub fn part1(input: &[&[u8]]) -> usize {
-    // Bitmask for vowels (a, e, i, o, u)
+    // Bitmask for vowels (a, e, i, o, u).
     const VOWEL_MASK: u32 = 0x0104111;
     // Bitmask for forbidden pairs.
     const FORBIDDEN_MASK: u32 = 0x101000a;

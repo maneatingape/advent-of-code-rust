@@ -1,6 +1,6 @@
 //! # Reindeer Olympics
 //!
-//! In order to make things easier we create a function to calculate the distance travelled by a
+//! In order to make things easier we create a function to calculate the distance traveled by a
 //! reindeer at any arbitrary time.
 use crate::util::iter::*;
 use crate::util::parse::*;

@@ -28,30 +28,20 @@ pub fn parse(input: &str) -> Input {
     let mut circuit = vec![Constant(0); 729];
 
     while let (Some(first), Some(second)) = (tokens.next(), tokens.next()) {
-        let gate = if first == "NOT" {
-            let _third = tokens.next().unwrap();
-            Not(to_index(second))
-        } else if second == "->" {
-            if first.as_bytes()[0].is_ascii_digit() {
-                Constant(first.unsigned())
-            } else {
-                Wire(to_index(first))
-            }
-        } else {
-            let third = tokens.next().unwrap();
-            let _fourth = tokens.next().unwrap();
-
-            match second {
-                "AND" if first == "1" => Bit(to_index(third)),
-                "AND" => And(to_index(first), to_index(third)),
-                "OR" => Or(to_index(first), to_index(third)),
-                "LSHIFT" => LeftShift(to_index(first), third.unsigned()),
-                "RSHIFT" => RightShift(to_index(first), third.unsigned()),
-                _ => unreachable!(),
-            }
+        let mut third = || tokens.next().unwrap();
+        let gate = match (first, second) {
+            ("NOT", _) => Not(to_index(second)),
+            ("1", "AND") => Bit(to_index(third())),
+            (_, "AND") => And(to_index(first), to_index(third())),
+            (_, "OR") => Or(to_index(first), to_index(third())),
+            (_, "LSHIFT") => LeftShift(to_index(first), third().unsigned()),
+            (_, "RSHIFT") => RightShift(to_index(first), third().unsigned()),
+            _ if first.as_bytes()[0].is_ascii_digit() => Constant(first.unsigned()),
+            _ => Wire(to_index(first)),
         };
 
-        let wire = tokens.next().unwrap();
+        // The arrow is already consumed for constants and wires.
+        let wire = tokens.find(|&token| token != "->").unwrap();
         circuit[to_index(wire)] = gate;
     }
 
@@ -90,7 +80,7 @@ fn signal(circuit: &[Gate], cache: &mut [u32], key: usize) -> u32 {
     cache[key]
 }
 
-/// Convert one or two character string to an index.
+/// Convert a one or two character string to an index.
 fn to_index(s: &str) -> usize {
     s.bytes().fold(0, |acc, b| 27 * acc + usize::from(b - b'a' + 1))
 }

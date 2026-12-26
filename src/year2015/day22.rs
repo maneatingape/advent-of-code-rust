@@ -5,7 +5,7 @@
 //! spell to get to a new state.
 //!
 //! The key to optimizing is to cache previously seen states. As we receive states in strictly
-//! increasing order of mana spent if we see a state again then it cannot possibly be optimal
+//! increasing order of mana spent, if we see a state again then it cannot possibly be optimal
 //! and we can discard it. As an additional heuristic, for any given state, we know that we must
 //! spend a minimum mana on every turn, and that the game will last for at least as many
 //! turns as it requires for maximum damage to deplete the boss's hit points. This heuristic
@@ -36,9 +36,7 @@ impl State {
     /// Applies spell effects to state and returns true if the player has won.
     #[inline]
     fn apply_spell_effects(&mut self) -> bool {
-        if self.shield_effect > 0 {
-            self.shield_effect -= 1;
-        }
+        self.shield_effect = self.shield_effect.saturating_sub(1);
         if self.poison_effect > 0 {
             self.poison_effect -= 1;
             self.boss_hp -= 3;
@@ -80,7 +78,7 @@ pub fn part2(input: &Input) -> i16 {
 fn heuristic(spent: i16, boss_hp: i16) -> i16 {
     // Assume that Poison is still active. This can deal the boss up to 6 damage prior to the next
     // time we can cast. Beyond that, we must spend mana every turn. The minimum is 53 for Magic
-    // Missile, and we need to survive at least as many turns as what the boss will survive even
+    // Missile, and we need to survive at least as many turns as the boss will survive even
     // if we have maximum damage per turn (the most damage possible is 6 from Poison and 4 from
     // Magic Missile from here on out). Since this is a heuristic, it does not matter that it
     // underestimates actual costs needed to keep Poison active, or that the boss will survive
@@ -117,16 +115,18 @@ fn play(input: Input, hard_mode: bool) -> ControlFlow<i16, !> {
 
         // Part two
         if hard_mode {
-            if state.player_hp > 1 {
-                state.player_hp -= 1;
-            } else {
+            state.player_hp -= 1;
+            if state.player_hp == 0 {
                 continue;
             }
         }
 
-        // Pay for the spell, then apply spell effects and boss turn, returning the winning mana
-        // spent if the boss dies.
+        // Pay for the spell if we can afford it, then apply spell effects and boss turn, returning
+        // the winning mana spent if the boss dies.
         let mut try_cast = |cost: i16, mut next: State| {
+            if next.player_mana < cost {
+                return ControlFlow::Continue(());
+            }
             next.player_mana -= cost;
             next.spent += cost;
 
@@ -140,29 +140,24 @@ fn play(input: Input, hard_mode: bool) -> ControlFlow<i16, !> {
         };
 
         // Magic Missile
-        if state.player_mana >= 53 {
-            try_cast(53, State { boss_hp: state.boss_hp - 4, ..state })?;
-        }
+        try_cast(53, State { boss_hp: state.boss_hp - 4, ..state })?;
 
         // Drain
-        if state.player_mana >= 73 {
-            let next =
-                State { boss_hp: state.boss_hp - 2, player_hp: state.player_hp + 2, ..state };
-            try_cast(73, next)?;
-        }
+        let drain = State { boss_hp: state.boss_hp - 2, player_hp: state.player_hp + 2, ..state };
+        try_cast(73, drain)?;
 
         // Shield
-        if state.player_mana >= 113 && state.shield_effect == 0 {
+        if state.shield_effect == 0 {
             try_cast(113, State { shield_effect: 6, ..state })?;
         }
 
         // Poison
-        if state.player_mana >= 173 && state.poison_effect == 0 {
+        if state.poison_effect == 0 {
             try_cast(173, State { poison_effect: 6, ..state })?;
         }
 
         // Recharge
-        if state.player_mana >= 229 && state.recharge_effect == 0 {
+        if state.recharge_effect == 0 {
             try_cast(229, State { recharge_effect: 5, ..state })?;
         }
     }

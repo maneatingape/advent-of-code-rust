@@ -1,11 +1,11 @@
 //! # Medicine for Rudolph
 //!
 //! Part one is a brute force search and replace of every possibility with two optimizations.
-//! Replacements that add the same number of extra molecules are grouped together, as different
-//! length strings can never match.
+//! Replacements that add the same number of extra molecules are grouped together, as strings of
+//! different lengths can never match.
 //!
-//! Next replacement ranges are sorted into ascending order. Non-overlapping ranges can never match,
-//! so checking for other equal strings only needs to consider ranges that intersect.
+//! Next, replacement ranges are sorted into ascending order. Non-overlapping ranges can never
+//! match, so checking for other equal strings only needs to consider ranges that intersect.
 //!
 //! Part two uses the analysis from `askalski` provided on the
 //! [Day 19 solution megathread](https://www.reddit.com/r/adventofcode/comments/3xflz8/day_19_solutions/).
@@ -42,23 +42,19 @@ pub fn part1(input: &Input<'_>) -> usize {
 
         modified.sort_unstable_by_key(|&(start, ..)| start);
 
-        'outer: for (i, &(start, end, to)) in modified.iter().enumerate() {
-            for &(start2, _, to2) in &modified[i + 1..] {
+        // Only count the last occurrence of each distinct string.
+        for (i, &(start, end, to)) in modified.iter().enumerate() {
+            let duplicate = modified[i + 1..]
+                .iter()
                 // Stop checking early once ranges no longer overlap.
-                if start2 >= start + to.len() {
-                    break;
-                }
-
-                // Compare replaced sections for equality.
-                let first = to.bytes().chain(molecule[end..].bytes());
-                let second = molecule[start..start2].bytes().chain(to2.bytes());
-
-                if first.zip(second).all(|(a, b)| a == b) {
-                    continue 'outer;
-                }
-            }
-
-            result += 1;
+                .take_while(|&&(start2, ..)| start2 < start + to.len())
+                .any(|&(start2, _, to2)| {
+                    // Compare replaced sections for equality.
+                    let first = to.bytes().chain(molecule[end..].bytes());
+                    let second = molecule[start..start2].bytes().chain(to2.bytes());
+                    first.zip(second).all(|(a, b)| a == b)
+                });
+            result += usize::from(!duplicate);
         }
 
         modified.clear();

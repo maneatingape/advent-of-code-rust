@@ -14,8 +14,8 @@
 //! * We don't care about the content of strings, only if they equal "red" or not.
 //!
 //! Each parsing function returns a [`Result`] struct which has 3 fields:
-//! * `next` The index of the character *after* this object. For example, parsing "123," returns a
-//!   value of 3 for next.
+//! * `next` is the index of the character *after* this object. For example, parsing "123," returns
+//!   a value of 3 for next.
 //! * `ignore` is only true for strings that exactly equal "red", false otherwise and always false
 //!   for numbers, arrays and objects.
 //! * `value` is the literal value for numbers, zero for strings, the sum of child items for arrays,
@@ -75,9 +75,9 @@ fn parse_object(input: &[u8], start: usize) -> Result {
     let mut ignore = false;
 
     while input[index] != b'}' {
-        let Result { next: first, .. } = parse_string(input, index + 1);
-        let Result { next: second, ignore: red, value } = parse_json(input, first + 1);
-        index = second;
+        let key = parse_string(input, index + 1);
+        let Result { next, ignore: red, value } = parse_json(input, key.next + 1);
+        index = next;
         total += value;
         ignore |= red;
     }

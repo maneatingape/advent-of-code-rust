@@ -2,7 +2,7 @@
 //!
 //! To solve this efficiently we use a [SWAR](https://en.wikipedia.org/wiki/SWAR) approach,
 //! packing 50 lights into a `u64` taking 1 bit each, drawing inspiration from a solution from
-//! [u/terje_wiig_mathisen/](https://github.com/TerjeWiigMathisen/aoc-2015-day18).
+//! [u/terje_wiig_mathisen](https://github.com/TerjeWiigMathisen/aoc-2015-day18).
 //!
 //! But rather than taking the bits consecutively,
 //! split the odd columns into one int and the even into another - that way, when it is time to
@@ -22,7 +22,7 @@
 //! ```
 //!
 //! 2. Perform half-adder and full-adder computation of each bit with its vertical neighbors, using
-//!    only bitwise logic. Just two bit-wise additions provide data for three 2-bit column sums,
+//!    only bitwise logic. Just two bitwise additions provide data for three 2-bit column sums,
 //!    since the left and right neighbors are one bit apart in the opposite parity integer and
 //!    already added in parallel. Visually, for cell e, we are computing a+b+c, d+f, and g+h+i of
 //!    its neighbors.
@@ -56,14 +56,14 @@
 //!
 //! 4. Apply the rules using only bitwise logic.
 //!
-//! Consider the binary representation of a 4 bit hex digit.
+//! Consider the binary representation of a 4-bit hex digit.
 //! * A cell stays on if it has 2 or 3 neighbors, binary `0010` or binary `0011`.
 //! * A cell turns on if it has exactly 3 neighbors, binary `0011`.
 //!
-//! If we `OR` the neighbor count with the current cell, either `0000` or `0001` then the
+//! If we `OR` the neighbor count with the current cell, either `0000` or `0001`, then the
 //! binary representation of a lit cell will always be `0011`.
 //!
-//! Using the bits as labelled above, the next cell is `(e|s) & (q^r) & !p`, masked back
+//! Using the bits as labeled above, the next cell is `(e|s) & (q^r) & !p`, masked back
 //! to the 50 bits per integer.
 const MASK: u64 = (1 << 50) - 1;
 const LEFT_CORNER: u64 = 1 << 49;
