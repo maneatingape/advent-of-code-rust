@@ -1,6 +1,6 @@
 //! # Category Six
 //!
-//! Solves both part one and two simultaneously. A nice benefit of our intcode computer is that it
+//! Solves both part one and two simultaneously. A nice benefit of our Intcode computer is that it
 //! returns [`State::Input`] when the input queue is empty, making it easy to detect an
 //! idle network.
 use crate::util::intcode::*;

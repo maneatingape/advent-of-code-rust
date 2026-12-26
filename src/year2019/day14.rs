@@ -1,7 +1,7 @@
 //! # Space Stoichiometry
 //!
 //! Sorting the reactions in [topological order](https://en.wikipedia.org/wiki/Topological_sorting)
-//! from `FUEL` at the start to `ORE` at the end, allows us to process each reaction only once.
+//! from `FUEL` at the start to `ORE` at the end allows us to process each reaction only once.
 use crate::util::hash::*;
 use crate::util::iter::*;
 use crate::util::parse::*;
@@ -98,7 +98,7 @@ fn topological(reactions: &[Reaction], order: &mut [usize], chemical: usize, dep
     }
 }
 
-/// Run the reactions to find ore needed. Each chemical is processed only once, so we don't need
+/// Run the reactions to find the ore needed. Each chemical is processed only once, so we don't need
 /// to track excess values of intermediate chemicals.
 fn ore(reactions: &[Reaction], amount: u64) -> u64 {
     let mut total = vec![0; reactions.len()];

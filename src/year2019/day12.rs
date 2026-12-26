@@ -3,8 +3,9 @@
 //! There are two insights needed to solve part two:
 //!
 //! * Each axis is independent.
-//! * Each axis is periodic somewhat like [simple harmonic motion](https://en.wikipedia.org/wiki/Simple_harmonic_motion).
-//!   The velocity returns to zero twice per period.
+//! * Each axis is periodic, somewhat like
+//!   [simple harmonic motion](https://en.wikipedia.org/wiki/Simple_harmonic_motion). The velocity
+//!   returns to zero twice per period.
 //!
 //! First find the period of each axis, then the answer is the
 //! [least common multiple](https://en.wikipedia.org/wiki/Least_common_multiple) of all three
@@ -61,7 +62,7 @@ pub fn part2(input: &Input) -> u64 {
         update(&mut z, &mut c, count);
     }
 
-    // a, b and c are the half periods, so multiply by 2 to get final result.
+    // a, b and c are the half periods, so multiply by 2 to get the final result.
     2 * a.lcm(b.lcm(c))
 }
 

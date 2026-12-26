@@ -22,7 +22,7 @@ pub fn part1(input: &[u8]) -> u32 {
     ones * twos
 }
 
-/// Since a black or white pixel covers those in lower layers, it's faster to check each pixel
+/// Since a black or white pixel covers those in lower layers, it's faster to check each pixel,
 /// stopping as soon as we hit a non-transparent value.
 pub fn part2(input: &[u8]) -> String {
     // Ensure enough capacity including newlines.

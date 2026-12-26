@@ -63,8 +63,8 @@ pub fn part1(input: &[usize]) -> u64 {
     (0..input.len()).map(|index| orbits(input, cache, index)).sum()
 }
 
-/// Trace Santa's path all the way to the root COM object keeping track of distance. Then
-/// trace our path to the root. As soon as we encounter a non-zero distance then we've hit
+/// Trace Santa's path all the way to the root COM object, keeping track of distance. Then
+/// trace our path to the root. As soon as we encounter a non-zero distance, we've hit
 /// the first common ancestor and can calculate the required transfers.
 pub fn part2(input: &[usize]) -> u16 {
     let mut distance = vec![0; input.len()];

@@ -17,7 +17,7 @@
 //! heuristics reach zero at the goal, and are consistent, meaning they never overestimate and no
 //! state will lower its score after the initial visit.
 //!
-//! The maze is also constructed in such a way to make our life easier:
+//! The maze is also constructed in such a way as to make our life easier:
 //! * There is only ever one possible path to each key. We do not need to consider paths of
 //!   different lengths that need different keys.
 //! * As a corollary, if key `b` lies between `a` and `c` then `|ac| = |ab| + |bc|`. This enables a
@@ -82,10 +82,10 @@ struct Door {
 /// `initial` is the complete set of keys that we need to collect. Will always be binary
 /// `11111111111111111111111111` for the real input but fewer for sample data.
 ///
-/// `masks` maps the set of keys in the same quadrant, for prefiltering in part 2.
-/// `minimum` is the smallest distance from a key to any of its neighbors, for the part1 heuristic.
-/// `matrix` is the adjacency matrix of distances and doors between each pair of keys and the
-/// robots' starting locations.
+/// `masks` maps the set of keys in the same quadrant, for prefiltering in part two.
+/// `minimum` is the smallest distance from a key to any of its neighbors, for the part one
+/// heuristic. `matrix` is the adjacency matrix of distances and doors between each pair of keys and
+/// the robots' starting locations.
 struct Maze {
     initial: State,
     masks: [u32; 30],
@@ -136,7 +136,7 @@ fn parse_maze(width: usize, bytes: &[u8]) -> Maze {
         }
     }
 
-    // Start a BFS from each key and robot's location stopping at the nearest neighbor.
+    // Start a BFS from each key and robot's location, stopping at the nearest neighbor.
     // As a minor optimization we reuse the same `todo` and `seen` between each search.
     let default = Door { distance: u32::MAX, needed: 0 };
 
@@ -218,7 +218,7 @@ fn explore<const PART_TWO: bool>(width: usize, bytes: &[u8]) -> u32 {
     todo.push(heur, (initial, 0));
 
     while let Some((guess, (State { position, remaining }, total))) = todo.pop() {
-        // Finish immediately if no keys left.
+        // Finish immediately if there are no keys left.
         // Since we're using A* with a consistent heuristic this will always be the optimal
         // solution.
         if remaining == 0 {

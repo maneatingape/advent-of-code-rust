@@ -137,7 +137,7 @@ fn build_path(scaffold: &FastSet<Point>, mut position: Point, mut direction: Poi
 /// as possible with known patterns, before trying combinations of a new pattern (up to the maximum
 /// movement function length of 20 characters).
 fn compress<'a>(path: &'a str, movement: &mut Movement<'a>) -> bool {
-    // Nothing left to match, we've finished successfully.
+    // Nothing left to match, so we've finished successfully.
     if path.is_empty() {
         return true;
     }
@@ -202,7 +202,7 @@ fn visit(mut computer: Computer) -> i64 {
     result
 }
 
-/// Non essential but fun. Animates the robot traversing the scaffold.
+/// Non-essential but fun. Animates the robot traversing the scaffold.
 #[cfg(feature = "frivolity")]
 fn visit(mut computer: Computer) -> i64 {
     use std::thread::sleep;

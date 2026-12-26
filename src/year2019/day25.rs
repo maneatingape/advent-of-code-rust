@@ -14,7 +14,7 @@
 //! If these assumptions hold then this solution will solve any arbitrary combination of ship
 //! layout and items.
 //!
-//! Just for fun this solution can be played interactively on the command line if
+//! Just for fun, this solution can be played interactively on the command line if
 //! "--features frivolity" is enabled.
 use std::fmt::Write as _;
 
@@ -233,7 +233,7 @@ fn sync_items(computer: &mut Computer, have: u32, want: u32, inventory: &[String
     }
 }
 
-// A quirk of the intcode program is that commands can't be stacked. We must first read all the
+// A quirk of the Intcode program is that commands can't be stacked. We must first read all the
 // output from the previous command before the next command can be submitted.
 fn drain_output(computer: &mut Computer) {
     while let State::Output(_) = computer.run() {}

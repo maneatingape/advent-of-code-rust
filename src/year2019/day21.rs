@@ -1,13 +1,13 @@
 //! # Springdroid Adventure
 //!
-//! Jumps are always 4 tiles wide, landing on `D`. If needed we can jump again immediately
-//! landing on `H`. The intcode program runs faster if the springscript is shorter, so although
-//! multiple scripts work, any solution that treats intcode as a black box will be better if
+//! Jumps are always 4 tiles wide, landing on `D`. If needed, we can jump again immediately,
+//! landing on `H`. The Intcode program runs faster if the springscript is shorter, so although
+//! multiple scripts work, any solution that treats Intcode as a black box will be better if
 //! the script is minimized.
 //!
 //! ## Part One
 //!
-//! We jump if any of `A`, `B` or `C` are holes and there is ground where we will land at `D`.
+//! We jump if any of `A`, `B` or `C` is a hole and there is ground where we will land at `D`.
 //! This takes 6 instructions:
 //!
 //! `J = (NOT A OR NOT B OR NOT C) AND D`
@@ -17,7 +17,7 @@
 //!
 //! `J = NOT (A AND B AND C) AND D`
 //!
-//! But in practice, all input files are set up so that part 1 is just the 7 possible sets of
+//! But in practice, all input files are set up so that part one is just the 7 possible sets of
 //! 4 positions with a leading hole but not 4 consecutive holes. This can be solved without ever
 //! probing position `B`, simplifying to 4 instructions:
 //!

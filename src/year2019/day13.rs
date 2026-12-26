@@ -1,9 +1,9 @@
 //! # Care Package
 //!
-//! Keeps track of the `x` position of both the ball and paddle then uses the [`signum`] function
+//! Keeps track of the `x` position of both the ball and paddle, then uses the [`signum`] function
 //! to provide input to the joystick that tracks the ball.
 //!
-//! Just for fun this solution will play an animated game in the console if
+//! Just for fun, this solution will play an animated game in the console if
 //! "--features frivolity" is enabled.
 //!
 //! [`signum`]: i64::signum
@@ -74,7 +74,7 @@ pub fn part2(input: &[i64]) -> i64 {
             tiles[index] = t;
         }
 
-        // Non-essential but hilarious. Enable "frivolity" feature then run program in a
+        // Non-essential but hilarious. Enable the "frivolity" feature then run the program in a
         // command line console to observe an animated game of breakout.
         draw(&tiles, stride, score, blocks);
     }

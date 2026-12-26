@@ -1,15 +1,15 @@
 //! # Tractor Beam
 //!
-//! The intcode program computes a linear inequality: returning true if an integer point lies on
-//! or between two lines through the origin, often with irrational slope. The intcode program was
+//! The Intcode program computes a linear inequality, returning true if an integer point lies on
+//! or between two lines through the origin, often with irrational slope. The Intcode program was
 //! designed so that the two lines are close enough that there are no integer solutions when `y=1`,
 //! so there are intentionally one or two discontinuities between the origin and the bulk of the
 //! beam. This solution finds the approximate boundary of the upper and lower edges of the beam
-//! expressed as an integer ratio for slope. We then skip the relatively expensive intcode test if
+//! expressed as an integer ratio for slope. We then skip the relatively expensive Intcode test if
 //! the x and y coordinates lie outside. Once we identify an edge past the initial discontinuities,
-//! scaling along the lines buys more accuracy and thus fewer later intcode runs.
+//! scaling along the lines buys more accuracy and thus fewer later Intcode runs.
 //!
-//! For part 2, we can further speed up the process by using geometry to home in on a viable
+//! For part two, we can further speed up the process by using geometry to home in on a viable
 //! target to start searching at. Our target point `(x,y)` is related to our two slopes as:
 //! ```none
 //! scale*y = upper*(x+99)
@@ -93,7 +93,7 @@ pub fn part2(input: &Input) -> i64 {
     }
 }
 
-/// Skip the relatively expensive intcode test if the point lies outside the beam's slopes.
+/// Skip the relatively expensive Intcode test if the point lies outside the beam's slopes.
 /// The slope check has some false positives but no false negatives.
 fn inside(input: &Input, x: i64, y: i64) -> bool {
     input.scale * y > input.upper * x

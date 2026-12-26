@@ -3,7 +3,7 @@
 //! The approach to this solution is very similar to [`Day 18`] however parsing the maze
 //! cleanly is quite tricky.
 //!
-//! We first simplify the problem by running a [breadth-first search] from each portal
+//! We first simplify the problem by running a [breadth-first search] from each portal,
 //! creating a list of distances between each pair of portals.
 //!
 //! Then a second BFS over this list efficiently solves both parts. For part two we use a cache to

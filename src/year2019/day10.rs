@@ -24,7 +24,7 @@
 //! The key insight is that we only need the *relative* angle between two vectors to sort them
 //! in clockwise order. The [vector cross product](https://en.wikipedia.org/wiki/Cross_product)
 //! of `a` and `b` can be defined as `|a||b|sinθ` where `θ` is the angle between the vectors.
-//! `θ` will be negative if anti-clockwise, zero if on the same line or positive if clockwise.
+//! `θ` will be negative if counter-clockwise, zero if on the same line or positive if clockwise.
 //!
 //! This works for angles up to 90°. To handle the complete 360° rotation, we first order points
 //! by [quadrant](https://en.wikipedia.org/wiki/Quadrant_(plane_geometry)) then by relative angle.
@@ -70,7 +70,7 @@ pub fn parse(input: &str) -> Input {
     for i in 0..(points.len() - 1) {
         for j in (i + 1)..points.len() {
             let delta = points[j] - points[i];
-            // Because points was populated in order from left to right and top to bottom, delta.y
+            // Because `points` was populated in order from left to right and top to bottom, delta.y
             // will be non-negative. Although delta.x might be negative, shifting it by
             // width gives us a positive reference point that can then cache the mapping
             // to a representative index.
@@ -145,7 +145,7 @@ fn clockwise(point: Point, other: Point) -> Ordering {
 }
 
 /// Divide points into one of four quadrants. For points exactly on an axis, for example (1, 0)
-/// or (-5, 0) we can choose either adjacent quadrant as long as we're consistent.
+/// or (-5, 0), we can choose either adjacent quadrant as long as we're consistent.
 fn quadrant(point: Point) -> i32 {
     match (point.x >= 0, point.y >= 0) {
         (true, false) => 0,
@@ -155,12 +155,12 @@ fn quadrant(point: Point) -> i32 {
     }
 }
 
-/// Positive if clockwise, zero if on the same line, negative if anti-clockwise.
+/// Positive if clockwise, zero if on the same line, negative if counter-clockwise.
 fn angle(point: Point, other: Point) -> Ordering {
     other.cross(point).cmp(&0)
 }
 
-/// Euclidean distance squared. No need to take square root since we're only interested
+/// Euclidean distance squared. No need to take the square root since we're only interested
 /// in the *relative* distance.
 fn distance(point: Point) -> i32 {
     point.x * point.x + point.y * point.y

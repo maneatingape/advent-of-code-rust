@@ -16,7 +16,7 @@
 //! so the total complexity is `n` for the prefix sum calculation and `log(n)` for the next digits
 //! for a total of `nlog(n)`.
 //!
-//! As a minor optimization once the phase is greater than ⅓ of the digits, then the pattern
+//! As a minor optimization, once the phase is greater than ⅓ of the digits, the pattern
 //! simplifies to a sum of a single range. For example, with 11 digits on phase 4 the pattern is:
 //!
 //! ```none
@@ -66,8 +66,8 @@
 //! is the [tetrahedral number] sequence. More generally the `i`th coefficient of the 100th phase
 //! is the [binomial coefficient] `(i + 99, i)`.
 //!
-//! We could compute the coefficient using the formula `n!/(k!(n-k)!)` however this
-//! [grows rather large] and quickly will overflow even a `u128`.
+//! We could compute the coefficient using the formula `n!/(k!(n-k)!)`, but this
+//! [grows rather large] and will quickly overflow even a `u128`.
 //!
 //! However, we only need the coefficient modulo 10. [Lucas's theorem] allows us to compute binomial
 //! coefficients modulo some prime number. If we compute the coefficients modulo 2 and modulo 5
@@ -75,8 +75,8 @@
 //!
 //! Two further empirical insights from [Askalski](https://www.reddit.com/user/askalski/)
 //! speed up part two even more. The first is that the coefficients modulo 2 form a cycle of
-//! length 128 and the coefficients of modulo 5 form a cycle of length 125. Since the digits also
-//! form a cycle of length 650 then we only need to process the
+//! length 128 and the coefficients modulo 5 form a cycle of length 125. Since the digits also
+//! form a cycle of length 650, we only need to process the
 //! [least common multiple](https://en.wikipedia.org/wiki/Least_common_multiple) of each cycle.
 //! This is 41600 for coefficients modulo 2 and 3250 for coefficients modulo 5.
 //!
@@ -100,7 +100,7 @@ use std::array::from_fn;
 use crate::util::math::*;
 use crate::util::parse::*;
 
-/// `C(n, k) % 2` This collapses to a special case of a product of only 4 possible values
+/// `C(n, k) % 2` This collapses to a special case of a product of only 4 possible values,
 /// which are cyclic with a length of 128.
 ///
 /// * `C(0, 0) = 1`

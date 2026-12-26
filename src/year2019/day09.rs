@@ -1,6 +1,6 @@
 //! # Sensor Boost
 //!
-//! This problem is essentially a unit test for the full intcode computer.
+//! This problem is essentially a unit test for the full Intcode computer.
 use crate::util::intcode::*;
 use crate::util::parse::*;
 
