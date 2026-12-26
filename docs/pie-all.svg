@@ -3,7 +3,7 @@
 pie
     title Each year benchmark time by % of total
     "Year 2020" : 220
-    "Year 2016" : 94
+    "Year 2016" : 91
     "Year 2017" : 39
     "Year 2018" : 30
     "Years 2021 - 2026" : 24
@@ -42,66 +42,66 @@ text {
         <g>
             <circle r="186" class="pieOuterCircle" />
             <path
-                d="M0,-185A185,185,0,1,1,-13.504,184.506L0,0Z"
+                d="M0,-185A185,185,0,1,1,-17.667,184.154L0,0Z"
                 fill="#7cb5ec"
                 class="pieCircle"
             />
             <path
-                d="M-13.504,184.506A185,185,0,0,1,-183.575,22.918L0,0Z"
+                d="M-17.667,184.154A185,185,0,0,1,-183.289,25.103L0,0Z"
                 fill="#90ed7d"
                 class="pieCircle"
             />
             <path
-                d="M-183.575,22.918A185,185,0,0,1,-166.93,-79.746L0,0Z"
+                d="M-183.289,25.103A185,185,0,0,1,-167.555,-78.424L0,0Z"
                 fill="#f7a35c"
                 class="pieCircle"
             />
             <path
-                d="M-166.93,-79.746A185,185,0,0,1,-117.297,-143.061L0,0Z"
+                d="M-167.555,-78.424A185,185,0,0,1,-117.986,-142.493L0,0Z"
                 fill="#e4d354"
                 class="pieCircle"
             />
             <path
-                d="M-117.297,-143.061A185,185,0,0,1,-61.01,-174.65L0,0Z"
+                d="M-117.986,-142.493A185,185,0,0,1,-61.423,-174.506L0,0Z"
                 fill="#c6cdd5"
                 class="pieCircle"
             />
             <path
-                d="M-61.01,-174.65A185,185,0,0,1,-26.936,-183.029L0,0Z"
+                d="M-61.423,-174.506A185,185,0,0,1,-27.124,-183.001L0,0Z"
                 fill="#e4c4fb"
                 class="pieCircle"
             />
             <path
-                d="M-26.936,-183.029A185,185,0,0,1,0,-185L0,0Z"
+                d="M-27.124,-183.001A185,185,0,0,1,0,-185L0,0Z"
                 fill="#91e8e1"
                 class="pieCircle"
             />
             <text
-                transform="translate(138.65743271137072,5.067430699250157)"
+                transform="translate(138.5913679513258,6.632889971967206)"
                 class="slice"
-            >51%</text>
+            >52%</text>
             <text
-                transform="translate(-95.57045637215838,100.58752591060869)"
+                transform="translate(-96.10606480461819,100.0759052308323)"
                 class="slice"
-            >22%</text>
+            >21%</text>
             <text
-                transform="translate(-136.96155334234896,-22.20575164345718)"
+                transform="translate(-137.17481610161948,-20.84783747746708)"
                 class="slice"
             >9%</text>
             <text
-                transform="translate(-109.1976584278663,-85.60043162199031)"
+                transform="translate(-109.74028713242208,-84.90366234794324)"
                 class="slice"
             >7%</text>
             <text
-                transform="translate(-67.90672638378811,-120.9968553799533)"
+                transform="translate(-68.34104442859869,-120.75207719293402)"
                 class="slice"
             >6%</text>
             <text
-                transform="translate(-33.12933125951654,-134.73681720412287)"
+                transform="translate(-33.35751482494,-134.68050603076864)"
                 class="slice"
             >3%</text>
             <text
-                transform="translate(-10.128099909201117,-138.37985435831777)"
+                transform="translate(-10.19912952880509,-138.3746373323329)"
                 class="slice"
             >2%</text>
         </g>
