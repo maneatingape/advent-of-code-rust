@@ -50,16 +50,14 @@ pub fn parse(input: &str) -> Input {
         if is_bot {
             let bot = bots.get_mut(&index).unwrap();
 
-            if let Some(previous) = bot.chip {
+            if let Some(previous) = bot.chip.replace(value) {
                 let (min, max) = previous.minmax(value);
-                if min == 17 && max == 61 {
+                if (min, max) == (17, 61) {
                     part_one = index;
                 }
 
                 todo.push_back((bot.low, min));
                 todo.push_back((bot.high, max));
-            } else {
-                bot.chip = Some(value);
             }
         } else if index <= 2 {
             part_two *= value;

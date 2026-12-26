@@ -16,23 +16,11 @@ pub fn parse(input: &str) -> Vec<Point> {
 
     for (line, [a, b]) in input.lines().zip(amounts) {
         if line.starts_with("rect") {
-            for x in 0..a {
-                for y in 0..b {
-                    points.push(Point::new(x, y));
-                }
-            }
+            points.extend((0..a).flat_map(|x| (0..b).map(move |y| Point::new(x, y))));
         } else if line.starts_with("rotate row") {
-            for point in &mut points {
-                if point.y == a {
-                    point.x = (point.x + b) % 50;
-                }
-            }
+            points.iter_mut().filter(|p| p.y == a).for_each(|p| p.x = (p.x + b) % 50);
         } else {
-            for point in &mut points {
-                if point.x == a {
-                    point.y = (point.y + b) % 6;
-                }
-            }
+            points.iter_mut().filter(|p| p.x == a).for_each(|p| p.y = (p.y + b) % 6);
         }
     }
 

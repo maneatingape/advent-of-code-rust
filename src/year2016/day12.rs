@@ -13,8 +13,8 @@
 //! jnz y -2
 //! ```
 //!
-//! This is equivalent to `x += y` only much less efficient. Replacing this in the code then
-//! rewriting the remainder in Rust the program becomes:
+//! This is equivalent to `x += y`, only much less efficient. Replacing this in the code then
+//! rewriting the remainder in Rust, the program becomes:
 //!
 //! ```none
 //! let mut a = 1;

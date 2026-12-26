@@ -4,7 +4,7 @@
 //! [odd parity bit](https://en.wikipedia.org/wiki/Parity_bit) for each block. If the total number
 //! of ones is even then the result is one, if the total is odd then the result is zero.
 //!
-//! This means that only the *total number of ones is important* not the pattern itself. Each
+//! This means that only the *total number of ones is important*, not the pattern itself. Each
 //! checksum bit is computed over the largest power of two divisible into the output size. For part
 //! one this is 2⁴ or 16 and for part two this is 2²¹ or 2097152. If we can calculate the number of
 //! ones for any arbitrary length then we can find the number at the start and end of each block,
@@ -15,12 +15,12 @@
 //!   `EDCBA`.
 //! * Calculate the [prefix sum](https://en.wikipedia.org/wiki/Prefix_sum) of the known sequence.
 //! * If the requested length is within the known sequence (in this example from 0 to 5 inclusive)
-//!   then we're done, return the number of ones directly.
+//!   then we're done and can return the number of ones directly.
 //! * Else after one repetition this becomes `abcde0EDCBA`.
-//! * If the length is at or to the right of the middle `0`, for example `length` is 8 then the
+//! * If the length is at or to the right of the middle `0`, for example `length` is 8, then the
 //!   number of ones is:
-//!    * Let `half` = 5 the length of the left hand known sequence.
-//!    * Let `full` = 11 the length of the entire sequence.
+//!    * Let `half` = 5, the length of the left-hand known sequence.
+//!    * Let `full` = 11, the length of the entire sequence.
 //!    * Ones in `abcde` => x
 //!    * Ones in `EDCBA` => the number of zeroes in `abcde` => 5 - x => half - x
 //!    * Ones in `abc` => y
@@ -68,7 +68,7 @@ pub fn part2(input: &[usize]) -> String {
 /// Collect the ones count at each `step_size` then subtract in pairs to calculate the number of
 /// ones in each interval to give the checksum.
 pub fn checksum(input: &[usize], disk_size: usize) -> String {
-    // Determine how many blocks and how big each one is, by lowest 1-bit in disk_size.
+    // Determine how many blocks and how big each one is, by the lowest 1-bit in disk_size.
     let step_size = disk_size.isolate_lowest_one();
     let blocks = disk_size / step_size;
 
@@ -81,8 +81,8 @@ fn count(ones: &[usize], mut length: usize) -> usize {
     let mut half = ones.len() - 1;
     let mut full = 2 * half + 1;
 
-    // Find the smallest pattern size such that the index is on the right hand side
-    // (greater than or equal to) the middle `0` character.
+    // Find the smallest pattern size such that the index is at or to the right
+    // of the middle `0` character.
     while full < length {
         half = full;
         full = 2 * half + 1;

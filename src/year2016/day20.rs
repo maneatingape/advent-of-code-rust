@@ -25,15 +25,8 @@ pub fn part1(input: &[Range]) -> u64 {
 }
 
 pub fn part2(input: &[Range]) -> u64 {
-    let mut index = 0;
-    let mut total = 0;
-
-    for &[start, end] in input {
-        if index < start {
-            total += start - index;
-        }
-        index = index.max(end + 1);
-    }
-
+    let (total, _) = input.iter().fold((0, 0), |(total, index), &[start, end]| {
+        (total + start.saturating_sub(index), index.max(end + 1))
+    });
     total
 }

@@ -7,7 +7,7 @@
 //!
 //! This seed is then repeatedly bit shifted right by dividing by 2 using an inefficient linear
 //! time loop. The remainder (the bit that drops off) is the output. This means that the output
-//! sequence is simply the binary digits of `a + offset` in reverse repeated over and over.
+//! sequence is simply the binary digits of `a + offset` in reverse, repeated over and over.
 //!
 //! To obtain the desired pattern we need the next highest binary number that has the
 //! pattern `101010..`.

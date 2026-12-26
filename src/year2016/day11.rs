@@ -36,8 +36,8 @@
 //! * Moving a microchip and generator together is only safe if they are the same type (if they are
 //!   not of the same type, then the old floor will necessarily have the generator that pairs with
 //!   the chip being moved, leaving that chip to be fried on its new floor).
-//! * If floor 1 is empty then don't move items back down to it, similarly if both floor 1 and floor
-//!   2 are empty then don't move items to them.
+//! * If floor 1 is empty then don't move items back down to it. Similarly, if both floor 1 and
+//!   floor 2 are empty then don't move items to them.
 use std::collections::VecDeque;
 
 use crate::util::bitset::*;

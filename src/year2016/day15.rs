@@ -1,7 +1,7 @@
 //! # Timing is Everything
 //!
 //! Part one is the [Chinese Remainder Theorem](https://en.wikipedia.org/wiki/Chinese_remainder_theorem).
-//! The integers n₁, n₂, ... nₖ map to the disc sizes which happen to be prime. This satisfies the
+//! The integers n₁, n₂, ... nₖ map to the disc sizes, which happen to be prime. This satisfies the
 //! requirement that the integers are [pairwise coprime](https://en.wikipedia.org/wiki/Coprime_integers#Coprimality_in_sets).
 //!
 //! For simplicity we use the "search by sieving" method. We start at zero with a step the size of

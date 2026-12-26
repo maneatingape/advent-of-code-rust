@@ -47,19 +47,16 @@ pub fn part2(input: &[&[u8]]) -> usize {
                         let first = usize::from(x - b'a');
                         let second = usize::from(y - b'a');
 
-                        if inside_brackets {
-                            // Reverse the order of letters.
-                            let index = 26 * second + first;
-                            bab[index] = version;
-                            if aba[index] == version {
-                                return true;
-                            }
+                        // Reverse the order of letters inside brackets.
+                        let (index, this, other) = if inside_brackets {
+                            (26 * second + first, &mut bab, &aba)
                         } else {
-                            let index = 26 * first + second;
-                            aba[index] = version;
-                            if bab[index] == version {
-                                return true;
-                            }
+                            (26 * first + second, &mut aba, &bab)
+                        };
+
+                        this[index] = version;
+                        if other[index] == version {
+                            return true;
                         }
                     }
                 } else {

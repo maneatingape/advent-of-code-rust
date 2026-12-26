@@ -61,12 +61,12 @@
 //!
 //! `a` => `a b`
 //!
-//! We then choose the previous elf to the left wrapping around to elf `b` in this case. Elf `b`
+//! We then choose the previous elf to the left, wrapping around to elf `b` in this case. Elf `b`
 //! must have eliminated its neighbor 1 step to the right:
 //!
 //! `a b` => `a b c`
 //!
-//! Play passes to the left, in this case elf `a` must have eliminated an elf 2 steps away:
+//! Play passes to the left. In this case, elf `a` must have eliminated an elf 2 steps away:
 //!
 //! `a b c` => `a b d c`
 //!
@@ -106,20 +106,17 @@ pub fn part2(input: &u32) -> u32 {
         // The trick to log(n) time is that we can handle all elves greater than or less than
         // the starting point in one pass, greatly increasing efficiency.
         if elf > size / 2 {
-            // If the elf is greater than the half way point, then an elf will be inserted before
+            // If the elf is greater than the halfway point, then an elf will be inserted before
             // it. This cancels out moving to the previous elf so our position remains the same.
-            let possible = 2 * elf - size;
-            size += possible.min(remaining);
+            size += (2 * elf - size).min(remaining);
+        } else if elf >= remaining {
+            // The next elf will be the one before us.
+            elf -= remaining;
+            size += remaining;
         } else {
-            // The next elf will be the one before us. If we are at the start then wrap around
-            // to the last elf.
-            if elf >= remaining {
-                elf -= remaining;
-                size += remaining;
-            } else {
-                elf += size;
-                size = elf + 1;
-            }
+            // If we reach the start then wrap around to the last elf.
+            elf += size;
+            size = elf + 1;
         }
     }
 

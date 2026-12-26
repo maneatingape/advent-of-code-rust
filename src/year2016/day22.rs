@@ -37,7 +37,7 @@
 //! ```
 //!
 //! Finally, we move the data to the origin by repeating the same sequence of 5 moves.
-//! First moving the empty spot back around to in front of the data in 4 moves.
+//! First, we move the empty spot back around in front of the data in 4 moves.
 //!
 //! ```none
 //! O....^G_
@@ -47,7 +47,7 @@
 //! ........
 //! ```
 //!
-//! Then moving the data another spot to the left.
+//! Then we move the data another spot to the left.
 //!
 //! ```none
 //! O....G_.

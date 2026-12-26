@@ -1,6 +1,6 @@
 //! # Safe Cracking
 //!
-//! Like [`Day 12`] this problem is all about *reading* code, not writing code.
+//! Like [`Day 12`], this problem is all about *reading* code, not writing code.
 //!
 //! We could implement a brute force virtual machine without understanding the underlying code
 //! but it's much more efficient to analyze the code instead.
@@ -13,7 +13,7 @@
 //! jnz y -2
 //! ```
 //!
-//! This is equivalent to `x += y` only much less efficient. The `tgl` instruction eventually
+//! This is equivalent to `x += y`, only much less efficient. The `tgl` instruction eventually
 //! rewrites a `jnz` to `cpy` to allow the program loop to end.
 //!
 //! Analysis shows that the code is calculating the [factorial](https://en.wikipedia.org/wiki/Factorial)

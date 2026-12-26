@@ -13,8 +13,6 @@ use crate::util::integer::*;
 use crate::util::parse::*;
 use crate::util::point::*;
 
-type Pair = (u8, i32);
-
 // Represent the line segment between two points.
 struct Segment {
     x1: i32,
@@ -40,35 +38,36 @@ impl Segment {
     }
 }
 
-pub fn parse(input: &str) -> Vec<Pair> {
-    let first = input.bytes().filter(u8::is_ascii_uppercase);
-    let second = input.iter_signed();
-    first.zip(second).collect()
-}
-
-pub fn part1(input: &[Pair]) -> i32 {
-    let mut position = ORIGIN;
+/// Resolve each turn into an absolute direction, starting facing north.
+pub fn parse(input: &str) -> Vec<(Point, i32)> {
+    let turns = input.bytes().filter(u8::is_ascii_uppercase);
+    let amounts = input.iter_signed();
     let mut direction = UP;
 
-    for &(turn, amount) in input {
-        direction =
-            if turn == b'L' { direction.counter_clockwise() } else { direction.clockwise() };
-        position += direction * amount;
-    }
-
-    position.manhattan(ORIGIN)
+    turns
+        .zip(amounts)
+        .map(|(turn, amount)| {
+            direction =
+                if turn == b'L' { direction.counter_clockwise() } else { direction.clockwise() };
+            (direction, amount)
+        })
+        .collect()
 }
 
-pub fn part2(input: &[Pair]) -> i32 {
+pub fn part1(input: &[(Point, i32)]) -> i32 {
+    input
+        .iter()
+        .fold(ORIGIN, |position, &(direction, amount)| position + direction * amount)
+        .manhattan(ORIGIN)
+}
+
+pub fn part2(input: &[(Point, i32)]) -> i32 {
     let mut position = ORIGIN;
-    let mut direction = UP;
     // Store two lists of segments, one for each orthogonal direction.
     let mut this_axis = Vec::with_capacity(input.len() / 2);
     let mut other_axis = Vec::with_capacity(input.len() / 2);
 
-    for &(turn, amount) in input {
-        direction =
-            if turn == b'L' { direction.counter_clockwise() } else { direction.clockwise() };
+    for &(direction, amount) in input {
         let target = position + direction * amount;
         // Exclude the current location from the next segment to track.
         let segment = Segment::new(position + direction, target);

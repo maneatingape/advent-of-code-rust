@@ -4,7 +4,7 @@
 //! frequency of checksum letters is non-increasing, letters of equal frequency are in alphabetical
 //! order and that there are no intervening letters between any two frequencies.
 //!
-//! In part two as the [Caesar cipher](https://en.wikipedia.org/wiki/Caesar_cipher) does
+//! In part two, as the [Caesar cipher](https://en.wikipedia.org/wiki/Caesar_cipher) does
 //! not change the length of words, we can also eliminate most candidates with a simple length
 //! check and only decrypt a much smaller number of strings.
 use crate::util::parse::*;
@@ -18,10 +18,9 @@ pub fn parse(input: &str) -> Vec<Room<'_>> {
     input
         .lines()
         .filter_map(|line| {
-            // The sector id and checksum are fixed size leaving whatever is left over as the name.
-            let size = line.len();
-            let name = &line[..size - 11];
-            let checksum = &line.as_bytes()[size - 6..size - 1];
+            // The sector id and checksum are fixed size, leaving whatever is left over as the name.
+            let (name, suffix) = line.split_at(line.len() - 11);
+            let checksum = &suffix.as_bytes()[5..10];
 
             // Count the frequency of each letter, the frequency of each frequency `fof` and the
             // highest total frequency.
@@ -31,21 +30,19 @@ pub fn parse(input: &str) -> Vec<Room<'_>> {
 
             for b in name.bytes() {
                 if b != b'-' {
-                    let index = to_index(b);
-                    let current = freq[index];
-                    let next = current + 1;
+                    let count = &mut freq[to_index(b)];
 
-                    freq[index] = next;
-                    fof[current] -= 1;
-                    fof[next] += 1;
+                    fof[*count] -= 1;
+                    *count += 1;
+                    fof[*count] += 1;
 
-                    highest = highest.max(next);
+                    highest = highest.max(*count);
                 }
             }
 
             // Filter real rooms vs decoys.
             let valid = freq[to_index(checksum[0])] == highest && rules(checksum, &freq, &mut fof);
-            valid.then(|| Room { name, sector_id: line[size - 10..size - 7].unsigned() })
+            valid.then(|| Room { name, sector_id: suffix.unsigned() })
         })
         .collect()
 }
@@ -57,22 +54,22 @@ pub fn part1(input: &[Room<'_>]) -> u32 {
 pub fn part2(input: &[Room<'_>]) -> u32 {
     let target = b"northpole object storage";
 
-    for &Room { name, sector_id } in input {
-        let bytes = name.as_bytes();
+    input
+        .iter()
+        .find(|room| {
+            let bytes = room.name.as_bytes();
+            let rotate = (room.sector_id % 26) as u8;
 
-        // Quickly eliminate most rooms as the length of words doesn't change.
-        if bytes.len() == target.len() && bytes[9] == b'-' && bytes[16] == b'-' {
-            let rotate = (sector_id % 26) as u8;
-            let matches = bytes.iter().zip(target).all(|(&b, &t)| {
-                t == if b == b'-' { b' ' } else { (b - b'a' + rotate) % 26 + b'a' }
-            });
-            if matches {
-                return sector_id;
-            }
-        }
-    }
-
-    unreachable!()
+            // Quickly eliminate most rooms as the length of words doesn't change.
+            bytes.len() == target.len()
+                && bytes[9] == b'-'
+                && bytes[16] == b'-'
+                && bytes.iter().zip(target).all(|(&b, &t)| {
+                    t == if b == b'-' { b' ' } else { (b - b'a' + rotate) % 26 + b'a' }
+                })
+        })
+        .unwrap()
+        .sector_id
 }
 
 /// Check each pair making sure that the frequency is non-increasing and that there are
@@ -83,7 +80,7 @@ fn rules(checksum: &[u8], freq: &[usize], fof: &mut [i32]) -> bool {
         let end = freq[to_index(a)];
         let start = freq[to_index(b)];
         fof[end] -= 1;
-        !(start > end || (start == end && b <= a) || (start + 1..=end).any(|i| fof[i] != 0))
+        (start, a) < (end, b) && (start + 1..=end).all(|i| fof[i] == 0)
     })
 }
 
