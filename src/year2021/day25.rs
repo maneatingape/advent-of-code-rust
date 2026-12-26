@@ -1,9 +1,9 @@
 //! # Sea Cucumber
 //!
 //! To speed things up we compute an entire row at a time for each direction, storing `across`
-//! and `down` sea cucumbers as bits in a 256 bit wide variable.
+//! and `down` sea cucumbers as bits in a 256-bit wide variable.
 //!
-//! For example `...>>>>>...` is represented as `00011111000`.
+//! For example, `...>>>>>...` is represented as `00011111000`.
 //! To compute the movement the steps are:
 //! * Rotate right by one `00001111100`
 //! * Invert existing cucumbers `11100000111`
@@ -17,7 +17,7 @@
 //! which cucumber's turn it is to move. We bitwise OR both together to calculate any blockers.
 use std::ops::{BitAnd, BitOr, Not};
 
-/// Duct tape two `u128` together to make a 256 bit wide integer.
+/// Duct tape two `u128` together to make a 256-bit wide integer.
 #[derive(Clone, Copy, Default)]
 struct U256 {
     left: u128,

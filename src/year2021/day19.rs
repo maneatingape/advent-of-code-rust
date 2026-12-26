@@ -13,11 +13,11 @@
 //! matter what the rotation of the beacons, as this will reduce the number of comparisons by a
 //! factor of 24.
 //!
-//! The set of Euclidean distance squared between all beacons is a good choice, as it's invariant
+//! The set of squared Euclidean distances between all beacons is a good choice, as it's invariant
 //! under rotation and translation, quick to calculate and a good discriminant. To check for an
 //! overlap of 12 beacons, we look for an overlap of at least 12 × 11 / 2 = 66 distances.
-//! (12 beacons gives 12 × 11 = 132 pairs of distances but divided by 2 since the distance from
-//! a -> b is the same as b -> a).
+//! (12 beacons give 12 × 11 = 132 pairs of distances but divided by 2 since the distance from
+//! a -> b is the same as b -> a.)
 //!
 //! An overlap indicates a potential match, but we need to confirm by checking the beacons against
 //! each other in two steps. First confirming orientation by matching the deltas between
@@ -107,7 +107,7 @@ struct Scanner {
 }
 
 impl Scanner {
-    /// Calculate the signature as the set of Euclidean distance squared between every possible
+    /// Calculate the signature as the set of squared Euclidean distances between every possible
     /// pair of beacons.
     fn parse(block: &str) -> Self {
         let (_, coordinates) = block.split_once('\n').unwrap();
@@ -234,7 +234,7 @@ fn check(known: &Located, scanner: &Scanner) -> Option<Found> {
     None
 }
 
-/// The correct translation and orientation is found when we have at least 12 beacons overlapping.
+/// The correct translation and orientation are found when we have at least 12 beacons overlapping.
 fn detailed_check(known: &Located, scanner: &Scanner, points: [Point3D; 4]) -> Option<Found> {
     let [a, b, x, y] = points;
     let delta = a - b;

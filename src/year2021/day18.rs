@@ -3,7 +3,7 @@
 //! The key observation is that snailfish numbers represent
 //! [binary trees](https://en.wikipedia.org/wiki/Binary_tree).
 //!
-//! For example, the first four sample numbers on the problem description look like the following
+//! For example, the first four sample numbers in the problem description look like the following
 //! in binary tree form:
 //!
 //! ```text
@@ -17,7 +17,7 @@
 //!
 //! The addition rules have an important consequence. Exploding removes two leaf nodes at depth 5
 //! and moves them to neighboring nodes. Since exploding repeatedly happens before splitting until
-//! there are no more values at depth 5 this means that the tree will never exceed a depth of 5,
+//! there are no more values at depth 5, this means that the tree will never exceed a depth of 5,
 //! and even then a depth of 5 is transient.
 //!
 //! Each level of a tree can contain up to 2ⁿ nodes, so the maximum size of a non-transient
@@ -31,7 +31,7 @@
 //! non-leaf nodes.
 //!
 //! Another optimization is realizing that all of the explode actions before the first split can
-//! be pre-computed. Instead of passing two depth-4 numbers to `add()`, we can simplify any depth-4
+//! be precomputed. Instead of passing two depth-4 numbers to `add()`, we can simplify any depth-4
 //! number into depth-3 via explode actions, and track what values it would have spilled left or
 //! right had it been part of a larger `add()`. The resulting `Compressed` object is then ready to
 //! slide into the left or right half of a new depth-4 tree at the start of `add()`, and all further
@@ -184,7 +184,7 @@ fn split(tree: &mut Snailfish) {
                 i += 1;
             }
         } else if tree[i] >= 10 {
-            // Avoid going too deep by performing the followup explode now.
+            // Avoid going too deep by performing the follow-up explode now.
             if i > 16 {
                 let value = tree[i] / 2;
                 augment_leaf(tree, value, i - 1);

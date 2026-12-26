@@ -10,7 +10,7 @@ const DIRAC: [Pair; 7] = [(3, 1), (4, 3), (5, 6), (6, 7), (7, 6), (8, 3), (9, 1)
 
 type Pair = (usize, usize);
 
-/// Extract the starting position for both players converting to zero-based indices.
+/// Extract the starting position for both players, converting to zero-based indices.
 pub fn parse(input: &str) -> Pair {
     let [_, one, _, two]: [usize; 4] = input.iter_unsigned().chunk::<4>().next().unwrap();
     (one - 1, two - 1)
@@ -37,7 +37,7 @@ pub fn part1(input: &Pair) -> usize {
     let mut state = ((player, player_batch * batches), (other, other_batch * batches));
 
     loop {
-        // Player position is 0 based from 0 to 9, but score is 1 based from 1 to 10.
+        // Player position is 0-based from 0 to 9, but score is 1-based from 1 to 10.
         let ((player_position, player_score), (other_position, other_score)) = state;
         let next_position = (player_position + dice) % 10;
         let next_score = player_score + next_position + 1;
@@ -56,7 +56,7 @@ pub fn part1(input: &Pair) -> usize {
 }
 
 /// Handle each player separately. The number of universes for each player grows independently.
-/// When a player wins, then multiply the number of states by the other player's states.
+/// When a player wins, multiply the number of states by the other player's states.
 pub fn part2(input: &Pair) -> usize {
     let (player, other) = *input;
 

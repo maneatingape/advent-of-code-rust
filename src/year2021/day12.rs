@@ -47,7 +47,7 @@ pub struct Input {
 /// | c     | 4     |    100 |
 /// | d     | 5     |   1000 |
 ///
-/// Finally, all small caves are added to a single `u32`, for example the
+/// Finally, all small caves are added to a single `u32`. For example, the
 /// sample data looks like `111011`.
 pub fn parse(input: &str) -> Input {
     let tokens: Vec<_> =
@@ -75,12 +75,12 @@ pub fn parse(input: &str) -> Input {
     Input { small, edges }
 }
 
-/// Explore the cave system visiting all small caves only once.
+/// Explore the cave system, visiting all small caves only once.
 pub fn part1(input: &Input) -> u32 {
     explore(input, false)
 }
 
-/// Explore the cave system visiting a single small cave twice and the other small caves only once.
+/// Explore the cave system, visiting a single small cave twice and the other small caves only once.
 pub fn part2(input: &Input) -> u32 {
     explore(input, true)
 }

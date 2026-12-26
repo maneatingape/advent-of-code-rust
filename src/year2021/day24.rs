@@ -1,7 +1,7 @@
 //! # Arithmetic Logic Unit
 //!
 //! There are two ways to solve this problem. We can brute force emulate the ALU, but even with
-//! memoization this takes a long time to solve. Instead analyzing and reverse engineering the code
+//! memoization this takes a long time to solve. Instead, analyzing and reverse engineering the code
 //! shows an insight that reduces the problem to a much simpler constraint satisfaction problem.
 //!
 //! ## Analysis Summary
@@ -39,7 +39,7 @@
 //! div z 1     // nop
 //! add x 13    // x = z % 26 + 13
 //! eql x w     // if (z % 26 + 13) == w { x = 1 } else { x = 0 }
-//!             // However since w is restricted to 1 to 9 this condition is always false
+//!             // However, since w is restricted to 1 to 9, this condition is always false
 //!             // so x is always 0. Other blocks have different constants but always > 9.
 //! eql x 0     // x = 1 (as 0 == 0)
 //! mul y 0     // y = 0
@@ -66,8 +66,8 @@
 //! eql x w     // if (z % 26 - 13) == w { x = 1 } else { x = 0 }
 //! eql x 0     // if (z % 26 - 13) == w { x = 0 } else { x = 1 }
 //!             // Inverts the previous conditional.
-//!             // Unlike the push blocks, this may be true or false
-//!             // We'll split into 2 paths, depending on equals (x = 0) or
+//!             // Unlike the push blocks, this may be true or false.
+//!             // We'll split into 2 paths, depending on equal (x = 0) or
 //!             // not equal (x = 1).
 //!             | Equals (x = 0)        | Not Equals (x = 1)        |
 //! mul y 0     | y = 0                 | y = 0                     |

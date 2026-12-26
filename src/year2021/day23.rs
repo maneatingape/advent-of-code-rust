@@ -3,23 +3,24 @@
 //! Our high-level approach is an [A*](https://en.wikipedia.org/wiki/A*_search_algorithm) search
 //! over all possible burrow states. Three techniques are used to speed things up.
 //!
-//! Firstly a good choice of heuristic is crucial. The heuristic used has the following
+//! Firstly, a good choice of heuristic is crucial. The heuristic used has the following
 //! characteristics:
 //! * Exactly correct for optimal moves.
 //! * Cheap to update on each subsequent move.
 //!
-//! Secondly pruning states to reduce the search space is very beneficial. Two approaches are used:
+//! Secondly, pruning states to reduce the search space is very beneficial. Two approaches are used:
 //! * A cache of previously seen states. If amphipods are in the same position but with a higher
 //!   cost then the current state will never be optimal and can be pruned.
 //! * Detecting deadlocked states where an amphipod in the hallway prevents any possible solution.
 //!   Exploring any further is a waste of time.
 //!
-//! Thirdly low-level bit manipulation is used to represent the burrow state compactly in only 16
+//! Thirdly, low-level bit manipulation is used to represent the burrow state compactly in only 16
 //! bytes for faster copying and hashing.
 use std::array::from_fn;
 
 use crate::util::hash::*;
 use crate::util::heap::*;
+use crate::util::integer::*;
 
 /// The values of `A`, `B`, `C` and `D` are used heavily to calculate room indices.
 const A: usize = 0;
@@ -191,7 +192,7 @@ fn organize(burrow: Burrow) -> usize {
     while let Some((energy, mut burrow)) = todo.pop() {
         let open: [_; 4] = from_fn(|i| burrow.rooms[i].open(i));
 
-        // Process each burrow that is open in left to right order. More than one amphipod may move.
+        // Process each burrow that is open in left-to-right order. More than one amphipod may move.
         let mut changed = false;
         for (i, &open) in open.iter().enumerate() {
             if open && burrow.rooms[i].size() < 4 {
@@ -269,7 +270,7 @@ fn best_possible(burrow: &Burrow) -> usize {
     energy
 }
 
-/// Starting from a burrow of a specific kind, searches the hallway and other rooms from either
+/// Starting from a burrow of a specific kind, searches the hallway and other rooms from either the
 /// left or right direction, returning all amphipods of that kind to the burrow.
 /// Stops searching immediately if blocked.
 fn condense(burrow: &mut Burrow, kind: usize, iter: impl Iterator<Item = usize>) -> bool {
@@ -348,8 +349,7 @@ fn expand(
                     let across = hallway_index.abs_diff(start);
                     across - 1
                 } else {
-                    let lower = start.min(end);
-                    let upper = start.max(end);
+                    let (lower, upper) = start.minmax(end);
                     // One of these expressions will be zero depending on direction.
                     lower.saturating_sub(hallway_index) + hallway_index.saturating_sub(upper)
                 };
@@ -357,7 +357,7 @@ fn expand(
                 let extra = COST[kind] * 2 * adjust;
 
                 // Critical optimization. If we're not in our home burrow then we must move out of
-                // the way otherwise we'd become a blocker.
+                // the way, otherwise we'd become a blocker.
                 if kind != room_index && extra == 0 {
                     continue;
                 }
@@ -419,7 +419,7 @@ fn deadlock_right(burrow: &Burrow) -> bool {
     burrow.hallway.get(7) == D && size >= 3 && room.spaces(size - 3) != D
 }
 
-/// Detects situation where amphipods in the hallway need to move past each other but
+/// Detects situations where amphipods in the hallway need to move past each other but
 /// mutually block any further progress.
 ///
 /// For example:

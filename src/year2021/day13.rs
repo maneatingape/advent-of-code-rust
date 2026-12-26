@@ -30,7 +30,7 @@ pub struct Input {
 
 /// Parse the input into collections of [`Point`] and [`Fold`] structs.
 pub fn parse(input: &str) -> Input {
-    let (prefix, suffix) = input.split_once("\n\n").unwrap();
+    let (prefix, suffix) = input.rsplit_once("\n\n").unwrap();
 
     let points = prefix.iter_signed().chunk::<2>().map(|[x, y]| Point::new(x, y)).collect();
 

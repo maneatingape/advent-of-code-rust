@@ -120,7 +120,7 @@ pub fn part2(input: &[RebootStep]) -> i64 {
         // We check both "on" and "off" cubes when calculating overlaps to subtract volume.
         candidates.extend(input[(i + 1)..].iter().filter_map(|rs| cube.intersect(&rs.cube)));
 
-        // Apply the inclusion/exclusion principle recursively, considering overlaps of
+        // Apply the inclusion-exclusion principle recursively, considering overlaps of
         // increasingly higher order until there are no more overlaps remaining.
         total += cube.volume() - subsets(&cube, &candidates);
         candidates.clear();
@@ -129,14 +129,14 @@ pub fn part2(input: &[RebootStep]) -> i64 {
     total
 }
 
-// Apply inclusion/exclusion principle. Each level subtracts the result of the level below,
+// Apply the inclusion-exclusion principle. Each level subtracts the result of the level below,
 // so that we subtract single overlaps, then add double, subtract triple, and so on.
 fn subsets(cube: &Cube, candidates: &[Cube]) -> i64 {
     let mut total = 0;
 
     for (i, other) in candidates.iter().enumerate() {
         if let Some(next) = cube.intersect(other) {
-            // Subtle nuance here. Similar to the main input we only need to consider higher level
+            // Subtle nuance here. Similar to the main input, we only need to consider higher-level
             // overlaps of inputs *after* this one, as any overlaps with previous cubes
             // have already been considered.
             total += next.volume() - subsets(&next, &candidates[(i + 1)..]);

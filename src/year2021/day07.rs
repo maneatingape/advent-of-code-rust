@@ -7,7 +7,7 @@
 //! half, when switching between integers in that range).
 //!
 //! Part two is found by using the [mean](https://en.wikipedia.org/wiki/Mean).
-//! However, since this could be a floating point value and we are using integers we need to check
+//! However, since this could be a floating-point value and we are using integers, we need to check
 //! both the floor and the ceiling of that result to ensure the correct answer.
 use crate::util::parse::*;
 

@@ -10,8 +10,8 @@
 //! My input encoded an active cell for index 0 and a blank cell for index 511, meaning that each
 //! turn the edge cells toggle from set to unset.
 //!
-//! The algorithm keeps track of the bounds of the expanding square and supplies a `default` value,
-//! that in the example case is always zero, but in the real data toggles between zero and one.
+//! The algorithm keeps track of the bounds of the expanding square and supplies a `default` value
+//! that in the example case is always zero but in the real data toggles between zero and one.
 //!
 //! A faster SIMD approach processes cells 16 at a time.
 use self::implementation::*;
@@ -169,16 +169,10 @@ mod implementation {
         }
 
         // Only count pixels inside the boundary.
-        let end = extra + grid.width + 1 + steps;
-        let mut result = 0;
+        let end = (extra + grid.width + steps) as usize;
+        let rows = pixels.bytes.chunks_exact(pixels.width as usize);
 
-        for y in 1..end - 1 {
-            for x in 1..end - 1 {
-                result += u32::from(pixels[Point::new(x, y)]);
-            }
-        }
-
-        result
+        rows.take(end).skip(1).flat_map(|row| &row[1..end]).map(|&b| u32::from(b)).sum()
     }
 
     #[inline]

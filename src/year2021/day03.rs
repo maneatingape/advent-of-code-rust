@@ -1,8 +1,8 @@
 //! # Binary Diagnostic
 //!
 //! Part one collects 12 frequency counters, one for each digit lane. Each line of input increments
-//! the corresponding counters for each `1`. The number of `0` in the lane can be recovered by
-//! subtraction, making it easy to construct both the gamma and epsilon rate.
+//! the corresponding counters for each `1`. The number of `0`s in the lane can be recovered by
+//! subtraction, making it easy to construct both the gamma and epsilon rates.
 //!
 //! Part two constructs a binary tree, stored as an array. Using an array of 2*4096 bins is enough
 //! to treat each of the 1000 unique inputs as a leaf in the second half of the array, and then

@@ -10,12 +10,12 @@
 //! than the target itself. Slightly better is a heuristic of the Manhattan distance to the
 //! target, although this still underestimates and prunes no more than 5% of the total search
 //! space. Logically this makes sense: Manhattan distance only changes by 1 per tile, but with risks
-//! between 1-9, the average risk is closer to 5, and our best path averages closer to 3 risk per
-//! tile. But we can do much better with a heuristic that prunes about 75% of the search space,
+//! between 1 and 9, the average risk is closer to 5, and our best path averages closer to 3 risk
+//! per tile. But we can do much better with a heuristic that prunes about 75% of the search space,
 //! by assigning a value within 2% of the actual cost for each node. In the long run, it is
-//! faster to visit all 250,000 to set up a fairly close estimate which lets us prune the search
-//! space to under 60,000 nodes, than it is to skip the heuristic but have a search space near
-//! 250,000 nodes, since the effort of searching is less predictable than the effort to compute
+//! faster to visit all 250,000 nodes to set up a fairly close estimate, which lets us prune the
+//! search space to under 60,000 nodes, than it is to skip the heuristic but have a search space
+//! near 250,000 nodes, since the effort of searching is less predictable than the effort to compute
 //! the heuristic.
 //!
 //! The heuristic we use builds up an estimate for the minimum cost incurred from each node to
@@ -83,7 +83,7 @@ fn build_estimates(square: &Square) -> Vec<u32> {
     let end = size * size - 1;
 
     let mut estimate = vec![0; size * size];
-    // Produce a coordinate in estimate, or 0 if x or y out of bounds. Since the origin does
+    // Produce a coordinate in estimate, or 0 if x or y is out of bounds. Since the origin does
     // not contribute to the overall risk level, we use it instead to hold an effective infinity
     // to make processing easier at the ends of diagonals.
     let coord = |col, row| {

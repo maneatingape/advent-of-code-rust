@@ -4,8 +4,9 @@
 //! parts.
 //!
 //! ## Part One
+//!
 //! Part one can be solved analytically. Movement upwards in the positive y direction is
-//! symmetrical. For example, launching a probe at a y-velocity of 5 initially,
+//! symmetrical. For example, launching a probe at a y-velocity of 5 initially
 //! would result in a speed and y-position:
 //!
 //! ```text
@@ -22,6 +23,7 @@
 //! triangular numbers [`(n * (n + 1)) / 2`](https://en.wikipedia.org/wiki/Triangular_number#Formula).
 //!
 //! ## Part Two
+//!
 //! A brute force solution would check every possible combination of `x` and `y` for a total
 //! complexity of `O(xy)`. By thinking in terms of time `t` instead and applying a dynamic
 //! programming solution we can instead solve in a complexity of `O(x + y)` by treating `x` and `y`
