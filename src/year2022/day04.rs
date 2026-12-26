@@ -1,9 +1,9 @@
 //! # Camp Cleanup
 //!
-//! This puzzle asks to compute range intersections. To simplify the 2nd part, we can use a trick.
-//! Rather than consider each possible case of intersection (overlapping start, overlapping end,
-//! completely enclosed or completely enclosing) it's simpler to check if two ranges *don't* overlap
-//! then invert.
+//! This puzzle asks us to compute range intersections. To simplify the 2nd part, we can use a
+//! trick. Rather than consider each possible case of intersection (overlapping start, overlapping
+//! end, completely enclosed or completely enclosing) it's simpler to check if two ranges *don't*
+//! overlap then invert.
 //!
 //! If `a` and `b` are the ordered start and end of the first range and `c` and `d` the ordered
 //! start and end of the second range, then if:

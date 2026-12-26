@@ -1,6 +1,6 @@
 //! # Blizzard Basin
 //!
-//! Similar to the previous day we represent the position of elves and blizzards as bits in an
+//! Similar to the previous day, we represent the position of elves and blizzards as bits in an
 //! integer in order to efficiently compute the next minute. The grid is much wider than it is tall,
 //! so we transpose it and store each column as bits in a `u64`, one bit per row. We further
 //! optimize by memoizing the position of vertical blizzards as they repeat every `height` minutes.
@@ -75,14 +75,14 @@ fn expedition(basin: &Basin, start: usize, forward: bool) -> usize {
         let right = &right[width - time % width..];
         let vertical = &vertical[width * (time % height)..];
 
-        // We modify the state in-place as we process each column, so preserve the previous state
+        // We modify the state in place as we process each column, so preserve the previous state
         // for subsequent calculations.
         let mut prev = 0;
 
         for i in 0..*width {
             let cur = state[i];
             let next = state[i + 1];
-            // The Elves frontier can spread out 1 in each orthogonal direction unless there
+            // The elves' frontier can spread out 1 in each orthogonal direction unless there
             // is a blizzard present.
             state[i] =
                 (cur | (cur >> 1) | (cur << 1) | prev | next) & left[i] & right[i] & vertical[i];

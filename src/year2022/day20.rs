@@ -5,9 +5,9 @@
 //!
 //! Using multiple leaf `vec`s greatly reduces the time to insert, remove and find
 //! numbers, compared to storing all numbers in a single flat `vec`. Some further optimizations:
-//! * The first and second level indices of a number change only when it moves, so these can be
+//! * The first- and second-level indices of a number change only when it moves, so these can be
 //!   stored in a lookup array for fast access.
-//! * The size of each first level `vec` is the sum of the second level `vec`s contained inside.
+//! * The size of each first-level `vec` is the sum of the second-level `vec`s contained inside.
 //!   This is stored in the `skip` array to prevent recomputing on each move.
 //!
 //! This implementation is both faster and simpler than the previous version (preserved in the
@@ -74,7 +74,7 @@ fn decrypt(input: &[i64], key: i64, rounds: usize) -> i64 {
             let second = lookup[index];
             let first = second / 16;
 
-            // Third level changes as other numbers are added and removed,
+            // Third-level index changes as other numbers are added and removed,
             // so needs to be checked each time.
             let third = position(&mixed[second], index as u16);
 
@@ -85,7 +85,7 @@ fn decrypt(input: &[i64], key: i64, rounds: usize) -> i64 {
             // Update our position, wrapping around if necessary.
             let mut next = (position + number) % size;
 
-            // Remove number from current leaf vector, also updating the first level size.
+            // Remove number from current leaf vector, also updating the first-level size.
             mixed[second].size -= 1;
             mixed[second].vec.remove(third);
             mixed[second].vec.push(0);
@@ -132,13 +132,12 @@ fn decrypt(input: &[i64], key: i64, rounds: usize) -> i64 {
 #[cfg(not(feature = "simd"))]
 #[inline]
 fn position(haystack: &PaddedVec, needle: u16) -> usize {
-    for (base, slice) in haystack.vec.chunks_exact(64).enumerate() {
-        if let Some(offset) = slice.iter().position(|&i| i == needle) {
-            return 64 * base + offset;
-        }
-    }
-
-    unreachable!()
+    let mut chunks = haystack.vec.chunks_exact(64).enumerate();
+    chunks
+        .find_map(|(base, slice)| {
+            slice.iter().position(|&i| i == needle).map(|offset| 64 * base + offset)
+        })
+        .unwrap()
 }
 
 /// Search 64 lanes simultaneously.
@@ -147,13 +146,12 @@ fn position(haystack: &PaddedVec, needle: u16) -> usize {
 fn position(haystack: &PaddedVec, needle: u16) -> usize {
     use std::simd::prelude::*;
 
-    for (base, slice) in haystack.vec.chunks_exact(64).enumerate() {
-        if let Some(offset) =
-            Simd::<u16, 64>::from_slice(slice).simd_eq(Simd::splat(needle)).first_set()
-        {
-            return 64 * base + offset;
-        }
-    }
-
-    unreachable!()
+    let needle = Simd::<u16, 64>::splat(needle);
+    let mut chunks = haystack.vec.chunks_exact(64).enumerate();
+    chunks
+        .find_map(|(base, slice)| {
+            let mask = Simd::from_slice(slice).simd_eq(needle);
+            mask.first_set().map(|offset| 64 * base + offset)
+        })
+        .unwrap()
 }

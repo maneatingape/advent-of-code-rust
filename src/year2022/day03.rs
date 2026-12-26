@@ -5,12 +5,12 @@
 //! uppercase letters) we can instead use a much faster approach of storing each set in a single
 //! `u64` integer and using bit manipulation.
 //!
-//! If a letter is present in the set then the corresponding bit will be `1` otherwise `0`.
+//! If a letter is present in the set then the corresponding bit will be `1`, otherwise `0`.
 //! For example, to add the letter "a", logical OR the set with 1 shifted left by 33.
 //!
 //! `set | (1 << (b'a' & 0x3f))`
 //!
-//! Set intersection is the logical AND of two integers which compiles to a single machine
+//! Set intersection is the logical AND of two integers, which compiles to a single machine
 //! instruction.
 //!
 //! `a & b`

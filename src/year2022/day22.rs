@@ -1,10 +1,10 @@
 //! # Monkey Map
 //!
-//! Parses any arbitrary cube map calculating the transitions between faces dynamically
+//! Parses any arbitrary cube map, calculating the transitions between faces dynamically
 //! using 3D vectors.
 //!
 //! We build the transitions with a BFS over the connected cube map. The first face we find
-//! is labelled A in the diagram below. For each face we define 3 vectors:
+//! is labeled A in the diagram below. For each face we define 3 vectors:
 //!
 //! * `i` Horizontal from left to right in the plane of the face.
 //! * `j` Vertical from top to bottom in the plane of the face.
@@ -56,7 +56,7 @@
 //! the previous `k` against the new `i` and `j` vectors.
 //!
 //! For example, say we transition from face `A` to face `B`. Our `k` is (0, 1, 0) which is
-//! equal to minus the new `j`, so we know that we're travelling upwards from the bottom edge.
+//! equal to minus the new `j`, so we know that we're traveling upwards from the bottom edge.
 //! Then we can use this information to figure out the two-dimensional offsets into the new face.
 use std::collections::VecDeque;
 use std::ops::Neg;

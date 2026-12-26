@@ -29,7 +29,7 @@
 //! ```
 //!
 //! We know that `c + d` must equal 6 so this implies `c = 2`. We then recursively look at the
-//! children of `c`
+//! children of `c`:
 //!
 //! ```none
 //! yell[humn] = 123
@@ -82,7 +82,7 @@ pub struct Input {
 pub fn parse(input: &str) -> Input {
     let lines: Vec<_> = input.lines().collect();
 
-    // Assign each monkey an index on a first come first served basis.
+    // Assign each monkey an index on a first-come, first-served basis.
     let indices = lines.iter().enumerate().map(|(index, line)| (&line[0..4], index)).collect();
 
     let monkeys = lines.iter().map(|line| Monkey::parse(&line[6..], &indices)).collect();
@@ -106,7 +106,7 @@ pub fn part2(input: &Input) -> i64 {
     inverse(input, input.root, -1)
 }
 
-/// Recursively compute the total following the tree structure all the way to the leaves.
+/// Recursively compute the total, following the tree structure all the way to the leaves.
 fn compute(input: &mut Input, index: usize) -> i64 {
     let result = match input.monkeys[index] {
         Monkey::Number(n) => n,
@@ -146,7 +146,7 @@ fn inverse(input: &Input, index: usize, value: i64) -> i64 {
         // The only leaf node we'll actually ever reach is the "humn" node so the value at this
         // point is the answer.
         Monkey::Number(_) => value,
-        // If we're the root then the left and right side must be equal.
+        // If we're the root then the left and right sides must be equal.
         Monkey::Result(left, _, right) if index == *root => {
             if unknown[left] {
                 inverse(input, left, yell[right])

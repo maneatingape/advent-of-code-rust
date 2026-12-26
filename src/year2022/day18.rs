@@ -15,7 +15,7 @@ const NEIGHBORS: [isize; 6] = [-1, 1, -SIZE, SIZE, -SIZE * SIZE, SIZE * SIZE];
 pub fn parse(input: &str) -> Vec<u8> {
     const N: usize = SIZE as usize;
     let mut cube = vec![[[0; N]; N]; N];
-    // Leave a 1 layer boundary around the outside for the part two flood fill
+    // Leave a 1-layer boundary around the outside for the part two flood fill
     // and also so that we don't have to use boundary checks when checking neighbors.
     input.iter_unsigned().chunk::<3>().for_each(|[x, y, z]: [usize; 3]| {
         cube[x + 1][y + 1][z + 1] = 1;

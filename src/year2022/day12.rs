@@ -1,7 +1,7 @@
 //! # Hill Climbing Algorithm
 //!
-//! Pretty much textbook implementation of a BFS (Breadth-first search). If you're not familiar with
-//! BFS, [this blog post is a great introduction](https://www.redblobgames.com/pathfinding/a-star/introduction.html)
+//! Pretty much a textbook implementation of a BFS (breadth-first search). If you're not familiar
+//! with BFS, [this blog post is a great introduction](https://www.redblobgames.com/pathfinding/a-star/introduction.html)
 //! to the algorithm, plus some others that come in handy for Advent of Code.
 //!
 //! Implementation notes:
@@ -11,7 +11,7 @@
 //!
 //! For part two we could search for all `a` locations and repeatedly start a BFS search from there,
 //! then find the lowest value. However, a much faster approach is to search *backwards* from the
-//! end location. Due to the fact that BFS always explores closest nodes first this will find the
+//! end location. Due to the fact that BFS always explores closest nodes first, this will find the
 //! closest `a` location in a single search. In fact, we can just run one single search, finding
 //! the part two answer first, then continuing on to the `S` location for part one.
 //!
@@ -61,7 +61,7 @@ pub fn part1(input: &Input) -> u32 {
     input.0
 }
 
-/// Find the shortest path from `E` to closest `a`.
+/// Find the shortest path from `E` to the closest `a`.
 pub fn part2(input: &Input) -> u32 {
     input.1
 }

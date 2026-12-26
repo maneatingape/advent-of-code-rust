@@ -142,7 +142,7 @@ fn step(input: &mut Input, order: &mut [Direction]) -> bool {
         east[i] = right.shr();
     }
 
-    // Elves that propose moving to the same spot cancel each other out and no-one moves.
+    // Elves that propose moving to the same spot cancel each other out and no one moves.
     // Due to the movement rules we only need to check horizontal and vertical movement into
     // the same spot (horizontal and vertical movement can never collide with each other).
     for i in start..end {

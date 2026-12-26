@@ -36,7 +36,7 @@ pub fn part1(input: &[Input]) -> i32 {
 /// specified row. By sorting the ranges, we can quickly calculate the total number of distinct
 /// ranges where another beacon cannot exist, only counting overlapping areas once.
 ///
-/// Beacons can also not be located at the same position as another beacon so we then also discount
+/// Beacons also cannot be located at the same position as another beacon so we then also discount
 /// any beacon located exactly on the specified row.
 pub fn part1_testable(input: &[Input], row: i32) -> i32 {
     // Converts the "diamond" shaped area of each scanner into a one-dimensional row.
@@ -80,7 +80,7 @@ pub fn part2(input: &[Input]) -> u64 {
 /// square area not covered by a scanner.
 pub fn part2_testable(input: &[Input], size: i32) -> u64 {
     // Rotate points clockwise by 45 degrees, scale by √2 and extend edge by 1.
-    // This transforms each sensor into an axis aligned bounding box.
+    // This transforms each sensor into an axis-aligned bounding box.
     // The distress beacon is located where the top, left, bottom and right
     // edges of 4 separate bounding boxes intersect.
     let (top, left, bottom, right): (FastSet<_>, FastSet<_>, FastSet<_>, FastSet<_>) = input
@@ -103,7 +103,7 @@ pub fn part2_testable(input: &[Input], size: i32) -> u64 {
     // one answer, but this check covers more situations and is not too expensive.
     for &x in &vertical {
         for &y in &horizontal {
-            // Rotate intersection point counter-clockwise and scale by 1 / √2
+            // Rotate the intersection point counter-clockwise and scale by 1 / √2
             // to return to original coordinates.
             #[expect(clippy::manual_midpoint)]
             let point = Point::new((x + y) / 2, (y - x) / 2);

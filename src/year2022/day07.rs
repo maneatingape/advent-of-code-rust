@@ -19,8 +19,8 @@
 //!   then reset our running total to 0.
 //! * Create a second `vec` to store the sizes of completed directories. Anytime we encounter a `cd
 //!   ..` then we can "complete" the current directory and add its size to this list. To find our
-//!   new running total we then pop the previous unfinished directory off the stack (and this is the
-//!   neat part) *add* the size of the just completed directory, since we know that it must have
+//!   new running total we then pop the previous unfinished directory off the stack and (this is the
+//!   neat part) *add* the size of the just-completed directory, since we know that it must have
 //!   been a child of the directory at the top of the stack.
 //!
 //!   Note that the end of the file is essentially a sequence of implicit `cd ..` commands

@@ -1,6 +1,6 @@
 //! # Rope Bridge
 //!
-//! This solution relies on the [`Point`] utility module. Two dimensional problems are common in
+//! This solution relies on the [`Point`] utility module. Two-dimensional problems are common in
 //! Advent of Code, so having a decent `Point` (or `Coord` or `Pos`) implementation is convenient.
 use crate::util::grid::*;
 use crate::util::parse::*;
@@ -49,8 +49,8 @@ pub fn parse(input: &str) -> Input {
             part_one += u32::from(!grid[head] & 1);
             grid[head] |= 1;
 
-            // Two knots are considered "apart" if they are not diagonally adjacent, that is
-            // the absolute distance in either x or y axes is greater than 1.
+            // Two knots are considered "apart" if they are not diagonally adjacent, that is,
+            // the absolute distance along either the x or y axis is greater than 1.
             for i in 2..10 {
                 let delta = rope[i - 1] - rope[i];
                 if delta.x.abs() <= 1 && delta.y.abs() <= 1 {

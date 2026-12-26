@@ -7,7 +7,8 @@
 //! then compare packets character by character.
 //!
 //! The rules to compare 2 packets become:
-//! * If both characters are the same then it's a draw, move onto the next character in each packet.
+//! * If both characters are the same then it's a draw, so move on to the next character in each
+//!   packet.
 //! * If the first packet is `]` and the second packet is anything else, then the first list is
 //!   shorter so the packets are in order.
 //! * Conversely, if the second packet is `]` and the first packet is anything else, the packets are

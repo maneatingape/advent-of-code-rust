@@ -20,7 +20,7 @@
 //!
 //! As we can only build one bot per turn, we will never need to generate more resources than
 //! that bot can use. For example, if ore robots need 2 ore, clay robots 3 ore, obsidian robots
-//! 4 ore and geode robots 5 ore, then the most possible ore robots that we need to build are 5.
+//! 4 ore and geode robots 5 ore, then the most ore robots that we ever need to build is 5.
 //! Any more would go to waste. The same applies for clay and obsidian.
 //!
 //! The third helpful heuristic is:
@@ -35,10 +35,10 @@
 //! a resource with two minutes left, which can be spent on a geode robot with 1 minute left,
 //! which is too late.
 //!
-//! Since we only need clay for obsidian robots it doesn't make sense to build clay robots less
+//! Since we only need clay for obsidian robots, it doesn't make sense to build clay robots less
 //! than two minutes before the cutoff for obsidian robots.
 //!
-//! The final important optimization is that we don't increment minute by minute. Instead once
+//! The final important optimization is that we don't increment minute by minute. Instead, once
 //! we decide to build a robot of a particular type, we "fast forward" in time until there are
 //! enough resources to build that robot. This cuts down on a lot of duplicate intermediate states.
 use std::ops::{Add, Sub};
@@ -144,7 +144,7 @@ fn maximize(blueprint: &Blueprint, time: u32) -> u32 {
     result
 }
 
-/// Depth-first search over every possible combination pruning branches using heuristics.
+/// Depth-first search over every possible combination, pruning branches using heuristics.
 fn dfs(blueprint: &Blueprint, result: &mut u32, time: u32, bots: Mineral, resources: Mineral) {
     // Extrapolate total geodes from the current state in the remaining time.
     *result = (*result).max(resources.geode + bots.geode * time);

@@ -63,7 +63,7 @@ pub fn part1(input: &[u8]) -> usize {
 
 pub fn part2(input: &[u8]) -> usize {
     // We make two complete [SWAGs](https://en.wikipedia.org/wiki/Scientific_wild-ass_guess):
-    // * 1000 row deltas are enough to form a unique prefix
+    // * 1000 row deltas are enough to form a unique prefix.
     // * The tower pattern will repeat in a cycle in the first 5000 rows.
     let guess = 1000;
     let height: Vec<_> = simulate(input).take(5 * guess).collect();
@@ -119,11 +119,9 @@ fn simulate(input: &[u8]) -> impl Iterator<Item = usize> {
                 index -= 1;
             } else {
                 // Add the new piece to the tower.
-                let bytes = shape.to_le_bytes();
-                tower[index + 1] |= bytes[0];
-                tower[index + 2] |= bytes[1];
-                tower[index + 3] |= bytes[2];
-                tower[index + 4] |= bytes[3];
+                for (row, byte) in tower[index + 1..].iter_mut().zip(shape.to_le_bytes()) {
+                    *row |= byte;
+                }
                 // Rock may have fallen far enough to not add any additional height.
                 height = height.max(index + size);
                 break height;

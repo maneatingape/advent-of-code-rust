@@ -89,7 +89,7 @@ pub fn part1(input: &Input) -> usize {
 /// the value of previously seen trees greater than the current height by one
 /// and reset the values of trees less than or equal to the current height to one.
 ///
-/// We skip processing the edge and corner trees. Strictly speaking their score should be zero, but
+/// We skip processing the edge and corner trees. Strictly speaking, their score should be zero, but
 /// as the maximum value will always be greater than or equal to one, it's fine to leave them
 /// bulk initialized to one.
 ///
@@ -103,7 +103,7 @@ pub fn part1(input: &Input) -> usize {
 ///
 /// Instead of using an array and iterating over it to update the values, we can achieve the same
 /// result much faster by packing the ten values into a single `u64` in blocks of 6 bits. 6 bits
-/// gives a maximum value of `2⁶ = 64` that's a bit of a gamble. It's less than the maximum
+/// gives a maximum value of `2⁶ = 64`, which is a bit of a gamble. It's less than the maximum
 /// possible value of 98 that could be theoretically encountered but should work for most inputs.
 ///
 /// To obtain the current value we right shift by the current height times 6 (this is why we

@@ -1,7 +1,7 @@
 //! # Cathode-Ray Tube
 use crate::util::parse::*;
 
-/// Tokenizes the input treating both "noop" and "addx" as no-ops to obtain the correct
+/// Tokenizes the input, treating both "noop" and "addx" as no-ops to obtain the correct
 /// instruction timing. Produces a `vec` of the absolute values of `x` from cycle 0 to 241.
 pub fn parse(input: &str) -> Vec<i32> {
     let mut x = 1;

@@ -8,19 +8,19 @@
 //! 15 non-zero valves versus around 60 valves total.
 //!
 //! For each valve we find the distance to its immediate non-zero neighbors. Then we use the
-//! [Floyd Warshall algorithm](https://en.wikipedia.org/wiki/Floyd-Warshall_algorithm) to
+//! [Floyd-Warshall algorithm](https://en.wikipedia.org/wiki/Floyd-Warshall_algorithm) to
 //! find the distance between any two non-zero valves, storing this information in an
 //! [adjacency matrix](https://en.wikipedia.org/wiki/Adjacency_matrix) for fast lookup.
 //!
 //! ## Part One
 //!
-//! The approach is [branch and bound](https://en.wikipedia.org/wiki/Branch_and_bound) enumerating
+//! The approach is [branch and bound](https://en.wikipedia.org/wiki/Branch_and_bound), enumerating
 //! every possible combination combined with a heuristic to prune those combinations in order to
 //! achieve a reasonable running time.
 //!
 //! The heuristic assumes that we can visit all remaining valves in descending order of flow,
 //! taking only the minimum possible time to reach each valve. As this will always be better
-//! than the actual maximum possible we can immediately prune any branch that would still be less
+//! than the actual maximum possible, we can immediately prune any branch that would still be less
 //! than the current high score.
 //!
 //! ## Part Two
@@ -45,7 +45,7 @@ use crate::util::hash::*;
 use crate::util::parse::*;
 
 /// Simplified graph of valves. Valves are stored in descending order of flow so the valve at
-/// index 0 has the highest flow, valve at index 1 the second highest and so on.
+/// index 0 has the highest flow, the valve at index 1 the second highest and so on.
 /// This descending order is used by the heuristic to prune branches.
 ///
 /// * `size` Number of non-zero valves plus 1 for `AA`.
@@ -107,12 +107,12 @@ pub fn parse(input: &str) -> Input {
     let mut distance = vec![u32::MAX; size * size];
 
     // Eliminate zero valves. Assumes that zero valves are "tunnels" with each linking 2 other
-    // valves. For all non-zero valves follows the tunnels to find the distance to each
+    // valves. For all non-zero valves, follows the tunnels to find the distance to each
     // immediate neighbor.
     let indices: FastMap<_, _> = valves.iter().enumerate().map(|(i, v)| (v.name, i)).collect();
 
     for (from, valve) in valves.iter().enumerate().take(size) {
-        // Distance to ourself is zero.
+        // Distance to ourselves is zero.
         distance[from * size + from] = 0;
 
         // Follow "tunnels" of zero valves to our non-zero neighbors.
@@ -252,7 +252,7 @@ fn explore(input: &Input, state: &State, high_score: &mut impl FnMut(usize, u32)
     let State { todo, from, time, pressure } = *state;
     let score = high_score(todo, pressure);
 
-    // Stores the set of unopened valves in a single integer as a bit mask with a 1
+    // Stores the set of unopened valves in a single integer as a bitmask with a 1
     // for each unopened valve. This code iterates over each valve by finding the lowest
     // 1 bit then removing it from the set.
     for to in todo.biterator() {
@@ -269,7 +269,7 @@ fn explore(input: &Input, state: &State, high_score: &mut impl FnMut(usize, u32)
 
         // Pretend that we could visit each remaining unopened valve in descending order
         // of flow taking only the minimum possible time to reach each valve. As this is always
-        // better than the actual graph if we can't beat the high score then we can prune
+        // better than the actual graph, if we can't beat the high score then we can prune
         // this branch right away.
         let heuristic = {
             let mut valves = todo;

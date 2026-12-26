@@ -11,11 +11,11 @@
 //! ```
 //!
 //! In this example it would take 4 steps to simulate the first grain, 3 steps for the second
-//! and so on. More generally it would take `∑n` = `n * (n + 1) / 2` or `O(n²)` complexity for
+//! and so on. More generally, it would take `∑n` = `n * (n + 1) / 2` or `O(n²)` complexity for
 //! the whole pile.
 //!
 //! We instead simulate in `O(n)` complexity by recursively checking each grain's underneath
-//! neighbors until we have a conclusive result then propagating that back up the stack,
+//! neighbors until we have a conclusive result, then propagating that back up the stack,
 //! for example:
 //!
 //! ```none

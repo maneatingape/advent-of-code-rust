@@ -23,7 +23,7 @@
 //!
 //! However, before you rush off to implement the LCM algorithm, it's worth examining the input.
 //! Each monkey's test number is prime, so in this specific case the LCM is simply the product of
-//! all monkey's test numbers.
+//! all monkeys' test numbers.
 //!
 //! For example, if we also need to test modulo 5 then the previous factor of 15 will work for both
 //! 3 and 5.
@@ -39,8 +39,8 @@
 //!
 //! A neat trick is that each item can be treated individually. This allows the processing to be
 //! parallelized over many threads. To speed things up even more, we notice that items form cycles,
-//! repeating the same path through the monkeys. Once we find a cycle for an item, then we short
-//! circuit the calculation early without having to calculate the entire 10,000 rounds.
+//! repeating the same path through the monkeys. Once we find a cycle for an item, then we
+//! short-circuit the calculation early without having to calculate the entire 10,000 rounds.
 //!
 //! [`iter_unsigned`]: ParseExt::iter_unsigned
 use std::array::from_fn;
@@ -127,7 +127,7 @@ impl Mul<usize> for Business {
 }
 
 /// Extract each Monkey's info from the flavor text. With the exception of the lines starting
-/// `Operation` we are only interested in the numbers on each line.
+/// with `Operation`, we are only interested in the numbers on each line.
 pub fn parse(input: &str) -> Input {
     let lines: Vec<_> = input.lines().collect();
 
@@ -192,8 +192,8 @@ pub fn part2(input: &Input) -> usize {
     result.into_iter().flatten().fold(Business::default(), Business::add).level()
 }
 
-/// Play 10,000 rounds adjusting the worry level modulo the product of all the monkey's test values.
-/// Look for cycles in each path so that we don't have to process the entire 10,000 rounds.
+/// Play 10,000 rounds, adjusting the worry level modulo the product of all the monkeys' test
+/// values. Look for cycles in each path so that we don't have to process the entire 10,000 rounds.
 fn play(monkeys: &[Monkey], mut from: usize, mut item: u64) -> Business {
     let product: u64 = monkeys.iter().map(|m| m.test).product();
 
@@ -215,7 +215,7 @@ fn play(monkeys: &[Monkey], mut from: usize, mut item: u64) -> Business {
             round += 1;
             path.push(business);
 
-            // If we have found a cycle, then short circuit and return the final result.
+            // If we have found a cycle, then short-circuit and return the final result.
             if let Some(previous) = seen.insert((to, item), round) {
                 let cycle_width = round - previous;
 
