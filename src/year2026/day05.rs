@@ -1,11 +1,11 @@
 //! # Rhythmic Factory
 //!
-//! Both parts use a [Breadth-first search](https://en.wikipedia.org/wiki/Breadth-first_search)
+//! Both parts use a [breadth-first search](https://en.wikipedia.org/wiki/Breadth-first_search)
 //! to find all possibilities starting from zero. Since numbers are at most 4 digits, we can use a
 //! few tricks to speed things up.
 //!
 //! First, all 10,000 possible before => after values for each button can be precomputed up front.
-//! This may seem inefficient, however by carefully writing the code without branches, the compiler
+//! This may seem inefficient. However, by carefully writing the code without branches, the compiler
 //! can auto-vectorize the code to use SIMD instructions.
 //!
 //! Next, instead of using a [`VecDeque`] for the BFS frontier, we use a fixed-size queue.

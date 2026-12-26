@@ -26,8 +26,8 @@
 //! For every fold, we take the prefix sum at `y`, which is the sum of all numbers less than it. In
 //! this example, we add two extra deltas, which are the prefix sum at 460 and its negative at 508.
 //! This means that the length of the list of numbers starts at 2 and grows linearly by at most 2
-//! for each instruction. `sub` instructions flip both the position and sign of the delta,
-//! for example `acc = 2109 - acc if acc > 1055` would flip `(2000, +1)` to `(110, -1)`.
+//! for each instruction. `sub` instructions flip both the position and sign of the
+//! delta. For example, `acc = 2109 - acc if acc > 1055` would flip `(2000, +1)` to `(110, -1)`.
 //!
 //! The answer to part two is the prefix sum at position 2026 after processing all instructions.
 use crate::util::parse::*;

@@ -1,6 +1,6 @@
 //! # Word Pass
 //!
-//! Each step the password length grows by 1, 2, 3 and so on, which is the
+//! Each step, the password length grows by 1, 2, 3 and so on, which is the
 //! [triangular number sequence](https://en.wikipedia.org/wiki/Triangular_number)
 //! given by the formula `n * (n + 1) / 2`.
 //!
@@ -17,8 +17,8 @@
 //! 12345678901234567890
 //! ```
 //!
-//! Using the [quadratic formula](https://en.wikipedia.org/wiki/Quadratic_formula) this means that
-//! `n = (sqrt(1 + 8 * (i - seed)) - 1)/ 2`. Each step reduces `i` to approximately `√i`
+//! Using the [quadratic formula](https://en.wikipedia.org/wiki/Quadratic_formula), this means that
+//! `n = (sqrt(1 + 8 * (i - seed)) - 1) / 2`. Each step reduces `i` to approximately `√i`
 //! so only about 5 to 6 iterations are needed for each part two character.
 use crate::util::parse::*;
 

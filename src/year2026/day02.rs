@@ -17,7 +17,7 @@
 //! ## Part Two
 //!
 //! To maximize the total length, we first make the observation that the distance 6 between
-//! identical letters is the most that we can do at one step. So we want to group identical
+//! identical letters is the most that we can do in one step. So we want to group identical
 //! letters together and optimize only the order of the groups.
 //!
 //! Next, the optimal group order must be `r` => `v` => `b` => `g` => `y` => `o` so that the first
