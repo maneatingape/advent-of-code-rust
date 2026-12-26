@@ -3,7 +3,7 @@
 //! This is a disguised binary question like the previous [`day 5`].
 //!
 //! We can store each passenger's answers as an implicit set in a `u32` since the cardinality
-//! is only 26. For each yes answer we set a bit, shifting left based on the letter. For example
+//! is only 26. For each yes answer we set a bit, shifting left based on the letter. For example,
 //! `acf` would be represented as `1001010`.
 //!
 //! For part one to find groups where any person answered yes, we reduce the group using
@@ -25,7 +25,7 @@ pub fn parse(input: &str) -> Input {
     let mut part_two = 0;
     let mut check_group = false;
 
-    // End the input with a double newline, to include last group in the total.
+    // End the input with a double newline, to include the last group in the total.
     for ch in input.bytes().chain(*b"\n") {
         match ch {
             b'\n' if check_group => {

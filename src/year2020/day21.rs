@@ -7,6 +7,7 @@
 //!   allergens, as some other food on the line must instead contain the allergen.
 //!
 //! ## Part One
+//!
 //! To find the safe foods we build two sets, then subtract them to find out the remaining possible
 //! allergens. It's important to only subtract the sets at the very end in order to prevent
 //! re-adding a previously excluded allergen. Using `kfcds` from the example:
@@ -21,6 +22,7 @@
 //! Final result is Ø (the empty set).
 //!
 //! ## Part Two
+//!
 //! This is a [constraint satisfaction problem](https://en.wikipedia.org/wiki/Constraint_satisfaction_problem),
 //! similar to [`day 16`]. Using `fvjkl` from the example:
 //!

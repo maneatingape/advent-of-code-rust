@@ -4,7 +4,7 @@
 //! each expression. Parentheses are handled via recursion, so we return either when encountering
 //! the end of the string or a `)` character.
 //!
-//! For part two whenever we encounter the lower priority `*` operator then we *implicitly* insert
+//! For part two whenever we encounter the lower-priority `*` operator, we *implicitly* insert
 //! parentheses around the remaining expression. For example:
 //!
 //! * 1 * 2 * 3 * 4 => 1 * (2 * (3 * (4)))
@@ -56,8 +56,8 @@ pub fn part2(input: &[&str]) -> u64 {
     input.iter().map(|line| helper(&mut line.bytes())).sum()
 }
 
-/// Convenience wrapper around [`Bytes`] iterator. Encountering a `)` is also considered end of
-/// sequence. The expressions are consistently formatted so encountering a space just means
+/// Convenience wrapper around [`Bytes`] iterator. Encountering a `)` is also considered the end of
+/// the sequence. The expressions are consistently formatted so encountering a space just means
 /// skip and return the next character that will always be present.
 fn next(bytes: &mut Bytes<'_>) -> Option<u8> {
     match bytes.next() {

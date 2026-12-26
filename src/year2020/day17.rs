@@ -2,14 +2,14 @@
 //!
 //! Solving this problem reveals an interesting insight that the active cells are very sparse.
 //! Of the total possible volume of the cube formed by the maximum extents in part one, only
-//! roughly 8% is active and of the hypercube from part two only 3% is active for my input.
+//! roughly 8% is active, and of the hypercube from part two only 3% is active for my input.
 //!
 //! To speed things up our high-level strategy will flip from a "pull" model where we check the
 //! surrounding neighbors of each cell, to a "push" model where we update the neighbors of each
 //! active cell instead.
 //!
 //! A `HashSet` is generally a good choice for very sparse infinite grids, however for this
-//! problem we'll pack all dimensions into a single `vec` to achieve a five times increase
+//! problem we'll pack all dimensions into a single `vec` to achieve a fivefold increase
 //! in lookup speed.
 use self::implementation::*;
 use crate::util::grid::*;
@@ -86,7 +86,7 @@ mod implementation {
         let mut active = Vec::with_capacity(5_000);
         let mut candidates = Vec::with_capacity(5_000);
 
-        // To prevent negative array indices offset the starting cells by seven units in each
+        // To prevent negative array indices, offset the starting cells by seven units in each
         // dimension. This allows six for growth, plus one for padding to prevent needing edge
         // checks. Iteration is intentionally column-major, instead of the usual row-major.
         for x in 0..input.width {
@@ -104,7 +104,7 @@ mod implementation {
             for &cube in &active {
                 for &offset in &neighbors {
                     // Earlier we converted the offsets from `i32` to signed `isize`. To achieve
-                    // subtraction for negative indices, we use a `wrapping_add_signed` that
+                    // subtraction for negative indices, we use `wrapping_add_signed`, which
                     // performs [two's complement](https://en.wikipedia.org/wiki/Two%27s_complement) arithmetic.
                     let index = cube.wrapping_add_signed(offset);
                     state[index] += 1;

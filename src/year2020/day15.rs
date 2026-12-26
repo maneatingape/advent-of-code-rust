@@ -48,14 +48,14 @@ fn play(input: &[usize], rounds: usize) -> usize {
             let previous = replace(&mut zeroth, i);
             last = if previous == 0 { 0 } else { i - previous };
         } else if last < THRESHOLD {
-            // Smaller numbers occur frequently so skip previously seen bitset check.
+            // Smaller numbers occur frequently so skip the previously seen bitset check.
             let previous = replace(&mut spoken[last], i as u32) as usize;
             last = if previous == 0 { 0 } else { i - previous };
         } else {
-            // An array of 30 million `u32`s needs 120 MB of memory which exceeds most caches.
-            // Writing and reading to random locations in this large array goes to main memory
+            // An array of 30 million `u32`s needs 120 MB of memory, which exceeds most caches.
+            // Writing and reading to random locations in this large array goes to main memory,
             // which is slow. Store if a number has been seen before in a compact bitset,
-            // needing only a more cache friendly 4 MB.
+            // needing only a more cache-friendly 4 MB.
             let base = last / 64;
             let mask = 1 << (last % 64);
 

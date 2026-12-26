@@ -129,7 +129,8 @@ pub fn part1(input: &[Tile]) -> u64 {
         freq[edge] += 1;
     }
 
-    // Corner tiles have two edges matching no other tile. Any orientation will do, pick the first.
+    // Corner tiles have two edges matching no other tile. Any orientation will do, so pick the
+    // first.
     input
         .iter()
         .filter(|t| freq[t.top[0]] + freq[t.left[0]] + freq[t.bottom[0]] + freq[t.right[0]] == 6)

@@ -2,8 +2,8 @@
 //!
 //! The cups form a [singly linked list](https://en.wikipedia.org/wiki/Linked_list).
 //!
-//! For performance instead of using pointers, we store the cups in a `vec` where an element
-//! at index `i` stores the index of the next cup. For example `cup[1]` points to the first cup
+//! For performance, instead of using pointers, we store the cups in a `vec` where an element
+//! at index `i` stores the index of the next cup. For example, `cup[1]` points to the first cup
 //! after cup one and `cup[cup[1]]` points to the second cup after cup one.
 //!
 //! Notes:

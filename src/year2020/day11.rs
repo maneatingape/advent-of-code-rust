@@ -39,26 +39,24 @@ mod implementation {
     }
 
     pub(super) fn simulate(input: &Grid<u8>, part_two: bool, limit: u8) -> u32 {
-        let mut seats = Vec::new();
+        let seats: Vec<_> = input
+            .points()
+            .filter(|&point| input[point] == SEAT)
+            .map(|point| {
+                // Part one considers only the adjacent square. Part two skips over any
+                // floor until reaching the first visible seat or the edge of the grid.
+                // Non-seats map to the origin, which is never occupied so always adds zero.
+                let neighbors = DIAGONAL.map(|direction| {
+                    let mut next = point + direction;
+                    while part_two && input[next] == FLOOR {
+                        next += direction;
+                    }
+                    if input[next] == SEAT { next } else { ORIGIN }
+                });
 
-        for point in input.points() {
-            if input[point] != SEAT {
-                continue;
-            }
-
-            // Part one considers only the adjacent square. Part two skips over any
-            // floor until reaching the first visible seat or the edge of the grid.
-            // Non-seats map to the origin, which is never occupied so always adds zero.
-            let neighbors = DIAGONAL.map(|direction| {
-                let mut next = point + direction;
-                while part_two && input[next] == FLOOR {
-                    next += direction;
-                }
-                if input[next] == SEAT { next } else { ORIGIN }
-            });
-
-            seats.push(Seat { point, neighbors });
-        }
+                Seat { point, neighbors }
+            })
+            .collect();
 
         let mut current = input.same_size_with(0);
         let mut next = input.same_size_with(0);
