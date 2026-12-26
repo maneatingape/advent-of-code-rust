@@ -10,17 +10,17 @@
 //! ## Part One
 //!
 //! The input contains ids ranging from 2 to 10 digits, so we check for patterns where `k`
-//! is half of `n`, that are `(2, 1)`, `(4, 2)`, `(6, 3)`, `(8, 4)`, and `(10, 5)`.
+//! is half of `n`, that is, `(2, 1)`, `(4, 2)`, `(6, 3)`, `(8, 4)`, and `(10, 5)`.
 //!
 //! ## Part Two
 //!
 //! We also consider the remaining patterns where `n` is evenly divisible by `k`. However, we need
 //! to be careful to avoid double counting. We notice that pattern sets with the same `n` contain
-//! other sets when the second `k` is a factor of the first. For example `(8,4)` contains `(8,2)`,
+//! other sets when the second `k` is a factor of the first. For example, `(8,4)` contains `(8,2)`,
 //! as a number such as 23232323 can be split into either two fours or four twos.
 //! All sets `(n, k)` contain `(n, 1)`, for example 22222222 could be split into four, two or one.
 //!
-//! Our high level approach is then:
+//! Our high-level approach is then:
 //! * Count ids in part one.
 //! * Count the extra ids in part two, subtracting those that overlap.
 //!
@@ -28,7 +28,7 @@
 //!
 //! Let's use a concrete example of `(9,3)`. This range starts at 100100100 and we can generate
 //! the next number in the set by adding 001001001. The step value is given mathematically as
-//! `(10ⁿ - 1) / (10ᵏ - 1)`, that is 999999999 / 999 = 1001001. The start value is then `10ᵏ⁻¹`
+//! `(10ⁿ - 1) / (10ᵏ - 1)`, that is, 999999999 / 999 = 1001001. The start value is then `10ᵏ⁻¹`
 //! times the step (100 × 1001001 = 100100100) and the end value is `10ᵏ - 1` times the step
 //! (999 × 1001001 = 999999999).
 //!

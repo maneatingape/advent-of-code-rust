@@ -2,7 +2,7 @@
 //!
 //! Computes both parts together. Part two left (or negative) turns are easier to handle
 //! if we first "reverse" the dial, then treat it as a right turn. The [`rem_euclid`] method
-//! is a modulo operator that handles negative values. For example `-1.rem_euclid(100)` is 99.
+//! is a modulo operator that handles negative values. For example, `-1.rem_euclid(100)` is 99.
 //!
 //! [`rem_euclid`]: https://doc.rust-lang.org/std/primitive.i32.html#method.rem_euclid
 use crate::util::parse::*;

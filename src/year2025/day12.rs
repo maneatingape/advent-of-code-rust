@@ -46,7 +46,7 @@ pub fn parse(input: &str) -> &str {
     input
 }
 
-/// Count regions that can contain the total number of presents
+/// Count regions that can contain the total number of presents,
 /// each in their own 3x3 space with no overlap.
 pub fn part1(input: &str) -> usize {
     input

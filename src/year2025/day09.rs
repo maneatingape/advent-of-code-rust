@@ -71,7 +71,7 @@ pub fn part2(tiles: &[Tile]) -> u64 {
 
         // Update the descending edges. Since we are scanning from top to bottom, and within each
         // line left to right, when we, starting from outside of the region, hit a corner
-        // tile it is either:
+        // tile, it is either:
         //
         // - The corner of two edges, one going right and one going down. In this case, the
         //   `descending_edges` won't contain the `x` coordinate, and we should "toggle" it on to
@@ -142,12 +142,12 @@ pub fn part2(tiles: &[Tile]) -> u64 {
 /// completing the proof by contradiction.
 ///
 /// The `top_tiles` and `bottom_tiles` are the corner points of this region `R`, built up by
-/// scanning through tiles in either left to right or right to left order.
+/// scanning through tiles in either left-to-right or right-to-left order.
 ///
 /// With just this selection of candidate edge points, the number of points that have to be
 /// compared is already reduced compared to a naive quadratic pairing of all original points.
 /// But exploiting the relationships we just proved above, we can further reduce the comparisons
-/// to O(n log n) by repeatedly picking the mid-point of `top_tiles`, finding which corresponding
+/// to O(n log n) by repeatedly picking the midpoint of `top_tiles`, finding which corresponding
 /// point in `bottom_tiles` forms the best rectangle, and then recursively checking just two of the
 /// four combinations of the sublists remaining on either side of the pivots.
 /// [This post](https://codeforces.com/blog/entry/128350) goes more into the theory.
@@ -266,5 +266,6 @@ fn toggle_value_membership_in_ordered_list(ordered_list: &mut Vec<u32>, value: u
 // Every pair of descending edges in the ordered list, [begin_interval_0, end_interval_0,
 // begin_interval_1, end_interval_1, ...], defines an interval. Finds the one containing `x`.
 fn containing_interval(descending_edges: &[u32], x: u32) -> Option<Interval> {
-    descending_edges.chunks_exact(2).map(|c| Interval::new(c[0], c[1])).find(|i| i.contains(x))
+    let (pairs, _) = descending_edges.as_chunks();
+    pairs.iter().map(|&[l, r]| Interval::new(l, r)).find(|i| i.contains(x))
 }

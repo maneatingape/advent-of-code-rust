@@ -75,10 +75,8 @@ fn worker(boxes: &[Box], iter: ParIter<'_, Box>) -> Vec<Vec<Pair>> {
 
 fn flatten(buckets: &[Vec<Vec<Pair>>]) -> impl Iterator<Item = Pair> {
     (0..BUCKETS).flat_map(move |index| {
-        let mut merged = Vec::new();
-        for result in buckets {
-            merged.extend_from_slice(&result[index]);
-        }
+        let mut merged =
+            buckets.iter().map(|result| result[index].as_slice()).collect::<Vec<_>>().concat();
         merged.sort_unstable_by_key(|&(.., distance)| distance);
         merged
     })

@@ -4,7 +4,7 @@
 //! complexity by first sorting the ranges in ascending order of their start.
 //!
 //! Interestingly, part one is harder than part two. We could check every ID against every range,
-//! however this is slow. It's much faster instead to first sort IDs in ascending order,
+//! but this is slow. It's much faster instead to first sort IDs in ascending order,
 //! then for each range use a [binary search](https://en.wikipedia.org/wiki/Binary_search) to count
 //! the number of IDs that it contains. Rust even provides a handy built-in
 //! [`partition_point`] method on slices that returns the index of the first ID not less than

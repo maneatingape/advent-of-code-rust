@@ -1,8 +1,9 @@
 //! # Laboratories
 //!
-//! Examining the input shows that it consists of a triangular Christmas tree shape with both every
-//! second line and second space blank. Two splitters will never occur immediately next to each
-//! other. This structure speeds up and simplifies the solution, and we compute both parts together.
+//! Examining the input shows that it consists of a triangular Christmas tree shape with every
+//! second line and every second space blank. Two splitters will never occur immediately next to
+//! each other. This structure speeds up and simplifies the solution, and we compute both parts
+//! together.
 //!
 //! The key insight to part two is that we only need the *total count* of paths, not each
 //! separate path. This means that if 2 paths enter a tile from the left and another 2 from the
