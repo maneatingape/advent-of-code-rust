@@ -84,7 +84,7 @@ mod implementation {
         {
             // Calculate the hash.
             let (mut buffer, size) = format_string(&shared.input, n);
-            let mut result = hash(&mut buffer, size);
+            let mut result = hash_fixed(&mut buffer, size);
 
             if shared.part_two {
                 for _ in 0..2016 {
@@ -92,7 +92,7 @@ mod implementation {
                     buffer[8..16].copy_from_slice(&to_ascii(result[1]));
                     buffer[16..24].copy_from_slice(&to_ascii(result[2]));
                     buffer[24..32].copy_from_slice(&to_ascii(result[3]));
-                    result = hash(&mut buffer, 32);
+                    result = hash_fixed(&mut buffer, 32);
                 }
             }
 
@@ -202,7 +202,7 @@ mod implementation {
             // Calculate the hash.
             for i in 0..32 {
                 let (mut buffer, size) = format_string(&shared.input, start + i as u32);
-                let [a, b, c, d] = hash(&mut buffer, size);
+                let [a, b, c, d] = hash_fixed(&mut buffer, size);
 
                 result[0][i] = a;
                 result[1][i] = b;

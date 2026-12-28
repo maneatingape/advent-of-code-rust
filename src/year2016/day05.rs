@@ -77,8 +77,8 @@ fn format_string(prefix: &str, n: u32) -> ([u8; 64], usize) {
     (buffer, size)
 }
 
-fn check_hash(buffer: &mut [u8], size: usize, n: u32, shared: &Shared) {
-    let [result, ..] = hash(buffer, size);
+fn check_hash(buffer: &mut [u8; 64], size: usize, n: u32, shared: &Shared) {
+    let [result, ..] = hash_fixed(buffer, size);
 
     if result & 0xfffff000 == 0 {
         let mut exclusive = shared.mutex.lock().unwrap();

@@ -30,7 +30,7 @@ impl Path {
         self.block[size % 64] = byte;
 
         if size % 64 == 63 {
-            self.state = compress(self.state, &self.block);
+            self.state = compress(self.state, to_words(&self.block));
             self.block = [0; 64];
         }
     }
@@ -117,12 +117,12 @@ mod implementation {
 
             // The message length needs another block if there are less than 8 bytes left.
             if size % 64 >= 56 {
-                state = compress(state, &block);
+                state = compress(state, to_words(&block));
                 block = [0; 64];
             }
 
             block[56..].copy_from_slice(&(8 * size).to_le_bytes());
-            hashes.push(compress(state, &block)[0].to_be());
+            hashes.push(compress(state, to_words(&block))[0].to_be());
         }
     }
 }
@@ -133,7 +133,6 @@ mod implementation {
     use std::simd::prelude::*;
 
     use super::*;
-    use crate::util::md5::simd::compress;
 
     const LANES: usize = 16;
 
