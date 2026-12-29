@@ -4,11 +4,18 @@
 //! Each difference is at least one so zero is used as a special value to indicate numbers not
 //! seen before.
 //!
-//! To speed things up even more, we notice that most large numbers over a certain threshold are
-//! spoken only once. Storing if numbers have been seen before in a compact bitset prevents
-//! expensive reads to main memory and halves the time needed for the solution.
+//! Each number depends on the previous one, so the solution can't be parallelized and execution
+//! time is dominated by memory latency and branch mispredictions. Three things help:
 //!
-//! Zero occurs the most so storing it as a dedicated variable saves another 2% of execution time.
+//! * Most large numbers over a certain threshold are spoken only once. Storing if numbers have been
+//!   seen before in a compact bitset prevents expensive reads to main memory and halves the time
+//!   needed for the solution.
+//! * Zero is spoken only after a new number, so both turns are handled together. This removes the
+//!   check for zero from the main loop and allows the last turn that zero was spoken to be stored
+//!   in a dedicated variable.
+//! * Numbers are always less than the current turn. This means that the bitset is not needed until
+//!   the turn reaches the threshold, so a simpler loop handles the early turns, including the
+//!   special case of zero being spoken for the first time.
 use std::mem::replace;
 
 use crate::util::parse::*;
@@ -30,44 +37,51 @@ pub fn part2(input: &[usize]) -> usize {
 fn play(input: &[usize], rounds: usize) -> usize {
     let (&(mut last), starting) = input.split_last().unwrap();
 
-    let mut zeroth = 0;
+    let mut turn = input.len();
     let mut spoken = vec![0; rounds];
-    let mut seen = vec![0_u64; rounds / 64];
 
     for (&n, i) in starting.iter().zip(1..) {
-        if n == 0 {
-            zeroth = i;
-        } else {
-            spoken[n] = i as u32;
-        }
+        spoken[n] = i;
     }
 
-    for i in input.len()..rounds {
-        if last == 0 {
-            // Handle zero specially as it occurs the most.
-            let previous = replace(&mut zeroth, i);
-            last = if previous == 0 { 0 } else { i - previous };
-        } else if last < THRESHOLD {
-            // Smaller numbers occur frequently so skip the previously seen bitset check.
-            let previous = replace(&mut spoken[last], i as u32) as usize;
-            last = if previous == 0 { 0 } else { i - previous };
-        } else {
-            // An array of 30 million `u32`s needs 120 MB of memory, which exceeds most caches.
-            // Writing and reading to random locations in this large array goes to main memory,
-            // which is slow. Store if a number has been seen before in a compact bitset,
-            // needing only a more cache-friendly 4 MB.
-            let base = last / 64;
-            let mask = 1 << (last % 64);
+    // All numbers are smaller than the threshold during the early turns. Finish on a non-zero
+    // number so that the main loop only encounters zero immediately after a new number.
+    while turn < rounds && (turn < THRESHOLD || last == 0) {
+        let previous = replace(&mut spoken[last], turn as u32) as usize;
+        last = if previous == 0 { 0 } else { turn - previous };
+        turn += 1;
+    }
 
-            if seen[base] & mask == 0 {
-                seen[base] |= mask;
-                spoken[last] = i as u32;
-                last = 0;
-            } else {
-                let previous = replace(&mut spoken[last], i as u32) as usize;
-                last = i - previous;
+    let mut zeroth = spoken[0] as usize;
+    let mut seen = vec![0_u64; rounds / 64];
+
+    while turn < rounds {
+        // An array of 30 million `u32`s needs 120 MB of memory, which exceeds most caches.
+        // Reading from random locations in this large array goes to main memory, which is slow.
+        // Store if a number has been seen before in a compact bitset, needing only a more
+        // cache-friendly 4 MB. Smaller numbers occur frequently so skip the bitset check.
+        let base = last / 64;
+        let mask = 1 << (last % 64);
+
+        let previous = if last < THRESHOLD || seen[base] & mask != 0 {
+            spoken[last] as usize
+        } else {
+            seen[base] |= mask;
+            0
+        };
+        spoken[last] = turn as u32;
+
+        if previous == 0 {
+            // The number is new, so zero is always spoken next.
+            turn += 1;
+            if turn == rounds {
+                return 0;
             }
+            last = turn - replace(&mut zeroth, turn);
+        } else {
+            last = turn - previous;
         }
+        turn += 1;
     }
 
     last
