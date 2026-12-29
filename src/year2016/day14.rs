@@ -1,14 +1,16 @@
 //! # One-Time Pad
 //!
-//! Brute force slog through all possible keys, parallelized as much as possible. An optimization
-//! for part two is a quick method to convert `u32` to 8 ASCII digits.
-use std::collections::{BTreeMap, BTreeSet};
+//! Brute force slog through all possible keys, parallelized as much as possible.
+//! To speed up part one each digit has its own mutex to reduce contention between threads.
+//! An optimization for part two is a quick method to convert `u32` to 8 ASCII digits.
+use std::collections::BTreeSet;
 use std::fmt::NumBuffer;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicU32;
 use std::sync::atomic::Ordering::Relaxed;
 
 use self::implementation::*;
+use crate::util::bitset::*;
 use crate::util::md5::*;
 use crate::util::thread::*;
 
@@ -18,15 +20,15 @@ struct Shared {
     part_two: bool,
     iter: AtomicIter,
     limit: AtomicU32,
-    mutex: Mutex<Exclusive>,
+    digits: [Mutex<Digit>; 16],
+    found: Mutex<BTreeSet<u32>>,
 }
 
-/// Regular data structures need to be protected by a mutex.
+/// Indices of the hashes that contain a sequence of 3 or 5 of the same digit.
 #[derive(Default)]
-struct Exclusive {
-    threes: BTreeMap<u32, u32>,
-    fives: BTreeMap<u32, u32>,
-    found: BTreeSet<u32>,
+struct Digit {
+    threes: BTreeSet<u32>,
+    fives: BTreeSet<u32>,
 }
 
 pub fn parse(input: &str) -> &str {
@@ -51,14 +53,15 @@ fn generate_pad(input: &str, part_two: bool) -> u32 {
         part_two,
         iter: AtomicIter::new(0, step),
         limit: AtomicU32::new(u32::MAX),
-        mutex: Mutex::default(),
+        digits: Default::default(),
+        found: Mutex::default(),
     };
 
     // Use as many cores as possible to parallelize the search.
     spawn(|| worker(&shared));
 
-    let exclusive = shared.mutex.into_inner().unwrap();
-    *exclusive.found.iter().nth(63).unwrap()
+    let found = shared.found.into_inner().unwrap();
+    found.into_iter().nth(63).unwrap()
 }
 
 /// Write the salt and integer index as ASCII characters.
@@ -72,6 +75,38 @@ fn format_string(prefix: &str, n: u32) -> ([u8; 64], usize) {
     buffer[prefix.len()..size].copy_from_slice(digits);
 
     (buffer, size)
+}
+
+/// Match sequences of 3 and 5 digits, each given as a bitmask of digits.
+fn update(shared: &Shared, n: u32, three: u32, five: u32) {
+    // Compare against all 5 digit sequences.
+    for digit in three.biterator() {
+        let Digit { threes, fives } = &mut *shared.digits[digit].lock().unwrap();
+        threes.insert(n);
+
+        if fives.range(n + 1..n + 1001).next().is_some() {
+            add_keys(shared, [n]);
+        }
+    }
+
+    // Compare against all 3 digit sequences.
+    for digit in five.biterator() {
+        let Digit { threes, fives } = &mut *shared.digits[digit].lock().unwrap();
+        fives.insert(n);
+
+        add_keys(shared, threes.range(n.saturating_sub(1000)..n).copied());
+    }
+}
+
+/// A smaller key can still be confirmed by a later five, so once we have at least 64 keys keep
+/// going until 1000 hashes after the current 64th key.
+fn add_keys(shared: &Shared, keys: impl IntoIterator<Item = u32>) {
+    let mut found = shared.found.lock().unwrap();
+    found.extend(keys);
+
+    if let Some(key) = found.iter().nth(63) {
+        shared.limit.store(key + 1000, Relaxed);
+    }
 }
 
 #[cfg(not(feature = "simd"))]
@@ -88,10 +123,9 @@ mod implementation {
 
             if shared.part_two {
                 for _ in 0..2016 {
-                    buffer[0..8].copy_from_slice(&to_ascii(result[0]));
-                    buffer[8..16].copy_from_slice(&to_ascii(result[1]));
-                    buffer[16..24].copy_from_slice(&to_ascii(result[2]));
-                    buffer[24..32].copy_from_slice(&to_ascii(result[3]));
+                    for (chunk, word) in buffer.chunks_exact_mut(8).zip(result) {
+                        chunk.copy_from_slice(&to_ascii(word));
+                    }
                     result = hash_fixed(&mut buffer, 32);
                 }
             }
@@ -104,10 +138,10 @@ mod implementation {
     #[inline]
     fn to_ascii(n: u32) -> [u8; 8] {
         // Spread each nibble into its own byte, for example `1234abcd` becomes `010203040a0b0c0d`.
-        let mut n = u64::from(n);
-        n = ((n << 16) & 0x0000ffff00000000) | (n & 0x000000000000ffff);
-        n = ((n << 8) & 0x00ff000000ff0000) | (n & 0x000000ff000000ff);
-        n = ((n << 4) & 0x0f000f000f000f00) | (n & 0x000f000f000f000f);
+        let n = u64::from(n);
+        let n = (n | (n << 16)) & 0x0000ffff0000ffff;
+        let n = (n | (n << 8)) & 0x00ff00ff00ff00ff;
+        let n = (n | (n << 4)) & 0x0f0f0f0f0f0f0f0f;
 
         // If a digit is 0 to 9 then we need to add `0x30` to convert to an ASCII digit.
         // For digits from 10 to 15 we need to further add `0x27` to convert to lowercase ASCII.
@@ -117,16 +151,12 @@ mod implementation {
         // * Shift this bit to create a mask
         // * Multiply mask by 0x27 to get ASCII conversion offset
         // For example, mask of `010203040a0b0c0d` is `0000000001010101`.
-
         let mask = ((n + 0x0606060606060606) >> 4) & 0x0101010101010101;
-        n = n + 0x3030303030303030 + 0x27 * mask;
-        n.to_be_bytes()
+        (n + 0x3030303030303030 + 0x27 * mask).to_be_bytes()
     }
 
     /// Check for sequences of 3 or 5 consecutive matching digits.
-    fn check(shared: &Shared, n: u32, hash: [u32; 4]) {
-        let [a, b, c, d] = hash;
-
+    fn check(shared: &Shared, n: u32, [a, b, c, d]: [u32; 4]) {
         let mut prev = u32::MAX;
         let mut same = 1;
         let mut three = 0;
@@ -150,37 +180,7 @@ mod implementation {
             }
         }
 
-        if three != 0 || five != 0 {
-            let Exclusive { threes, fives, found } = &mut *shared.mutex.lock().unwrap();
-
-            // Compare against all 5 digit sequences.
-            if three != 0 {
-                threes.insert(n, three);
-
-                for (_, mask) in fives.range(n + 1..n + 1001) {
-                    if three & mask != 0 {
-                        found.insert(n);
-                    }
-                }
-            }
-
-            // Compare against all 3 digit sequences.
-            if five != 0 {
-                fives.insert(n, five);
-
-                for (&index, &mask) in threes.range(n.saturating_sub(1000)..n) {
-                    if five & mask != 0 {
-                        found.insert(index);
-                    }
-                }
-            }
-
-            // A smaller key can still be confirmed by a later five, so once we have at least
-            // 64 keys keep going until 1000 hashes after the current 64th key.
-            if let Some(key) = found.iter().nth(63) {
-                shared.limit.store(key + 1000, Relaxed);
-            }
-        }
+        update(shared, n, three, five);
     }
 }
 
@@ -189,12 +189,13 @@ mod implementation {
     use std::simd::prelude::*;
 
     use super::*;
-    use crate::util::bitset::*;
     use crate::util::md5::simd::hash_words;
+
+    type Vector = Simd<u32, 32>;
 
     /// Use SIMD to compute hashes in parallel in blocks of 32.
     pub(super) fn worker(shared: &Shared) {
-        let mut result = [Simd::splat(0); 4];
+        let mut result = [Vector::splat(0); 4];
 
         while let Some(start) = shared.iter.next()
             && start <= shared.limit.load(Relaxed)
@@ -202,12 +203,10 @@ mod implementation {
             // Calculate the hash.
             for i in 0..32 {
                 let (mut buffer, size) = format_string(&shared.input, start + i as u32);
-                let [a, b, c, d] = hash_fixed(&mut buffer, size);
 
-                result[0][i] = a;
-                result[1][i] = b;
-                result[2][i] = c;
-                result[3][i] = d;
+                for (lanes, word) in result.iter_mut().zip(hash_fixed(&mut buffer, size)) {
+                    lanes[i] = word;
+                }
             }
 
             if shared.part_two {
@@ -230,7 +229,7 @@ mod implementation {
     /// Convert 16 bits to the 4 ASCII hex digits that the next hash reads as a little endian
     /// word, using the same steps as the scalar `to_ascii` in every lane.
     #[inline]
-    fn to_ascii(n: Simd<u32, 32>) -> Simd<u32, 32> {
+    fn to_ascii(n: Vector) -> Vector {
         // Spread each nibble into its own byte, most significant nibble first in memory.
         let n = (n | (n << 8)) & Simd::splat(0x00ff00ff);
         let n = (n | (n << 4)) & Simd::splat(0x0f0f0f0f);
@@ -242,66 +241,30 @@ mod implementation {
 
     /// Check for sequences of 3 or 5 consecutive matching digits.
     #[inline]
-    fn check(shared: &Shared, start: u32, hash: &[Simd<u32, 32>; 4]) {
-        let &[a, b, c, d] = hash;
-
-        let mut prev: Simd<u32, 32> = Simd::splat(u32::MAX);
-        let mut same: Simd<u32, 32> = Simd::splat(1);
-        let mut three: Simd<u32, 32> = Simd::splat(0);
-        let mut five: Simd<u32, 32> = Simd::splat(0);
+    fn check(shared: &Shared, start: u32, &[a, b, c, d]: &[Vector; 4]) {
+        let mut prev = Vector::splat(u32::MAX);
+        let mut same = Vector::splat(1);
+        let mut three = Vector::splat(0);
+        let mut five = Vector::splat(0);
 
         for mut word in [d, c, b, a] {
             for _ in 0..8 {
                 let next = word & Simd::splat(0xf);
-                same = next.simd_eq(prev).select(same + Simd::splat(1), Simd::splat(1));
+                let bit = Simd::splat(1) << next;
 
-                three = same.simd_eq(Simd::splat(3)).select(Simd::splat(1) << next, three);
-                five |= same.simd_eq(Simd::splat(5)).select(Simd::splat(1) << next, Simd::splat(0));
+                same = next.simd_eq(prev).select(same + Simd::splat(1), Simd::splat(1));
+                three = same.simd_eq(Simd::splat(3)).select(bit, three);
+                five |= same.simd_eq(Simd::splat(5)).select(bit, Simd::splat(0));
 
                 word >>= 4;
                 prev = next;
             }
         }
 
-        let three_mask = three.simd_ne(Simd::splat(0)).to_bitmask();
-        let five_mask = five.simd_ne(Simd::splat(0)).to_bitmask();
+        let mask = (three | five).simd_ne(Simd::splat(0)).to_bitmask();
 
-        if three_mask != 0 || five_mask != 0 {
-            let Exclusive { threes, fives, found } = &mut *shared.mutex.lock().unwrap();
-
-            for i in three_mask.biterator() {
-                let three = three[i];
-                let n = start + i as u32;
-
-                // Compare against all 5 digit sequences.
-                threes.insert(n, three);
-
-                for (_, mask) in fives.range(n + 1..n + 1001) {
-                    if three & mask != 0 {
-                        found.insert(n);
-                    }
-                }
-            }
-
-            for i in five_mask.biterator() {
-                let five = five[i];
-                let n = start + i as u32;
-
-                // Compare against all 3 digit sequences.
-                fives.insert(n, five);
-
-                for (&index, &mask) in threes.range(n.saturating_sub(1000)..n) {
-                    if five & mask != 0 {
-                        found.insert(index);
-                    }
-                }
-            }
-
-            // A smaller key can still be confirmed by a later five, so once we have at least
-            // 64 keys keep going until 1000 hashes after the current 64th key.
-            if let Some(key) = found.iter().nth(63) {
-                shared.limit.store(key + 1000, Relaxed);
-            }
+        for i in mask.biterator() {
+            update(shared, start + i as u32, three[i], five[i]);
         }
     }
 }

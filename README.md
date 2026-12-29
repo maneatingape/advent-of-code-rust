@@ -1,7 +1,7 @@
 # Advent of Code [![checks-badge]][checks-link] [![docs-badge]][docs-link]
 
 Blazing fast Rust solutions for every [Advent of Code] puzzle from 2015 to 2026, taking
-**427 milliseconds** to solve all 548 stars. Each solution is carefully optimized for performance
+**426 milliseconds** to solve all 548 stars. Each solution is carefully optimized for performance
 while ensuring the code remains concise, readable, and idiomatic.
 
 ## Features
@@ -79,7 +79,7 @@ Performance is reasonable even on older hardware. For example, a 2011 MacBook Pr
 
 | Year           | [2024](#2024) | [2023](#2023) | [2022](#2022) | [2021](#2021) | [2020](#2020) | [2019](#2019) | [2018](#2018) | [2017](#2017) | [2016](#2016) | [2015](#2015) |
 | -------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| Benchmark (ms) | 4             | 4             | 5             | 7             | 220           | 10            | 30            | 39            | 91            | 13            |
+| Benchmark (ms) | 4             | 4             | 5             | 7             | 220           | 10            | 30            | 39            | 90            | 13            |
 
 ## 2026
 
@@ -394,7 +394,7 @@ Performance is reasonable even on older hardware. For example, a 2011 MacBook Pr
 | 11  | [Radioisotope Thermoelectric Generators](https://adventofcode.com/2016/day/11) | [Source](src/year2016/day11.rs) |              2 |
 | 12  | [Leonardo's Monorail](https://adventofcode.com/2016/day/12)                    | [Source](src/year2016/day12.rs) |              1 |
 | 13  | [A Maze of Twisty Little Cubicles](https://adventofcode.com/2016/day/13)       | [Source](src/year2016/day13.rs) |              2 |
-| 14  | [One-Time Pad](https://adventofcode.com/2016/day/14)                           | [Source](src/year2016/day14.rs) |          58000 |
+| 14  | [One-Time Pad](https://adventofcode.com/2016/day/14)                           | [Source](src/year2016/day14.rs) |          57000 |
 | 15  | [Timing is Everything](https://adventofcode.com/2016/day/15)                   | [Source](src/year2016/day15.rs) |              1 |
 | 16  | [Dragon Checksum](https://adventofcode.com/2016/day/16)                        | [Source](src/year2016/day16.rs) |              1 |
 | 17  | [Two Steps Forward](https://adventofcode.com/2016/day/17)                      | [Source](src/year2016/day17.rs) |           1068 |
