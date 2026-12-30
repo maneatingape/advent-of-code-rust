@@ -1,272 +1,298 @@
 //! # Factory
+//!
+//! Machines have up to 13 buttons, so an unmodified brute force approach is infeasible. We use
+//! [Gaussian elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) to reduce the
+//! problem to a subspace of just the free variables, containing between zero and three dimensions,
+//! then brute force search over the now much smaller solution space.
+//!
+//! ## Part One
+//!
+//! Pressing a button twice has no effect, so all operations are modulo two. This means that each
+//! dimension adds only two possibilities, so there are at most 2⁰, 2¹, 2² or 2³ combinations to
+//! check per machine. Column-style [Hermite normal form](https://en.wikipedia.org/wiki/Hermite_normal_form)
+//! is an integer version of Gaussian elimination that reduces the equations to a particular
+//! solution and between zero and three [basis vectors](https://en.wikipedia.org/wiki/Basis_(linear_algebra)).
+//! Modulo two arithmetic uses bitwise XOR operations for speed.
+//!
+//! ## Part Two
+//!
+//! For part two, the free variables are initially limited to the minimum value of any joltage
+//! that they affect. To speed up the search, as each free variable is assigned a value, it further
+//! limits the valid possible values that the remaining variables can take. This effectively removes
+//! a dimension from the search, since once a single variable is left, it has a linear effect on
+//! cost and we can simply choose the cheapest value.
+//!
+//! For example, labeling the buttons `a` to `f`, from left to right:
+//!
+//! ```none
+//! (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}
+//!
+//! e + f = 3
+//! b + f = 5
+//! c + d + e = 4
+//! a + b + d = 7
+//! ```
+//!
+//! In matrix form:
+//!
+//! ```none
+//!   a  b  c  d  e  f
+//! [ 0  0  0  0  1  1 | 3 ]
+//! [ 0  1  0  0  0  1 | 5 ]
+//! [ 0  0  1  1  1  0 | 4 ]
+//! [ 1  1  0  1  0  0 | 7 ]
+//! ```
+//!
+//! In row echelon form:
+//!
+//! ```none
+//!            v     v Free variables
+//!   a  b  c  d  e  f
+//! [ 1  0  0  1  0 -1 | 2 ]
+//! [ 0  1  0  0  0  1 | 5 ]
+//! [ 0  0  1  1  0 -1 | 1 ]
+//! [ 0  0  0  0  1  1 | 3 ]
+//! ```
+//!
+//! Since all variables must be pressed zero or more times, we know that:
+//!
+//! * `0 <= d <= 4`
+//! * `0 <= f <= 3`
+//!
+//! The total number of button presses is `a + b + c + d + e + f = 11 - d + f`.
+//! For example, if we set `d` to 3, then the presses become `8 + f`.
+//!
+//! Looking at row three, the possible values of `f` are now restricted to
+//! `c + 3 - f = 1 => f = 2 + c => f >= 2`. Combined with the previous limit, this means
+//! `f` is 2 or 3. Since the cost *increases* with `f`, we only need to check 2.
+//!
+//! ## Integer Math
+//!
+//! All operations use integer math only. Since pure Gaussian elimination allows fractional
+//! solutions, answers are checked to make sure the coefficients divide exactly with no remainder.
+//!
+//! ## Breakdown
+//!
+//! For my input, the distribution of free variables was:
+//!
+//! | Free Variables | Machines | % of total |
+//! | --- | --- | --- |
+//! | 0 | 73 | 48% |
+//! | 1 | 38 | 25% |
+//! | 2 | 26 | 17% |
+//! | 3 | 16 | 10% |
+//!
+//! This meant that `73 + 38 = 111 (73%)` of the machines had a direct solution with no brute force
+//! needed, 26 needed a one-dimensional search and only 16 needed a two-dimensional search.
 use std::array::from_fn;
+use std::cmp::Reverse;
 
 use crate::util::bitset::*;
 use crate::util::math::*;
 use crate::util::parse::*;
 
-const MAX_BUTTONS: usize = 14;
-const MAX_JOLTAGES: usize = 11;
+/// Round max supported buttons up to a power of two so that each equation row operation will
+/// auto-vectorize. The last column is the joltage, allowing at most 15 buttons per machine.
+const MAX_BUTTONS: usize = 16;
+const JOLTAGE: usize = MAX_BUTTONS - 1;
+/// Button indices are single digits, allowing at most 10 distinct joltages.
+const MAX_JOLTAGES: usize = 10;
 
 type Column = [i32; MAX_JOLTAGES];
 
-pub struct Machine {
-    lights: u32,
-    buttons: Vec<u32>,
-    joltages: Vec<i32>,
-}
-
-struct Subspace {
-    rank: usize,
-    nullity: usize,
-    lcm: i32,
-    rhs: Column,
-    basis: Vec<Basis>,
-}
-
+/// In addition to the coefficients for each free variable, track its upper limit and how much it
+/// affects the total cost when pressed.
 struct Basis {
     limit: i32,
     cost: i32,
     vs: Column,
 }
 
-pub fn parse(input: &str) -> Vec<Machine> {
-    input.lines().map(parse_machine).collect()
+pub fn parse(input: &str) -> Vec<[&str; 3]> {
+    input
+        .lines()
+        .map(|line| {
+            let (lights, rest) = line.split_once(' ').unwrap();
+            let (buttons, joltages) = rest.rsplit_once(' ').unwrap();
+            [lights, buttons, joltages]
+        })
+        .collect()
 }
 
-pub fn part1(input: &[Machine]) -> u32 {
+pub fn part1(input: &[[&str; 3]]) -> u32 {
     input.iter().map(configure_lights).sum()
 }
 
-pub fn part2(input: &[Machine]) -> i32 {
+pub fn part2(input: &[[&str; 3]]) -> i32 {
     input.iter().map(configure_joltages).sum()
 }
 
-/// Convert light patterns and buttons to bitmasks to speed up part one.
-fn parse_machine(line: &str) -> Machine {
-    let tokens: Vec<_> = line.split_ascii_whitespace().collect();
-    let last = tokens.len() - 1;
-
-    let lights = tokens[0][1..]
-        .bytes()
-        .enumerate()
-        .fold(0, |light, (i, b)| light | (u32::from(b == b'#') << i));
-    let buttons = tokens[1..last]
-        .iter()
-        .map(|token| token.iter_unsigned().fold(0, |button, i: u32| button | (1 << i)))
-        .collect();
-    let joltages = tokens[last].iter_signed().collect();
-
-    Machine { lights, buttons, joltages }
+/// Button indices are always single digits, so parse quickly by only taking every second byte.
+fn digits(button: &str) -> impl Iterator<Item = usize> {
+    let (pairs, _) = button.as_bytes().as_chunks();
+    pairs.iter().map(|&[_, digit]| digit.to_decimal())
 }
 
-/// Check all patterns with one set bit, then patterns with two set bits, and so on,
-/// returning early as soon as we find a match without checking all possible combinations.
-fn configure_lights(machine: &Machine) -> u32 {
-    let Machine { lights, buttons, joltages } = machine;
-    let width = joltages.len();
-    let height = buttons.len();
+/// Pressing a button twice has no effect, so simplify the solution modulo two using column-style
+/// Hermite normal form.
+fn configure_lights([lights, buttons, _]: &[&str; 3]) -> u32 {
+    let width = lights.len() - 2;
+    // Convert lights to a bitmask.
+    let mut lights = lights[1..]
+        .bytes()
+        .enumerate()
+        .fold(0, |lights, (i, b)| lights | (u32::from(b == b'#') << i));
+    // Convert buttons to bitmasks, combining the H and U matrices together into the same row.
+    let mut buttons: Vec<_> = buttons
+        .split_ascii_whitespace()
+        .zip(width..)
+        .map(|(button, i)| digits(button).fold(1 << i, |mask, j| mask | (1 << j)))
+        .collect();
 
-    let mut rank = 0;
-    let mut h = [0; MAX_BUTTONS];
-    let mut u: [u32; MAX_BUTTONS] = from_fn(|row| 1 << row);
+    // Remove pivot rows one at a time so that only the basis vectors remain.
+    for i in 0..width {
+        let mask = 1 << i;
 
-    h[..height].copy_from_slice(buttons);
-
-    for col in 0..width {
-        let mask = 1 << col;
-        let Some(found) = (rank..height).find(|&row| h[row] & mask != 0) else {
-            continue;
-        };
-
-        h.swap(rank, found);
-        u.swap(rank, found);
-
-        for row in 0..height {
-            if row != rank && h[row] & mask != 0 {
-                h[row] ^= h[rank];
-                u[row] ^= u[rank];
-            }
+        if let Some(found) = buttons.iter().position(|button| button & mask != 0) {
+            let pivot = buttons.swap_remove(found);
+            // Include `lights` in the row operations so that it becomes the particular solution.
+            buttons
+                .iter_mut()
+                .chain([&mut lights])
+                .filter(|row| **row & mask != 0)
+                .for_each(|row| *row ^= pivot);
         }
-
-        rank += 1;
     }
 
-    let nullity = height - rank;
-    let particular_solution = (0..rank).fold(0, |particular_solution, row| {
-        let mask = h[row].isolate_lowest_one();
-        particular_solution ^ if lights & mask == 0 { 0 } else { u[row] }
-    });
-
-    (0..1 << nullity)
-        .map(|i| {
-            i.biterator().fold(particular_solution, |presses, j| presses ^ u[rank + j]).count_ones()
-        })
+    // Check each possible combination of zero or one presses of the free variables.
+    (0..1 << buttons.len())
+        .map(|i| i.biterator().fold(lights, |presses, j| presses ^ buttons[j]).count_ones())
         .min()
         .unwrap()
 }
 
-/// Convert the buttons and joltages to simultaneous equations,
-/// then use [Gaussian Elimination](https://en.wikipedia.org/wiki/Gaussian_elimination)
-/// to reduce (the up to 13) dimensions of the full solution space to a (between 0 and 3)
-/// dimensional subspace of only the free variables.
-fn configure_joltages(machine: &Machine) -> i32 {
-    let subspace @ Subspace { rank, nullity, lcm, rhs, .. } = gaussian_elimination(machine);
-    let particular_solution = rhs[..rank].iter().sum();
-
-    if nullity == 0 {
-        particular_solution / lcm
-    } else {
-        let remaining = (1 << subspace.basis.len()) - 1;
-        recurse(&subspace, rhs, remaining, particular_solution).unwrap()
-    }
-}
-
-fn gaussian_elimination(machine: &Machine) -> Subspace {
-    let Machine { buttons, joltages, .. } = machine;
-    let width = buttons.len();
-    let height = joltages.len();
-
+fn configure_joltages([_, buttons, joltages]: &[&str; 3]) -> i32 {
+    // Build the initial matrix.
+    let mut width = 0;
+    let mut height = 0;
+    let mut limits = [i32::MAX; MAX_BUTTONS];
     let mut equations = [[0; MAX_BUTTONS]; MAX_JOLTAGES];
 
-    for row in 0..height {
-        equations[row][width] = joltages[row];
+    for joltage in joltages.iter_signed() {
+        equations[height][JOLTAGE] = joltage;
+        height += 1;
     }
 
-    for col in 0..width {
-        let mut limit = i32::MAX;
-
-        for row in buttons[col].biterator() {
-            equations[row][col] = 1;
-            limit = limit.min(joltages[row]);
+    for button in buttons.split_ascii_whitespace() {
+        for row in digits(button) {
+            equations[row][width] = 1;
+            limits[width] = limits[width].min(equations[row][JOLTAGE]);
         }
-
-        equations[height][col] = limit;
+        width += 1;
     }
 
+    // Gaussian elimination to simplify the search space.
     let mut rank = 0;
     let mut last = width;
 
     while rank < height && rank < last {
-        if let Some(found) = (rank..height)
-            .filter(|&row| equations[row][rank] != 0)
-            .min_by_key(|&row| equations[row][rank].abs())
-        {
+        if let Some(found) = (rank..height).find(|&row| equations[row][rank] != 0) {
             equations.swap(rank, found);
-            let mut pivot = equations[rank][rank];
+            let sign = equations[rank][rank].signum();
+            let pivot = equations[rank].map(|c| sign * c);
 
-            if pivot < 0 {
-                pivot *= -1;
-                equations[rank][rank..=width].iter_mut().for_each(|c| *c *= -1);
-            }
+            for equation in &mut equations[..height] {
+                let coefficient = equation[rank];
 
-            for row in 0..height {
-                let coefficient = equations[row][rank];
-                if row != rank && coefficient != 0 {
-                    for col in 0..equations[row].len() {
-                        equations[row][col] =
-                            pivot * equations[row][col] - coefficient * equations[rank][col];
-                    }
+                if coefficient != 0 {
+                    equation
+                        .iter_mut()
+                        .zip(pivot)
+                        .for_each(|(a, b)| *a = pivot[rank] * *a - coefficient * b);
                 }
             }
 
+            // Restore the pivot row.
+            equations[rank] = pivot;
             rank += 1;
         } else {
+            // Move free variables to the last columns for convenience.
             last -= 1;
-            equations[..=height].iter_mut().for_each(|row| row.swap(rank, last));
+            limits.swap(rank, last);
+            equations.iter_mut().for_each(|row| row.swap(rank, last));
         }
     }
 
-    let lcm = (0..rank).fold(1, |lcm, pivot| lcm.lcm(equations[pivot][pivot]));
+    // Scale each equation so that all pivots are the same.
+    let lcm = (0..rank).map(|i| equations[i][i]).fold(1, i32::lcm);
 
-    for (pivot, equation) in equations[..rank].iter_mut().enumerate() {
-        let q = lcm / equation[pivot];
-        equation[rank..=width].iter_mut().for_each(|c| *c *= q);
+    for (i, equation) in equations[..rank].iter_mut().enumerate() {
+        let scale = lcm / equation[i];
+        equation.iter_mut().for_each(|c| *c *= scale);
     }
 
-    let nullity = width - rank;
-    let rhs = from_fn(|row| equations[row][width]);
-    let basis = Vec::from_fn(nullity, |col| {
-        let limit = equations[height][col + rank];
-        let vs = from_fn(|row| equations[row][rank + col]);
-        let cost = lcm - vs[..rank].iter().sum::<i32>();
+    // Construct basis vectors from free variables.
+    let rhs: Column = from_fn(|row| equations[row][JOLTAGE]);
+    let presses = rhs.iter().sum();
+    let mut basis = Vec::from_fn(width - rank, |i| {
+        let col = rank + i;
+        let limit = limits[col];
+        let vs = from_fn(|row| equations[row][col]);
+        let cost = lcm - vs.iter().sum::<i32>();
         Basis { limit, cost, vs }
     });
 
-    Subspace { rank, nullity, lcm, rhs, basis }
+    // Search the variables that change the number of presses the most first,
+    // as this prunes bad solutions much earlier.
+    basis.sort_unstable_by_key(|b| Reverse(b.cost.abs()));
+    recurse(lcm, &basis, rhs, presses, i32::MAX) / lcm
 }
 
-fn recurse(subspace: &Subspace, mut rhs: Column, remaining: u32, presses: i32) -> Option<i32> {
-    let rank = subspace.rank;
-    let mut temp = rhs;
+/// Search over the free variables, returning the smaller of `best` and the minimum number of
+/// presses found, both scaled by `lcm`.
+fn recurse(lcm: i32, basis: &[Basis], rhs: Column, presses: i32, mut best: i32) -> i32 {
+    // Once all free variables are fixed, the solution is only valid if it consists of integers.
+    let Some((Basis { limit, cost, vs }, remaining)) = basis.split_first() else {
+        let valid = rhs.iter().all(|rhs| rhs % lcm == 0);
+        return if valid { presses } else { best };
+    };
 
-    for i in remaining.biterator() {
-        let free = &subspace.basis[i];
-        for (row, &v) in free.vs[..rank].iter().enumerate() {
-            if v < 0 {
-                temp[row] -= v * free.limit;
-            }
+    // Largest possible value of each equation and largest possible reduction in presses
+    // from the remaining free variables.
+    let mut largest = rhs;
+    let mut reduction = 0;
+
+    for Basis { limit, cost, vs } in remaining {
+        largest.iter_mut().zip(vs).for_each(|(largest, v)| *largest -= v.min(&0) * limit);
+        reduction += cost.min(&0) * limit;
+    }
+
+    // Find the range of values that keeps every equation non-negative.
+    let mut lower = 0;
+    let mut upper = *limit;
+
+    for (largest, &v) in largest.iter().zip(vs) {
+        if v > 0 {
+            upper = upper.min(largest / v);
+        } else if v < 0 {
+            lower = lower.max((largest + v + 1) / v);
         }
     }
 
-    let mut min_value = i32::MAX;
-    let mut min_index = usize::MAX;
-    let mut global_lower = 0;
-    let mut global_upper = 0;
+    // Iterate in order of increasing presses to find good solutions early for pruning.
+    let (start, step) = if *cost >= 0 { (lower, 1) } else { (upper, -1) };
 
-    for i in remaining.biterator() {
-        let free = &subspace.basis[i];
-        let mut lower = 0;
-        let mut upper = free.limit;
+    for i in 0..upper - lower + 1 {
+        let n = start + i * step;
+        let presses = presses + n * cost;
 
-        for (&v, &rhs) in free.vs[..rank].iter().zip(&temp) {
-            if v > 0 {
-                upper = upper.min(rhs / v);
-            }
-            if v < 0 {
-                let rhs = rhs + v * free.limit;
-                lower = lower.max((rhs + v + 1) / v);
-            }
+        if presses + reduction >= best {
+            break;
         }
 
-        let size = upper - lower + 1;
-        if 0 < size && size < min_value {
-            min_value = size;
-            min_index = i;
-            global_lower = lower;
-            global_upper = upper;
-        }
+        let rhs = from_fn(|row| rhs[row] - n * vs[row]);
+        best = recurse(lcm, remaining, rhs, presses, best);
     }
 
-    if min_index == usize::MAX {
-        return None;
-    }
-
-    let remaining = remaining ^ (1 << min_index);
-    let lower = global_lower;
-    let upper = global_upper;
-    let Basis { cost, vs, .. } = &subspace.basis[min_index];
-    let cost = *cost;
-    let lcm = subspace.lcm;
-
-    if remaining != 0 {
-        rhs[..rank].iter_mut().zip(vs).for_each(|(rhs, v)| *rhs -= (lower - 1) * v);
-
-        (lower..upper + 1)
-            .filter_map(|n| {
-                rhs[..rank].iter_mut().zip(vs).for_each(|(rhs, v)| *rhs -= v);
-                recurse(subspace, rhs, remaining, presses + n * cost)
-            })
-            .min()
-    } else if cost >= 0 {
-        (lower..upper + 1).find_map(|n| {
-            let total = (presses + n * cost) / lcm;
-            rhs[..rank].iter().zip(vs).all(|(rhs, v)| (rhs - n * v) % lcm == 0).then_some(total)
-        })
-    } else {
-        (lower..upper + 1).rev().find_map(|n| {
-            let total = (presses + n * cost) / lcm;
-            rhs[..rank].iter().zip(vs).all(|(rhs, v)| (rhs - n * v) % lcm == 0).then_some(total)
-        })
-    }
+    best
 }

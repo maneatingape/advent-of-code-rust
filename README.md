@@ -115,7 +115,7 @@ Performance is reasonable even on older hardware. For example, a 2011 MacBook Pr
 | 7   | [Laboratories](https://adventofcode.com/2025/day/7)         | [Source](src/year2025/day07.rs) |              5 |
 | 8   | [Playground](https://adventofcode.com/2025/day/8)           | [Source](src/year2025/day08.rs) |            432 |
 | 9   | [Movie Theater](https://adventofcode.com/2025/day/9)        | [Source](src/year2025/day09.rs) |             40 |
-| 10  | [Factory](https://adventofcode.com/2025/day/10)             | [Source](src/year2025/day10.rs) |            194 |
+| 10  | [Factory](https://adventofcode.com/2025/day/10)             | [Source](src/year2025/day10.rs) |             75 |
 | 11  | [Reactor](https://adventofcode.com/2025/day/11)             | [Source](src/year2025/day11.rs) |             59 |
 | 12  | [Christmas Tree Farm](https://adventofcode.com/2025/day/12) | [Source](src/year2025/day12.rs) |             25 |
 
