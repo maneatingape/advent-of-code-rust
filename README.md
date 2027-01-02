@@ -67,7 +67,7 @@ Improvements to solutions are always appreciated. Please see the
 ## Performance
 
 Benchmarks are measured using the built-in `cargo bench` tool run on an [Apple M2 Max][apple-link].
-Interestingly, 87% of the total time is spent on just 9 solutions.
+Interestingly, 89% of the total time is spent on just 10 solutions.
 Performance is reasonable even on older hardware. For example, a 2011 MacBook Pro with an
 [Intel i7-2720QM][intel-link] processor takes 3.6 seconds to run the same 274 solutions.
 

@@ -3,7 +3,7 @@
 pie
     title Year 2020 benchmark time by % of total
     "Day 23" : 110000
-    "Day 15" : 104000
+    "Day 15" : 95000
     "Others" : 7912
 -->
 <svg
@@ -38,30 +38,30 @@ text {
         <g>
             <circle r="186" class="pieOuterCircle" />
             <path
-                d="M0,-185A185,185,0,0,1,5.007,184.932L0,0Z"
+                d="M0,-185A185,185,0,1,1,-19.313,183.989L0,0Z"
                 fill="#7cb5ec"
                 class="pieCircle"
             />
             <path
-                d="M5.007,184.932A185,185,0,0,1,-41.098,-180.377L0,0Z"
+                d="M-19.313,183.989A185,185,0,0,1,-42.804,-179.98L0,0Z"
                 fill="#90ed7d"
                 class="pieCircle"
             />
             <path
-                d="M-41.098,-180.377A185,185,0,0,1,0,-185L0,0Z"
+                d="M-42.804,-179.98A185,185,0,0,1,0,-185L0,0Z"
                 fill="#c6cdd5"
                 class="pieCircle"
             />
             <text
-                transform="translate(138.73729278664504,-1.8777886549686391)"
+                transform="translate(138.5603333734905,7.252345512120619)"
                 class="slice"
-            >50%</text>
+            >52%</text>
             <text
-                transform="translate(-137.6580014965855,17.373460333683013)"
+                transform="translate(-138.4619171671667,8.936441931365577)"
                 class="slice"
-            >47%</text>
+            >45%</text>
             <text
-                transform="translate(-15.508859240038896,-137.8805199622944)"
+                transform="translate(-16.161513778376804,-137.8055440553512)"
                 class="slice"
             >4%</text>
         </g>

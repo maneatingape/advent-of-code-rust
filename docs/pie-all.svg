@@ -2,12 +2,12 @@
 %%{init: {"themeVariables": { "pie1": "#7cb5ec", "pie2": "#90ed7d", "pie3": "#f7a35c", "pie4": "#e4d354", "pie5": "#c6cdd5", "pie6": "#e4c4fb", "pie7": "#91e8e1", "pie8": "#f15c80"}}}%%
 pie
     title Each year benchmark time by % of total
-    "Year 2020" : 220
-    "Year 2016" : 91
+    "Year 2020" : 212
+    "Year 2016" : 86
     "Year 2017" : 39
     "Year 2018" : 30
     "Years 2021 - 2026" : 24
-    "Year 2015" : 13
+    "Year 2015" : 11
     "Year 2019" : 10
 -->
 <svg
@@ -42,66 +42,66 @@ text {
         <g>
             <circle r="186" class="pieOuterCircle" />
             <path
-                d="M0,-185A185,185,0,1,1,-17.667,184.154L0,0Z"
+                d="M0,-185A185,185,0,1,1,-16.904,184.226L0,0Z"
                 fill="#7cb5ec"
                 class="pieCircle"
             />
             <path
-                d="M-17.667,184.154A185,185,0,0,1,-183.289,25.103L0,0Z"
+                d="M-16.904,184.226A185,185,0,0,1,-182.403,30.889L0,0Z"
                 fill="#90ed7d"
                 class="pieCircle"
             />
             <path
-                d="M-183.289,25.103A185,185,0,0,1,-167.555,-78.424L0,0Z"
+                d="M-182.403,30.889A185,185,0,0,1,-168.388,-76.618L0,0Z"
                 fill="#f7a35c"
                 class="pieCircle"
             />
             <path
-                d="M-167.555,-78.424A185,185,0,0,1,-117.986,-142.493L0,0Z"
+                d="M-168.388,-76.618A185,185,0,0,1,-117.226,-143.119L0,0Z"
                 fill="#e4d354"
                 class="pieCircle"
             />
             <path
-                d="M-117.986,-142.493A185,185,0,0,1,-61.423,-174.506L0,0Z"
+                d="M-117.226,-143.119A185,185,0,0,1,-58.24,-175.593L0,0Z"
                 fill="#c6cdd5"
                 class="pieCircle"
             />
             <path
-                d="M-61.423,-174.506A185,185,0,0,1,-27.124,-183.001L0,0Z"
+                d="M-58.24,-175.593A185,185,0,0,1,-28.104,-182.853L0,0Z"
                 fill="#e4c4fb"
                 class="pieCircle"
             />
             <path
-                d="M-27.124,-183.001A185,185,0,0,1,0,-185L0,0Z"
+                d="M-28.104,-182.853A185,185,0,0,1,0,-185L0,0Z"
                 fill="#91e8e1"
                 class="pieCircle"
             />
             <text
-                transform="translate(138.5913679513258,6.632889971967206)"
+                transform="translate(138.60481055204,6.345785359835208)"
                 class="slice"
-            >52%</text>
+            >51%</text>
             <text
-                transform="translate(-96.10606480461819,100.0759052308323)"
+                transform="translate(-94.30007878693978,101.7794558876051)"
                 class="slice"
             >21%</text>
             <text
-                transform="translate(-137.17481610161948,-20.84783747746708)"
+                transform="translate(-137.5858795371286,-17.935669822862398)"
                 class="slice"
             >9%</text>
             <text
-                transform="translate(-109.74028713242208,-84.90366234794324)"
+                transform="translate(-109.97034217308818,-84.60547465934994)"
                 class="slice"
             >7%</text>
             <text
-                transform="translate(-68.34104442859869,-120.75207719293402)"
+                transform="translate(-66.91748043419214,-121.54675360674801)"
                 class="slice"
             >6%</text>
             <text
-                transform="translate(-33.35751482494,-134.68050603076864)"
+                transform="translate(-32.49341154146979,-134.89158871626012)"
                 class="slice"
             >3%</text>
             <text
-                transform="translate(-10.19912952880509,-138.3746373323329)"
+                transform="translate(-10.569749776965041,-138.34682103197147)"
                 class="slice"
             >2%</text>
         </g>
