@@ -31,8 +31,8 @@ pub fn parse(input: &str) -> Vec<u32> {
 
     // Handle the first 999 numbers specially as the number of digits varies.
     for n in 1..1000 {
-        let (mut buffer, size) = format_string(&shared.prefix, n);
-        check_hash(&mut buffer, size, n, &shared);
+        let (mut block, size) = format_string(&shared.prefix, n);
+        check_hash(&mut block, size, n, &shared);
     }
 
     // Use as many cores as possible to parallelize the remaining search.
@@ -65,20 +65,21 @@ pub fn part2(input: &[u32]) -> String {
     format!("{password:08x}")
 }
 
-fn format_string(prefix: &str, n: u32) -> ([u8; 64], usize) {
+fn format_string(prefix: &str, n: u32) -> ([u32; 16], usize) {
     let mut number = NumBuffer::new();
     let digits = n.format_into(&mut number).as_bytes();
     let size = prefix.len() + digits.len();
 
-    let mut buffer = [0; 64];
-    buffer[..prefix.len()].copy_from_slice(prefix.as_bytes());
-    buffer[prefix.len()..size].copy_from_slice(digits);
+    let mut block = [0; 16];
+    for (i, &byte) in prefix.as_bytes().iter().chain(digits).enumerate() {
+        block[i / 4] |= u32::from(byte) << (8 * (i % 4));
+    }
 
-    (buffer, size)
+    (block, size)
 }
 
-fn check_hash(buffer: &mut [u8; 64], size: usize, n: u32, shared: &Shared) {
-    let [result, ..] = hash_fixed(buffer, size);
+fn check_hash(block: &mut [u32; 16], size: usize, n: u32, shared: &Shared) {
+    let [result, ..] = hash_fixed(block, size);
 
     if result & 0xfffff000 == 0 {
         let mut exclusive = shared.mutex.lock().unwrap();
@@ -98,15 +99,19 @@ mod implementation {
 
     pub(super) fn worker(shared: &Shared) {
         while let Some(offset) = shared.iter.next() {
-            let (mut buffer, size) = format_string(&shared.prefix, offset);
+            let (prefix, size) = format_string(&shared.prefix, offset);
 
             for n in 0..1000 {
-                // Format macro is very slow, so update digits directly.
-                buffer[size - 3] = b'0' + (n / 100) as u8;
-                buffer[size - 2] = b'0' + ((n / 10) % 10) as u8;
-                buffer[size - 1] = b'0' + (n % 10) as u8;
+                let mut block = prefix;
 
-                check_hash(&mut buffer, size, offset + n, shared);
+                // Format macro is very slow, so update digits directly. The last three digits of
+                // the prefix are always ASCII zero `0x30`, so bitwise OR is the same as addition.
+                for (i, digit) in [n / 100, (n / 10) % 10, n % 10].into_iter().enumerate() {
+                    let index = size - 3 + i;
+                    block[index / 4] |= digit << (8 * (index % 4));
+                }
+
+                check_hash(&mut block, size, offset + n, shared);
             }
         }
     }
@@ -114,42 +119,50 @@ mod implementation {
 
 #[cfg(feature = "simd")]
 mod implementation {
+    use std::array::from_fn;
     use std::simd::prelude::*;
 
     use super::*;
     use crate::util::bitset::*;
-    use crate::util::md5::simd::hash_fixed;
 
     pub(super) fn worker(shared: &Shared) {
         while let Some(start) = shared.iter.next() {
             let (prefix, size) = format_string(&shared.prefix, start);
-            let buffers = &mut [prefix; 32];
+            let block = &mut prefix.map(Simd::<u32, 32>::splat);
 
             for offset in (0..992).step_by(32) {
-                check_hash_simd(buffers, size, start, offset, shared);
+                check_hash_simd(block, prefix, size, start, offset, shared);
             }
 
-            let buffers = &mut [prefix; 8];
-            check_hash_simd(buffers, size, start, 992, shared);
+            let block = &mut prefix.map(Simd::<u32, 8>::splat);
+            check_hash_simd(block, prefix, size, start, 992, shared);
         }
     }
 
     fn check_hash_simd<const N: usize>(
-        buffers: &mut [[u8; 64]; N],
+        block: &mut [Simd<u32, N>; 16],
+        prefix: [u32; 16],
         size: usize,
         start: u32,
         offset: u32,
         shared: &Shared,
     ) {
-        // Format macro is very slow, so update digits directly.
-        for (i, buffer) in buffers.iter_mut().enumerate() {
-            let n = offset + i as u32;
-            buffer[size - 3] = b'0' + (n / 100) as u8;
-            buffer[size - 2] = b'0' + ((n / 10) % 10) as u8;
-            buffer[size - 1] = b'0' + (n % 10) as u8;
+        // Restore the words that contain the last three digits. The other words stay the same.
+        for index in [(size - 3) / 4, (size - 1) / 4] {
+            block[index] = Simd::splat(prefix[index]);
         }
 
-        let [result, ..] = hash_fixed(buffers, size);
+        // Format macro is very slow, so update digits directly. The last three digits of the
+        // prefix are always ASCII zero `0x30`, so bitwise OR is the same as addition.
+        let n: [u32; N] = from_fn(|i| offset + i as u32);
+        let digits = [n.map(|n| n / 100), n.map(|n| (n / 10) % 10), n.map(|n| n % 10)];
+
+        for (i, digit) in digits.into_iter().enumerate() {
+            let index = size - 3 + i;
+            block[index / 4] |= Simd::from_array(digit) << (8 * (index % 4)) as u32;
+        }
+
+        let [result, ..] = hash_fixed(block, size);
         let bitmask = (result & Simd::splat(0xfffff000)).simd_eq(Simd::splat(0)).to_bitmask();
 
         if bitmask != 0 {

@@ -65,16 +65,17 @@ fn generate_pad(input: &str, part_two: bool) -> u32 {
 }
 
 /// Write the salt and integer index as ASCII characters.
-fn format_string(prefix: &str, n: u32) -> ([u8; 64], usize) {
+fn format_string(prefix: &str, n: u32) -> ([u32; 16], usize) {
     let mut number = NumBuffer::new();
     let digits = n.format_into(&mut number).as_bytes();
     let size = prefix.len() + digits.len();
 
-    let mut buffer = [0; 64];
-    buffer[..prefix.len()].copy_from_slice(prefix.as_bytes());
-    buffer[prefix.len()..size].copy_from_slice(digits);
+    let mut block = [0; 16];
+    for (i, &byte) in prefix.as_bytes().iter().chain(digits).enumerate() {
+        block[i / 4] |= u32::from(byte) << (8 * (i % 4));
+    }
 
-    (buffer, size)
+    (block, size)
 }
 
 /// Match sequences of 3 and 5 digits, each given as a bitmask of digits.
@@ -118,15 +119,17 @@ mod implementation {
             && n <= shared.limit.load(Relaxed)
         {
             // Calculate the hash.
-            let (mut buffer, size) = format_string(&shared.input, n);
-            let mut result = hash_fixed(&mut buffer, size);
+            let (mut block, size) = format_string(&shared.input, n);
+            let mut result = hash_fixed(&mut block, size);
 
             if shared.part_two {
+                let mut block = [0; 16];
+
                 for _ in 0..2016 {
-                    for (chunk, word) in buffer.chunks_exact_mut(8).zip(result) {
-                        chunk.copy_from_slice(&to_ascii(word));
+                    for (i, word) in result.into_iter().enumerate() {
+                        [block[2 * i], block[2 * i + 1]] = to_ascii(word);
                     }
-                    result = hash_fixed(&mut buffer, 32);
+                    result = hash_fixed(&mut block, 32);
                 }
             }
 
@@ -134,9 +137,9 @@ mod implementation {
         }
     }
 
-    /// Quickly convert a `u32` to an array of 8 ASCII values.
+    /// Quickly convert a `u32` to 8 ASCII values, split into 2 little-endian words.
     #[inline]
-    fn to_ascii(n: u32) -> [u8; 8] {
+    fn to_ascii(n: u32) -> [u32; 2] {
         // Spread each nibble into its own byte, for example `1234abcd` becomes `010203040a0b0c0d`.
         let n = u64::from(n);
         let n = (n | (n << 16)) & 0x0000ffff0000ffff;
@@ -152,7 +155,8 @@ mod implementation {
         // * Multiply mask by 0x27 to get ASCII conversion offset
         // For example, mask of `010203040a0b0c0d` is `0000000001010101`.
         let mask = ((n + 0x0606060606060606) >> 4) & 0x0101010101010101;
-        (n + 0x3030303030303030 + 0x27 * mask).to_be_bytes()
+        let ascii = (n + 0x3030303030303030 + 0x27 * mask).swap_bytes();
+        [ascii as u32, (ascii >> 32) as u32]
     }
 
     /// Check for sequences of 3 or 5 consecutive matching digits.
@@ -189,7 +193,6 @@ mod implementation {
     use std::simd::prelude::*;
 
     use super::*;
-    use crate::util::md5::simd::hash_words;
 
     type Vector = Simd<u32, 32>;
 
@@ -202,9 +205,9 @@ mod implementation {
         {
             // Calculate the hash.
             for i in 0..32 {
-                let (mut buffer, size) = format_string(&shared.input, start + i as u32);
+                let (mut block, size) = format_string(&shared.input, start + i as u32);
 
-                for (lanes, word) in result.iter_mut().zip(hash_fixed(&mut buffer, size)) {
+                for (lanes, word) in result.iter_mut().zip(hash_fixed(&mut block, size)) {
                     lanes[i] = word;
                 }
             }
@@ -218,7 +221,7 @@ mod implementation {
                         words[2 * i] = to_ascii(result[i] >> 16);
                         words[2 * i + 1] = to_ascii(result[i] & Simd::splat(0xffff));
                     }
-                    result = hash_words(words, 32);
+                    result = hash_fixed(&mut words, 32);
                 }
             }
 

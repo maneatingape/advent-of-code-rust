@@ -1,9 +1,9 @@
 //! MD5 hash algorithm.
 //!
-//! Computes a 128-bit [MD5 hash](https://en.wikipedia.org/wiki/MD5) for a slice of `u8`.
-//! The hash is returned as a tuple of four `u32` values.
+//! Computes a 128-bit [MD5 hash](https://en.wikipedia.org/wiki/MD5) for blocks of 64 bytes, each
+//! split into 16 little-endian `u32` words. The hash is returned as an array of four `u32` values.
 //!
-//! The slice is modified in place and must be a multiple of 64 bytes long with at least 9 bytes
+//! Messages that fit in a single block must be at most 55 bytes long, to leave at least 9 bytes
 //! spare for the MD5 padding.
 //!
 //! To maximize speed, the loop for each of the four rounds used to create the hash is unrolled and
@@ -12,7 +12,6 @@
 //!
 //! An optional SIMD variant that computes multiple hashes in parallel is also implemented. Both
 //! variants share the same code, using the [`Word`] trait to abstract over `u32` and `Simd<u32, N>`.
-use std::array::from_fn;
 use std::ops::*;
 
 /// State of the hash before the first block.
@@ -28,6 +27,8 @@ pub trait Word:
     fn wrapping_add(self, rhs: Self) -> Self;
     #[must_use]
     fn rotate_left(self, n: u32) -> Self;
+    #[must_use]
+    fn reverse_bytes(self) -> Self;
 }
 
 impl Word for u32 {
@@ -45,27 +46,23 @@ impl Word for u32 {
     fn rotate_left(self, n: u32) -> Self {
         self.rotate_left(n)
     }
+
+    #[inline]
+    fn reverse_bytes(self) -> Self {
+        self.swap_bytes()
+    }
 }
 
+/// Hashes a single block of `size` bytes, split into its 16 little-endian words. Bytes after the
+/// message must be zero, as the padding bit and length are added in place. The block can be reused
+/// for another message of the same size.
 #[inline]
 #[must_use]
-pub fn hash_fixed(buffer: &mut [u8; 64], size: usize) -> [u32; 4] {
-    let end = buffer.len() - 8;
-    let bits = size * 8;
+pub fn hash_fixed<T: Word>(block: &mut [T; 16], size: usize) -> [T; 4] {
+    block[size / 4] = block[size / 4] | T::splat(0x80 << (8 * (size % 4)));
+    block[14] = T::splat(8 * size as u32);
 
-    buffer[size] = 0x80;
-    buffer[end..].copy_from_slice(&bits.to_le_bytes());
-
-    let (blocks, _) = buffer.as_chunks();
-    blocks.iter().fold(INITIAL, |state, block| compress(state, to_words(block))).map(u32::to_be)
-}
-
-/// Splits a block of 64 bytes into its 16 little-endian words.
-#[inline]
-#[must_use]
-pub fn to_words(block: &[u8; 64]) -> [u32; 16] {
-    let (words, _) = block.as_chunks();
-    from_fn(|i| u32::from_le_bytes(words[i]))
+    compress(INITIAL.map(T::splat), *block).map(T::reverse_bytes)
 }
 
 /// Adds a single block, split into its 16 little-endian words, to the state.
@@ -177,7 +174,6 @@ fn common<T: Word>(f: T, a: T, b: T, m: T, s: u32, k: u32) -> T {
 
 #[cfg(feature = "simd")]
 pub mod simd {
-    use std::array::from_fn;
     use std::simd::prelude::*;
 
     use super::*;
@@ -197,35 +193,10 @@ pub mod simd {
         fn rotate_left(self, n: u32) -> Self {
             (self << n) | (self >> (32 - n))
         }
-    }
 
-    #[inline]
-    #[must_use]
-    pub fn hash_fixed<const N: usize>(buffers: &[[u8; 64]; N], size: usize) -> [Simd<u32, N>; 4] {
-        hash_words(from_fn(|i| to_words(buffers, 4 * i, size)), size)
-    }
-
-    /// Hashes a single block of `size` bytes that is already split into its 16 little-endian
-    /// words. Bytes after the message must be zero, as the padding bit and length are added here.
-    #[inline]
-    #[must_use]
-    pub fn hash_words<const N: usize>(mut m: [Simd<u32, N>; 16], size: usize) -> [Simd<u32, N>; 4] {
-        // Assume all buffers are the same size.
-        m[size / 4] |= Simd::splat(0x80 << (8 * (size % 4)));
-        m[14] = Simd::splat(size as u32 * 8);
-
-        compress(INITIAL.map(Simd::splat), m).map(SimdUint::swap_bytes)
-    }
-
-    #[inline]
-    fn to_words<const N: usize>(buffers: &[[u8; 64]; N], i: usize, size: usize) -> Simd<u32, N> {
-        if i > size {
-            Simd::splat(0)
-        } else {
-            Simd::from_array(from_fn(|lane| {
-                let slice = &buffers[lane][i..i + 4];
-                u32::from_le_bytes(slice.try_into().unwrap())
-            }))
+        #[inline]
+        fn reverse_bytes(self) -> Self {
+            self.swap_bytes()
         }
     }
 }
