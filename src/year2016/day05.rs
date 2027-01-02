@@ -4,6 +4,7 @@
 //! possible in parallel in blocks of 1000 at a time.
 //!
 //! [`Year 2015 Day 4`]: crate::year2015::day04
+use std::array::from_fn;
 use std::fmt::NumBuffer;
 use std::sync::Mutex;
 
@@ -13,6 +14,7 @@ use crate::util::thread::*;
 
 struct Shared {
     prefix: String,
+    digits: [u32; 1000],
     iter: AtomicIter,
     mutex: Mutex<Exclusive>,
 }
@@ -25,6 +27,7 @@ struct Exclusive {
 pub fn parse(input: &str) -> Vec<u32> {
     let shared = Shared {
         prefix: input.trim().to_owned(),
+        digits: from_fn(to_digits),
         iter: AtomicIter::new(1000, 1000),
         mutex: Mutex::new(Exclusive { found: Vec::new(), mask: 0 }),
     };
@@ -78,6 +81,12 @@ fn format_string(prefix: &str, n: u32) -> ([u32; 16], usize) {
     (block, size)
 }
 
+/// Pack a number less than 1000 as three ASCII digits into the low bytes of a little-endian word.
+fn to_digits(n: usize) -> u32 {
+    let [hundreds, tens, ones] = [n / 100, (n / 10) % 10, n % 10].map(|digit| digit as u32);
+    0x303030 | hundreds | (tens << 8) | (ones << 16)
+}
+
 fn check_hash(block: &mut [u32; 16], size: usize, n: u32, shared: &Shared) {
     let [result, ..] = hash_fixed(block, size);
 
@@ -101,15 +110,17 @@ mod implementation {
         while let Some(offset) = shared.iter.next() {
             let (prefix, size) = format_string(&shared.prefix, offset);
 
-            for n in 0..1000 {
+            let index = (size - 3) / 4;
+            let shift = 8 * ((size - 3) % 4);
+
+            for (n, &digits) in (0..).zip(&shared.digits) {
                 let mut block = prefix;
 
-                // Format macro is very slow, so update digits directly. The last three digits of
-                // the prefix are always ASCII zero `0x30`, so bitwise OR is the same as addition.
-                for (i, digit) in [n / 100, (n / 10) % 10, n % 10].into_iter().enumerate() {
-                    let index = size - 3 + i;
-                    block[index / 4] |= digit << (8 * (index % 4));
-                }
+                // Format macro is very slow, so copy digits directly. The last three digits of the
+                // prefix are always ASCII zero `0x30`, so can be replaced using bitwise OR. Digits
+                // that don't fit in the first word spill over to the next word.
+                block[index] |= digits << shift;
+                block[index + 1] |= (digits >> 8) >> (24 - shift);
 
                 check_hash(&mut block, size, offset + n, shared);
             }
@@ -119,7 +130,6 @@ mod implementation {
 
 #[cfg(feature = "simd")]
 mod implementation {
-    use std::array::from_fn;
     use std::simd::prelude::*;
 
     use super::*;
@@ -147,20 +157,15 @@ mod implementation {
         offset: u32,
         shared: &Shared,
     ) {
-        // Restore the words that contain the last three digits. The other words stay the same.
-        for index in [(size - 3) / 4, (size - 1) / 4] {
-            block[index] = Simd::splat(prefix[index]);
-        }
+        let index = (size - 3) / 4;
+        let shift = 8 * ((size - 3) % 4) as u32;
+        let digits = Simd::from_slice(&shared.digits[offset as usize..]);
 
-        // Format macro is very slow, so update digits directly. The last three digits of the
-        // prefix are always ASCII zero `0x30`, so bitwise OR is the same as addition.
-        let n: [u32; N] = from_fn(|i| offset + i as u32);
-        let digits = [n.map(|n| n / 100), n.map(|n| (n / 10) % 10), n.map(|n| n % 10)];
-
-        for (i, digit) in digits.into_iter().enumerate() {
-            let index = size - 3 + i;
-            block[index / 4] |= Simd::from_array(digit) << (8 * (index % 4)) as u32;
-        }
+        // Format macro is very slow, so copy digits directly. The last three digits of the prefix
+        // are always ASCII zero `0x30`, so can be replaced using bitwise OR. Digits that don't fit
+        // in the first word spill over to the next word. The other words stay the same.
+        block[index] = Simd::splat(prefix[index]) | (digits << shift);
+        block[index + 1] = Simd::splat(prefix[index + 1]) | ((digits >> 8) >> (24 - shift));
 
         let [result, ..] = hash_fixed(block, size);
         let bitmask = (result & Simd::splat(0xfffff000)).simd_eq(Simd::splat(0)).to_bitmask();

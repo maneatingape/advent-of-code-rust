@@ -1,7 +1,7 @@
 # Advent of Code [![checks-badge]][checks-link] [![docs-badge]][docs-link]
 
 Blazing fast Rust solutions for every [Advent of Code] puzzle from 2015 to 2026, taking
-**416 milliseconds** to solve all 548 stars. Each solution is carefully optimized for performance
+**412 milliseconds** to solve all 548 stars. Each solution is carefully optimized for performance
 while ensuring the code remains concise, readable, and idiomatic.
 
 ## Features
@@ -79,7 +79,7 @@ Performance is reasonable even on older hardware. For example, a 2011 MacBook Pr
 
 | Year           | [2024](#2024) | [2023](#2023) | [2022](#2022) | [2021](#2021) | [2020](#2020) | [2019](#2019) | [2018](#2018) | [2017](#2017) | [2016](#2016) | [2015](#2015) |
 | -------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| Benchmark (ms) | 4             | 4             | 5             | 7             | 212           | 10            | 30            | 39            | 89            | 12            |
+| Benchmark (ms) | 4             | 4             | 5             | 7             | 212           | 10            | 30            | 39            | 86            | 11            |
 
 ## 2026
 
@@ -385,7 +385,7 @@ Performance is reasonable even on older hardware. For example, a 2011 MacBook Pr
 | 2   | [Bathroom Security](https://adventofcode.com/2016/day/2)                       | [Source](src/year2016/day02.rs) |              9 |
 | 3   | [Squares With Three Sides](https://adventofcode.com/2016/day/3)                | [Source](src/year2016/day03.rs) |             26 |
 | 4   | [Security Through Obscurity](https://adventofcode.com/2016/day/4)              | [Source](src/year2016/day04.rs) |             67 |
-| 5   | [How About a Nice Game of Chess?](https://adventofcode.com/2016/day/5)         | [Source](src/year2016/day05.rs) |          30000 |
+| 5   | [How About a Nice Game of Chess?](https://adventofcode.com/2016/day/5)         | [Source](src/year2016/day05.rs) |          27000 |
 | 6   | [Signals and Noise](https://adventofcode.com/2016/day/6)                       | [Source](src/year2016/day06.rs) |              3 |
 | 7   | [Internet Protocol Version 7](https://adventofcode.com/2016/day/7)             | [Source](src/year2016/day07.rs) |            364 |
 | 8   | [Two-Factor Authentication](https://adventofcode.com/2016/day/8)               | [Source](src/year2016/day08.rs) |              9 |
@@ -416,7 +416,7 @@ Performance is reasonable even on older hardware. For example, a 2011 MacBook Pr
 | 1   | [Not Quite Lisp](https://adventofcode.com/2015/day/1)                         | [Source](src/year2015/day01.rs) |              2 |
 | 2   | [I Was Told There Would Be No Math](https://adventofcode.com/2015/day/2)      | [Source](src/year2015/day02.rs) |              6 |
 | 3   | [Perfectly Spherical Houses in a Vacuum](https://adventofcode.com/2015/day/3) | [Source](src/year2015/day03.rs) |             95 |
-| 4   | [The Ideal Stocking Stuffer](https://adventofcode.com/2015/day/4)             | [Source](src/year2015/day04.rs) |          11000 |
+| 4   | [The Ideal Stocking Stuffer](https://adventofcode.com/2015/day/4)             | [Source](src/year2015/day04.rs) |          10000 |
 | 5   | [Doesn't He Have Intern-Elves For This?](https://adventofcode.com/2015/day/5) | [Source](src/year2015/day05.rs) |             38 |
 | 6   | [Probably a Fire Hazard](https://adventofcode.com/2015/day/6)                 | [Source](src/year2015/day06.rs) |            454 |
 | 7   | [Some Assembly Required](https://adventofcode.com/2015/day/7)                 | [Source](src/year2015/day07.rs) |              8 |
